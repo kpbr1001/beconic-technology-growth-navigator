@@ -77,7 +77,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[수정 필요] 사업 개시일부터 20일 이내 신청(개시 전 가능). 사업자단위과세 예외를 적용조건에 반영. 근거: 부가가치세법 제8조."
    }
   },
   {
@@ -171,7 +173,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[확인] 과세사업자 기준 타당. 일반·간이과세 및 예정고지/확정신고 구분 필요. 국세청 신고납부기한 안내 참조."
    }
   },
   {
@@ -281,7 +285,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[수정 필요] 면세 공급·제33조 발급면제 및 제36조 영수증 대상 구분. 세금계산서 발급 대상 간이과세자도 포함. 전자발급 의무 별도 판단."
    }
   },
   {
@@ -384,7 +390,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[수정 필요] 모든 프리랜서가 아니라 원천징수 대상 소득에 적용. 일반 다음 달 10일, 반기납부 승인·지정 대상은 예외. 국세청 원천세 안내."
    }
   },
   {
@@ -471,7 +479,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[수정 필요] 소득 유형별 지급명세서 제출기한 및 간이지급명세서(제164조의3) 별도 관리. 중복 제출 간주·면제 구분."
    }
   },
   {
@@ -552,7 +562,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[수정 필요] 원칙 5월 신고이나 성실신고확인대상 6월 말(제70조의2), 신고 제외·기한연장 등 예외 반영. 제70조의2 원문 추가 대조 필요."
    }
   },
   {
@@ -636,7 +648,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[확인] 국세청 기준 사업연도 종료일이 속하는 달 말일부터 3개월 이내 신고. 연결납세 등 특례는 별도 분기 권장."
    }
   },
   {
@@ -709,7 +723,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[확인] 개인 간편장부·복식부기 의무, 법인 복식부기 구분. 국세청 기장의무 안내 참조."
    }
   },
   {
@@ -779,7 +795,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[수정 필요] 제85조의3 제2항 일반 5년, 역외거래 7년. 결손금 공제 관련 연장 등 특례와 기산일 반영."
    }
   },
   {
@@ -850,7 +868,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[수정 필요] 제396조에 따라 본점에는 주주명부뿐 아니라 사채원부도 해당 시 비치. 정관·주총 의사록은 본점·지점 비치."
    }
   },
   {
@@ -932,7 +952,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[보류] 2주 변경등기 원칙은 타당하나 등기 유형별 기산일·예외 및 제317조 제4항·제183조 현행 전문 대조 필요."
    }
   },
   {
@@ -1051,7 +1073,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[확인] 제17조 서면 명시·교부 의무 타당. 전자문서 가능, 단시간·기간제는 기간제법 제17조 추가 검토 권장."
    }
   },
   {
@@ -1140,7 +1164,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[수정 필요] 근로자명부 및 중요 계약서류 3년 보존 타당. 시행령 제21조의 30일 미만 일용근로자 명부 예외 추가 대조·반영."
    }
   },
   {
@@ -1220,7 +1246,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[확인] 제48조 제1항 임금 지급 때마다 사업장별 기록. 시행령 제27조의 기재사항 및 일부 예외 안내 권장."
    }
   },
   {
@@ -1310,7 +1338,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[확인] 제48조 제2항 지급 때마다 서면 또는 전자문서 교부. 5인 미만도 적용되는지 시행령 별표1과 연동."
    }
   },
   {
@@ -1405,7 +1435,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[수정 필요] 최저임금 적용 제외(제3조·제7조), 적법한 수습 감액(제5조)과 단순노무직 제외를 별도 분기. 전원 일률 적용 금지."
    }
   },
   {
@@ -1478,7 +1510,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[보류] 주지 의무는 타당. 2026-12-08 시행 예정 개정본과 구분하여 12-01 현행 제11조·시행령 기재사항 원문 재대조 필요."
    }
   },
   {
@@ -1568,7 +1602,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[수정 필요] 질문을 4시간당이 아닌 4시간 근로 시 30분 이상, 8시간 시 1시간 이상으로 수정. 근로 도중 자유이용 및 제63조 예외 대조."
    }
   },
   {
@@ -1652,7 +1688,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[수정 필요] 5인 이상 기준 외 4주 평균 주 소정근로 15시간 미만 제외(제18조). 제61조 적법한 사용촉진 시 보상 예외, 수당으로 휴가 대체 금지."
    }
   },
   {
@@ -1746,7 +1784,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[수정 필요] 주 12시간은 일반 원칙. 특별연장근로 인가·동의(제53조 제4항), 제59조·제63조 등 특례 분기. 30인 미만 추가연장 한시규정 제외."
    }
   },
   {
@@ -1818,7 +1858,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[확인] 상시 10명 이상 작성·신고, 변경도 신고. 제94조 의견청취 및 불이익 변경 동의 절차 추가 안내 권장."
    }
   },
   {
@@ -1897,7 +1939,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[수정 필요] 신고뿐 아니라 발생 인지 시 지체 없이 객관적 조사. 상시 5인 이상 적용, 조사 중 보호·비밀유지·불리한 처우 금지 반영."
    }
   },
   {
@@ -2468,7 +2512,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[수정 필요] 직원 채용일이 아닌 보험관계 성립일부터 원칙 14일. 적용 제외·일괄적용 사업 등 법 제11조 예외 구분."
    }
   },
   {
@@ -2558,7 +2604,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[확인] 제7조 적용사업장 신고 14일 기준 타당. 자격취득 신고는 제8조 및 시행규칙에 따라 별도 판단."
    }
   },
   {
@@ -2639,7 +2687,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[수정 필요] 18세 이상 60세 미만이 원칙. 제8조 제2항 18세 미만 근로자 가입 특례, 적용 제외 및 사업장·자격 신고근거 제21조 추가."
    }
   },
   {
@@ -2754,7 +2804,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[보류] 위험성평가 의무 원칙 타당. 제36조 현행 전문 및 시행령 별표1 적용범위·실시시기/기록 보존 고시 확인 필요."
    }
   },
   {
@@ -2862,7 +2914,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[보류] 제29조 정기·채용·작업변경·특별교육 구분, 시행령 별표1 및 시행규칙 별표4·5 업종/대상별 면제와 시간 재대조 필요."
    }
   },
   {
@@ -2957,7 +3011,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[보류] 제34조 법령 요지·안전보건관리규정 게시/비치 범위와 시행령 별표1 적용 제외 여부 현행 전문 대조 필요."
    }
   },
   {
@@ -3040,7 +3096,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[확인] 제3조 산업재해 장 상시 5명 이상 기준 타당. 제4조 및 시행령 제4·5조 체계 구축·이행 구체화 권장. 시민재해는 별도 판단."
    }
   },
   {
@@ -3109,7 +3167,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[수정 필요] 안전관리자는 제17조, 보건관리자는 제18조. 시행령 별표3·5의 업종·상시인원/공사금액 기준을 각각 분리 적용."
    }
   },
   {
@@ -3212,7 +3272,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[확인] 제30조 처리방침 수립·공개 취지 타당. 법정 필수항목 및 공개 방식 구체화 권장."
    }
   },
   {
@@ -3305,7 +3367,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[보류] 제29조 안전조치 원칙 타당. 현행 시행령 제30조 및 개인정보 안전성 확보조치 기준의 규모별 적용을 재대조 필요."
    }
   },
   {
@@ -3390,7 +3454,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[보류] 불필요 시 지체 없이 파기 원칙. 다른 법령 보존의무가 있는 경우 분리 보관(제21조 제3항), 시행령 파기방법 전문 확인 필요."
    }
   },
   {
@@ -3475,7 +3541,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[수정 필요] 제31조 지정 의무 원칙. 별도 지정 면제가 곧 의무 면제는 아님. 시행령 제32조 해당 대표자 책임자 간주 조건을 대조해 반영."
    }
   },
   {
@@ -3560,7 +3628,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[보류] 제25조 공개된 장소의 고정형 영상정보처리기기 규칙. 비공개 장소·이동형 구분, 안내판 연락처·촬영시간 항목 전문 재대조 필요."
    }
   },
   {
@@ -3637,7 +3707,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[보류] 제26조 위탁 문서화와 위탁업무·수탁자 공개 의무 원칙. 제2항 및 시행령 제28조, 재위탁·감독·예외 현행 원문 재대조 필요."
    }
   },
   {
@@ -3745,7 +3817,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[보류] 통신판매업 신고 원칙. 공정위 통신판매업 신고 면제 기준 고시(거래횟수·간이과세) 현행 및 제3조 적용 제외 확인 필요."
    }
   },
   {
@@ -3829,7 +3903,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[수정 필요] 제13조 제1항 신고기관명도 포함, 제2항 거래조건 및 계약서면 제공 의무와 제10조 사이버몰 표시 항목 구분."
    }
   },
   {
@@ -3915,7 +3991,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[수정 필요] 제17조 7일 원칙은 계약서면 수령일/공급일 등 기산점 반영. 철회 제한 예외, 표시·광고 불일치 3개월/30일 별도 분기."
    }
   },
   {
@@ -3994,7 +4072,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[보류] 법 제6조 거래기록 보존 취지 타당. 시행령 제6조 표시광고 6개월, 계약·결제 5년, 분쟁 3년 및 열람 제공 원문 대조 필요."
    }
   },
   {
@@ -4105,7 +4185,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[보류] 음식점 등 신고 대상 원칙. 식품위생법 제37조 제4항 및 시행령 제25조 업종별 영업신고·허가·등록 구분 전문 재대조 필요."
    }
   },
   {
@@ -4206,7 +4288,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[수정 필요] 제41조의 법정 교육대상(일부 종업원 포함) 및 사전 교육 예외를 반영. 교육 이수증 확인, 업종별 교육시간 구분."
    }
   },
   {
@@ -4320,7 +4404,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[수정 필요] 제40조는 총리령상 대상자에 한함. 완전포장 식품 단순 판매 등 제외, 정기 건강진단 주기도 시행규칙·관련 규칙 대조하여 반영."
    }
   },
   {
@@ -4705,7 +4791,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[보류] 등록 의무 원칙. 제6조 및 제2조 학원 정의·제외, 등록증 게시 근거와 관할 교육청 조례 현행 전문 대조 필요."
    }
   },
   {
@@ -4778,7 +4866,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[확인] 제14조 교습소 설립·운영 신고 취지 타당. 게시 및 인원·과목 등 세부 운영조건은 관할 교육청 규정 안내 권장."
    }
   },
   {
@@ -4850,7 +4940,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[수정 필요] 교습 장소는 교습자 또는 학습자 주거지 등 법정 범위. 대학원 등 재적 학생(휴학생 제외) 신고 예외를 정확히 반영."
    }
   },
   {
@@ -4978,7 +5070,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[수정 필요] 제56조 제5항 재직·사실상 노무 제공자 및 예정자 포함. 개인과외는 고용 구조·기관 해당 여부 구분, 아동학대 경력조회 별도 검토."
    }
   },
   {
@@ -5117,7 +5211,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[확인] 공중위생영업 종류별 시설 갖춰 신고. 시행규칙 제3조 시설·설비 및 2026년 숙박업 추가 서류 등 업종별 조건 확인 권장."
    }
   },
   {
@@ -5213,7 +5309,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[확인] 제17조 매년 교육 원칙 타당. 사전 교육 불가 시 법정 예외 및 대리 교육 조건을 구분 안내 권장."
    }
   },
   {
@@ -5292,7 +5390,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[확인] 제8조 개설·업무종사 면허 필요, 면허자 감독 아래 보조 업무 예외. 국가기술자격증과 지자체 면허증 구분 권장."
    }
   },
   {
@@ -5391,7 +5491,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[확인] 제4조 여행업·관광숙박업·관광객 이용시설업·국제회의업 등록 취지 타당. 업종별 자본금·시설기준, 다른 관광업 허가/지정 구분 권장."
    }
   },
   {
@@ -5483,7 +5585,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[수정 필요] 시행령 제8조 공사예정금액은 분할발주 합산·발주자 제공재료 포함. 전문공사 1,500만원 미만이라도 등록 필요 공종 예외 구분."
    }
   },
   {
@@ -5560,7 +5664,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[보류] 건설 일용근로자 기초교육 및 이수자 예외 원칙. 제31조 제1항과 시행규칙 교육기관·이수증 현행 전문 재대조 필요."
    },
    "reviewWhen": {
     "all": [
@@ -5671,7 +5777,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[수정 필요] 제3조 운송사업 허가가 핵심이며 영업용 번호판만으로 허가 충족 판정 불가. 허가증 및 허가 유형·기준 신고 구분."
    }
   },
   {
@@ -5743,7 +5851,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[확인] 제24조 운송주선사업 허가 원칙 타당. 단순 정보제공과 법상 운송주선 구분 및 제7항 허가기준 신고 추가 안내 권장."
    }
   },
   {
@@ -5815,7 +5925,9 @@
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
-    "nextReviewAt": "2027-05-31"
+    "nextReviewAt": "2027-05-31",
+    "ownerReviewedAt": "2026-12-01",
+    "ownerNote": "[수정 필요] 제21조의2 면적기준은 보관시설 바닥면적 합계 등 산정조건 적용. 제2종 근린생활시설 주문배송시설 특례·다른 법률 등록 의제 확인 반영."
    }
   },
   {
