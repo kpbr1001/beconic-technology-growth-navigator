@@ -262,6 +262,28 @@ button, input, select { font: inherit; color: inherit; }
 .road-d7 { border-top-color: var(--danger); } .road-d30 { border-top-color: var(--warning); } .road-d90 { border-top-color: var(--action); } .road-m12 { border-top-color: var(--brand-gold); }
 .road-col ul { padding-left: 1.1em; margin: 0; font-size: 14px; } .road-col li { margin: 6px 0; }
 .road-col a { color: var(--text); }
+.hist-card .hist-lead { margin: 0 0 8px; }
+.hist-kpi { list-style: none; padding: 0; margin: 0 0 8px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.hist-kpi li { background: var(--bg); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.hist-kpi small { color: var(--text-muted); font-size: 12px; } .hist-kpi b { font-size: 20px; } .hist-kpi span { font-size: 12px; color: var(--text-muted); }
+.hist-up b { color: var(--success); } .hist-down b { color: var(--danger); }
+@media (max-width: 520px) { .hist-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.next-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.next-grid a { display: flex; flex-direction: column; gap: 6px; height: 100%; padding: var(--space-5); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); color: var(--text); text-decoration: none; min-height: 44px; }
+.next-grid a:hover { border-color: var(--action); } .next-grid a:focus-visible { outline: 3px solid var(--action); outline-offset: 2px; }
+.next-code { font-size: 12px; font-weight: 700; color: var(--action-strong); } .next-grid b { font-size: 17px; } .next-why { font-size: 14px; color: var(--text-muted); line-height: 1.5; }
+@media (max-width: 1024px) { .next-grid { grid-template-columns: 1fr; } }
+.cmp-table tr.is-self th, .cmp-table tr.is-self td { background: var(--deep-soft); }
+.cmp-table th[scope="row"] { min-width: 9em; } .cmp-table td { min-width: 9em; }
+@media (max-width: 640px) {
+  .cmp-table, .cmp-table tbody, .cmp-table tr, .cmp-table th, .cmp-table td { display: block; width: 100%; }
+  .cmp-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .cmp-table tr { border: 1px solid var(--border); border-radius: 12px; margin: 0 0 10px; padding: 4px 0; background: var(--surface); }
+  .cmp-table th[scope="row"], .cmp-table td { min-width: 0; border: 0; padding: 6px 14px; }
+  .cmp-table th[scope="row"] { font-size: 16px; }
+  .cmp-table td::before { content: attr(data-label); display: block; font-size: 12px; color: var(--text-muted); font-weight: 600; }
+}
+.q-count { margin: var(--space-5) 0 0; padding: 10px 12px; border-radius: 10px; background: var(--deep-soft); font-size: 14px; color: var(--text); }
 .road-extra { margin: 0 0 8px; padding: 6px 8px; border-radius: 8px; background: var(--deep-soft); } .road-col .road-extra a { color: var(--deep); font-weight: 600; }
 .legal-due { display: block; color: var(--text-secondary); font-size: 12px; }
 .growth { list-style: none; padding: 0; margin: 0; border-left: 3px solid var(--border); }

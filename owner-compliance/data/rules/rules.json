@@ -1,5 +1,5 @@
 {
- "rulesetVersion": "0.1.1",
+ "rulesetVersion": "0.2.0",
  "lawBaseDate": "2026-11-30",
  "generatedNote": "원본 데이터. 수정 시 version·review 필드와 docs/LEGAL_RULEBOOK.md 갱신.",
  "rules": [
@@ -4597,6 +4597,1212 @@
    "review": {
     "verifiedAt": null,
     "verifiedBy": null,
+    "reviewerRole": null,
+    "approvedAt": null,
+    "nextReviewAt": "2027-05-31"
+   }
+  },
+  {
+   "id": "EDU-001",
+   "version": "0.1.1",
+   "status": "verified",
+   "domain": "license",
+   "title": "학원 설립·운영 등록",
+   "plain": "학원을 운영하려면 시설·설비를 갖춰 교육감(교육지원청)에 등록하고, 등록증명서를 학원에 게시해야 해요.",
+   "obligationType": "LEGAL_CONDITIONAL",
+   "actionTypes": [
+    "REGISTER",
+    "POST"
+   ],
+   "scope": "workplace",
+   "timing": "before_open",
+   "priority": "P0",
+   "severity": "high",
+   "appliesWhen": {
+    "all": [
+     {
+      "field": "industry",
+      "op": "eq",
+      "value": "education"
+     },
+     {
+      "field": "eduType",
+      "op": "eq",
+      "value": "academy"
+     }
+    ]
+   },
+   "reviewWhen": {
+    "all": [
+     {
+      "field": "industry",
+      "op": "eq",
+      "value": "education"
+     },
+     {
+      "field": "eduType",
+      "op": "in",
+      "value": [
+       "other",
+       "unknown"
+      ]
+     }
+    ]
+   },
+   "reviewNote": "학원법상 학원·교습소·개인과외 중 무엇에 해당하는지에 따라 등록·신고가 달라요(학원법 제2조).",
+   "exceptions": [],
+   "exceptionsReviewRequired": false,
+   "question": {
+    "text": "학원 설립·운영 등록을 하고 등록증명서를 학원에 게시했나요?",
+    "help": ""
+   },
+   "why": "등록하지 않고 학원을 운영하면 처벌 대상이고, 교습과정·강사·교습비를 바꿀 때도 변경등록이 필요해요.",
+   "todo": [
+    "시설·설비 기준과 건축물 용도 확인",
+    "관할 교육지원청에 설립·운영 등록",
+    "등록증명서 게시, 교습과정·강사·교습비 변경 시 변경등록"
+   ],
+   "evidence": [
+    "학원 등록증명서"
+   ],
+   "deadline": null,
+   "retention": null,
+   "agency": "관할 교육지원청",
+   "links": [
+    {
+     "label": "정부24",
+     "url": "https://www.gov.kr/",
+     "kind": "agency"
+    }
+   ],
+   "sources": [
+    {
+     "sourceId": "HAG",
+     "article": "제6조",
+     "paragraph": "①④"
+    },
+    {
+     "sourceId": "HAG",
+     "article": "제2조",
+     "paragraph": "1호"
+    }
+   ],
+   "basis": null,
+   "expert": "행정사",
+   "coverageNotes": "시설 기준·교습비 조정 기준·시도 조례는 판정하지 않음.",
+   "review": {
+    "verifiedAt": "2026-11-30",
+    "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
+    "reviewerRole": null,
+    "approvedAt": null,
+    "nextReviewAt": "2027-05-31"
+   }
+  },
+  {
+   "id": "EDU-002",
+   "version": "0.1.1",
+   "status": "verified",
+   "domain": "license",
+   "title": "교습소 설립·운영 신고",
+   "plain": "교습소(교습자 1명이 한 과목을 유아·초중고생에게 가르치는 시설)는 교육감에게 신고하고 신고증명서를 게시해야 해요.",
+   "obligationType": "LEGAL_CONDITIONAL",
+   "actionTypes": [
+    "FILE",
+    "POST"
+   ],
+   "scope": "workplace",
+   "timing": "before_open",
+   "priority": "P0",
+   "severity": "high",
+   "appliesWhen": {
+    "all": [
+     {
+      "field": "industry",
+      "op": "eq",
+      "value": "education"
+     },
+     {
+      "field": "eduType",
+      "op": "eq",
+      "value": "tutoring_room"
+     }
+    ]
+   },
+   "exceptions": [],
+   "exceptionsReviewRequired": false,
+   "question": {
+    "text": "교습소 설립·운영 신고를 하고 신고증명서를 게시했나요?",
+    "help": ""
+   },
+   "why": "신고 없이 운영하면 처벌 대상이고, 교습소는 1명이 한 장소에서 1과목만 가르칠 수 있어요.",
+   "todo": [
+    "관할 교육지원청에 교습소 설립·운영 신고",
+    "신고증명서 게시",
+    "교습과목·교습비 변경 시 변경신고"
+   ],
+   "evidence": [
+    "교습소 신고증명서"
+   ],
+   "deadline": null,
+   "retention": null,
+   "agency": "관할 교육지원청",
+   "links": [
+    {
+     "label": "정부24",
+     "url": "https://www.gov.kr/",
+     "kind": "agency"
+    }
+   ],
+   "sources": [
+    {
+     "sourceId": "HAG",
+     "article": "제14조",
+     "paragraph": "①⑤⑦"
+    }
+   ],
+   "basis": null,
+   "expert": "행정사",
+   "coverageNotes": "",
+   "review": {
+    "verifiedAt": "2026-11-30",
+    "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
+    "reviewerRole": null,
+    "approvedAt": null,
+    "nextReviewAt": "2027-05-31"
+   }
+  },
+  {
+   "id": "EDU-003",
+   "version": "0.1.1",
+   "status": "verified",
+   "domain": "license",
+   "title": "개인과외교습자 신고",
+   "plain": "집에서 유아·초중고생을 가르치고 교습비를 받으면 주소지 교육감에게 신고해야 해요(대학 재학생은 예외, 휴학생은 신고 대상).",
+   "obligationType": "LEGAL_CONDITIONAL",
+   "actionTypes": [
+    "FILE",
+    "POST"
+   ],
+   "scope": "workplace",
+   "timing": "before_open",
+   "priority": "P0",
+   "severity": "high",
+   "appliesWhen": {
+    "all": [
+     {
+      "field": "industry",
+      "op": "eq",
+      "value": "education"
+     },
+     {
+      "field": "eduType",
+      "op": "eq",
+      "value": "private_tutor"
+     }
+    ]
+   },
+   "exceptions": [],
+   "exceptionsReviewRequired": false,
+   "question": {
+    "text": "개인과외교습자 신고를 하고 신고증명서를 게시(또는 제시)하고 있나요?",
+    "help": "대학(원)에 재학 중이면 신고하지 않아도 돼요. 휴학생은 신고 대상이에요."
+   },
+   "why": "신고 없이 과외교습을 하면 처벌 대상이에요.",
+   "todo": [
+    "주소지 관할 교육지원청에 개인과외교습자 신고",
+    "교습장소가 내 집이면 신고증명서 게시와 외부 표지 부착"
+   ],
+   "evidence": [
+    "개인과외교습자 신고증명서"
+   ],
+   "deadline": null,
+   "retention": null,
+   "agency": "관할 교육지원청",
+   "links": [
+    {
+     "label": "정부24",
+     "url": "https://www.gov.kr/",
+     "kind": "agency"
+    }
+   ],
+   "sources": [
+    {
+     "sourceId": "HAG",
+     "article": "제14조의2",
+     "paragraph": "①⑤⑩"
+    }
+   ],
+   "basis": null,
+   "expert": "행정사",
+   "coverageNotes": "",
+   "review": {
+    "verifiedAt": "2026-11-30",
+    "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
+    "reviewerRole": null,
+    "approvedAt": null,
+    "nextReviewAt": "2027-05-31"
+   }
+  },
+  {
+   "id": "EDU-004",
+   "version": "0.1.1",
+   "status": "verified",
+   "domain": "labor",
+   "title": "강사·직원 성범죄 경력 조회",
+   "plain": "유아·초중고생을 가르치는 학원·교습소·개인과외는 강사와 직원을 채용할 때(일하는 중에도) 본인 동의를 받아 성범죄 경력을 확인해야 해요.",
+   "obligationType": "LEGAL_CONDITIONAL",
+   "actionTypes": [
+    "OTHER"
+   ],
+   "scope": "workplace",
+   "timing": "operating",
+   "priority": "P1",
+   "severity": "high",
+   "appliesWhen": {
+    "all": [
+     {
+      "field": "industry",
+      "op": "eq",
+      "value": "education"
+     },
+     {
+      "any": [
+       {
+        "all": [
+         {
+          "field": "eduType",
+          "op": "eq",
+          "value": "academy"
+         },
+         {
+          "field": "eduMinors",
+          "op": "eq",
+          "value": "yes"
+         }
+        ]
+       },
+       {
+        "field": "eduType",
+        "op": "in",
+        "value": [
+         "tutoring_room",
+         "private_tutor"
+        ]
+       }
+      ]
+     },
+     {
+      "any": [
+       {
+        "field": "employees",
+        "op": "gte",
+        "value": 1
+       },
+       {
+        "field": "freelancers",
+        "op": "eq",
+        "value": "yes"
+       }
+      ]
+     }
+    ]
+   },
+   "reviewWhen": {
+    "all": [
+     {
+      "field": "industry",
+      "op": "eq",
+      "value": "education"
+     },
+     {
+      "field": "eduType",
+      "op": "eq",
+      "value": "academy"
+     },
+     {
+      "field": "eduMinors",
+      "op": "eq",
+      "value": "unknown"
+     }
+    ]
+   },
+   "reviewNote": "유아·초중고생을 가르치는 학원이면 성범죄 경력 조회 대상이에요(청소년성보호법 제56조).",
+   "exceptions": [],
+   "exceptionsReviewRequired": false,
+   "question": {
+    "text": "강사·직원(프리랜서 강사 포함)을 쓸 때 본인 동의를 받아 성범죄 경력을 조회했나요?",
+    "help": ""
+   },
+   "why": "아동·청소년 관련기관등의 장은 취업자등의 성범죄 경력을 확인해야 해요. 취업제한 대상자를 쓰면 해임 요구 등 처분을 받을 수 있어요.",
+   "todo": [
+    "채용 전 본인 동의서 받기",
+    "관할 경찰서에 성범죄 경력 조회 요청(또는 본인이 발급한 회신서 받기)",
+    "재직자도 정기적으로 확인"
+   ],
+   "evidence": [
+    "성범죄 경력 조회 회신서",
+    "조회 동의서"
+   ],
+   "deadline": null,
+   "retention": null,
+   "agency": "관할 경찰서",
+   "links": [
+    {
+     "label": "정부24",
+     "url": "https://www.gov.kr/",
+     "kind": "agency"
+    }
+   ],
+   "sources": [
+    {
+     "sourceId": "CSP",
+     "article": "제56조",
+     "paragraph": "①⑤"
+    }
+   ],
+   "basis": null,
+   "expert": "노무사",
+   "coverageNotes": "아동학대 범죄 전력 조회 등 다른 법의 조회 의무는 판정하지 않음.",
+   "review": {
+    "verifiedAt": "2026-11-30",
+    "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
+    "reviewerRole": null,
+    "approvedAt": null,
+    "nextReviewAt": "2027-05-31"
+   }
+  },
+  {
+   "id": "SVC-001",
+   "version": "0.1.1",
+   "status": "verified",
+   "domain": "license",
+   "title": "공중위생영업 신고(미용·이용·세탁·숙박 등)",
+   "plain": "미용·이용·세탁·건물위생관리·목욕장·숙박업은 시설·설비를 갖춰 시·군·구청에 영업신고를 해야 해요.",
+   "obligationType": "LEGAL_CONDITIONAL",
+   "actionTypes": [
+    "FILE"
+   ],
+   "scope": "workplace",
+   "timing": "before_open",
+   "priority": "P0",
+   "severity": "high",
+   "appliesWhen": {
+    "any": [
+     {
+      "all": [
+       {
+        "field": "industry",
+        "op": "eq",
+        "value": "general_service"
+       },
+       {
+        "field": "svcType",
+        "op": "in",
+        "value": [
+         "beauty",
+         "barber",
+         "laundry",
+         "cleaning",
+         "bath"
+        ]
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "field": "industry",
+        "op": "eq",
+        "value": "tourism_lodging"
+       },
+       {
+        "field": "lodgingType",
+        "op": "eq",
+        "value": "lodging"
+       }
+      ]
+     }
+    ]
+   },
+   "reviewWhen": {
+    "any": [
+     {
+      "all": [
+       {
+        "field": "industry",
+        "op": "eq",
+        "value": "general_service"
+       },
+       {
+        "field": "svcType",
+        "op": "eq",
+        "value": "unknown"
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "field": "industry",
+        "op": "eq",
+        "value": "tourism_lodging"
+       },
+       {
+        "field": "lodgingType",
+        "op": "in",
+        "value": [
+         "tourist_hotel",
+         "minbak",
+         "other",
+         "unknown"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "reviewNote": "관광호텔·민박은 관광진흥법·농어촌정비법 등 다른 법의 등록·신고 대상일 수 있어 업종 확인이 필요해요(공중위생관리법 제2조).",
+   "exceptions": [],
+   "exceptionsReviewRequired": false,
+   "question": {
+    "text": "공중위생영업(미용·이용·세탁·숙박 등) 신고를 하고 신고증을 받았나요?",
+    "help": ""
+   },
+   "why": "신고 없이 영업하면 처벌 대상이고, 중요사항을 바꿀 때도 변경신고가 필요해요.",
+   "todo": [
+    "영업 전 위생교육 받기",
+    "시설·설비 기준 확인 후 시·군·구청에 영업신고",
+    "폐업하면 20일 안에 폐업신고"
+   ],
+   "evidence": [
+    "영업신고증"
+   ],
+   "deadline": null,
+   "retention": null,
+   "agency": "시·군·구청 위생 담당 부서",
+   "links": [
+    {
+     "label": "정부24",
+     "url": "https://www.gov.kr/",
+     "kind": "agency"
+    }
+   ],
+   "sources": [
+    {
+     "sourceId": "PHA",
+     "article": "제3조",
+     "paragraph": "①②"
+    },
+    {
+     "sourceId": "PHA",
+     "article": "제2조",
+     "paragraph": "①"
+    }
+   ],
+   "basis": null,
+   "expert": "행정사",
+   "coverageNotes": "업종별 시설 기준·건축물 용도는 판정하지 않음.",
+   "review": {
+    "verifiedAt": "2026-11-30",
+    "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
+    "reviewerRole": null,
+    "approvedAt": null,
+    "nextReviewAt": "2027-05-31"
+   }
+  },
+  {
+   "id": "SVC-002",
+   "version": "0.1.1",
+   "status": "verified",
+   "domain": "food",
+   "title": "공중위생영업자 위생교육(영업 전·매년)",
+   "plain": "공중위생영업 신고 전에 위생교육을 받고, 영업 중에는 매년 위생교육을 받아야 해요.",
+   "obligationType": "LEGAL_CONDITIONAL",
+   "actionTypes": [
+    "TRAIN"
+   ],
+   "scope": "workplace",
+   "timing": "operating",
+   "priority": "P1",
+   "severity": "medium",
+   "appliesWhen": {
+    "any": [
+     {
+      "all": [
+       {
+        "field": "industry",
+        "op": "eq",
+        "value": "general_service"
+       },
+       {
+        "field": "svcType",
+        "op": "in",
+        "value": [
+         "beauty",
+         "barber",
+         "laundry",
+         "cleaning",
+         "bath"
+        ]
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "field": "industry",
+        "op": "eq",
+        "value": "tourism_lodging"
+       },
+       {
+        "field": "lodgingType",
+        "op": "eq",
+        "value": "lodging"
+       }
+      ]
+     }
+    ]
+   },
+   "exceptions": [],
+   "exceptionsReviewRequired": false,
+   "question": {
+    "text": "영업 전 위생교육과 올해 위생교육을 받았나요?",
+    "help": ""
+   },
+   "why": "매년 위생교육을 받지 않으면 과태료 대상이에요. 직접 일하지 않거나 영업장이 2곳 이상이면 영업장별 책임자가 받아야 해요.",
+   "todo": [
+    "영업 전 위생교육 이수",
+    "매년 위생교육 이수",
+    "영업장이 여러 곳이면 영업장별 책임자 지정"
+   ],
+   "evidence": [
+    "위생교육 수료증"
+   ],
+   "deadline": null,
+   "retention": null,
+   "agency": "보건복지부 허가 교육기관·관련 협회",
+   "links": [
+    {
+     "label": "정부24",
+     "url": "https://www.gov.kr/",
+     "kind": "agency"
+    }
+   ],
+   "sources": [
+    {
+     "sourceId": "PHA",
+     "article": "제17조",
+     "paragraph": "①②③"
+    }
+   ],
+   "basis": null,
+   "expert": "행정사",
+   "coverageNotes": "",
+   "review": {
+    "verifiedAt": "2026-11-30",
+    "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
+    "reviewerRole": null,
+    "approvedAt": null,
+    "nextReviewAt": "2027-05-31"
+   }
+  },
+  {
+   "id": "SVC-003",
+   "version": "0.1.1",
+   "status": "verified",
+   "domain": "license",
+   "title": "이용사·미용사 면허",
+   "plain": "미용·이용업은 면허를 받은 사람만 개설하거나 일할 수 있어요(면허자 감독 아래 보조 업무는 예외).",
+   "obligationType": "LEGAL_CONDITIONAL",
+   "actionTypes": [
+    "LICENSE"
+   ],
+   "scope": "workplace",
+   "timing": "before_open",
+   "priority": "P0",
+   "severity": "high",
+   "appliesWhen": {
+    "all": [
+     {
+      "field": "industry",
+      "op": "eq",
+      "value": "general_service"
+     },
+     {
+      "field": "svcType",
+      "op": "in",
+      "value": [
+       "beauty",
+       "barber"
+      ]
+     }
+    ]
+   },
+   "exceptions": [],
+   "exceptionsReviewRequired": false,
+   "question": {
+    "text": "대표와 시술하는 직원 모두 미용사(이용사) 면허가 있나요(보조 직원 제외)?",
+    "help": ""
+   },
+   "why": "면허 없이 개설하거나 시술하면 처벌 대상이에요.",
+   "todo": [
+    "대표·시술 직원 면허 확인",
+    "보조 직원은 면허자 감독 아래 보조 업무만",
+    "영업소 밖 시술 금지(예외 사유 확인)"
+   ],
+   "evidence": [
+    "미용사(이용사) 면허증"
+   ],
+   "deadline": null,
+   "retention": null,
+   "agency": "시·군·구청 위생 담당 부서",
+   "links": [
+    {
+     "label": "정부24",
+     "url": "https://www.gov.kr/",
+     "kind": "agency"
+    }
+   ],
+   "sources": [
+    {
+     "sourceId": "PHA",
+     "article": "제8조",
+     "paragraph": "①②"
+    },
+    {
+     "sourceId": "PHA",
+     "article": "제6조"
+    }
+   ],
+   "basis": null,
+   "expert": "행정사",
+   "coverageNotes": "",
+   "review": {
+    "verifiedAt": "2026-11-30",
+    "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
+    "reviewerRole": null,
+    "approvedAt": null,
+    "nextReviewAt": "2027-05-31"
+   }
+  },
+  {
+   "id": "TOUR-001",
+   "version": "0.1.1",
+   "status": "verified",
+   "domain": "license",
+   "title": "관광사업 등록(여행업·관광숙박업 등)",
+   "plain": "여행업·관광숙박업·관광객 이용시설업·국제회의업은 자본금·시설을 갖춰 시·군·구청에 등록해야 해요.",
+   "obligationType": "LEGAL_CONDITIONAL",
+   "actionTypes": [
+    "REGISTER"
+   ],
+   "scope": "workplace",
+   "timing": "before_open",
+   "priority": "P0",
+   "severity": "high",
+   "appliesWhen": {
+    "all": [
+     {
+      "field": "industry",
+      "op": "eq",
+      "value": "tourism_lodging"
+     },
+     {
+      "field": "lodgingType",
+      "op": "in",
+      "value": [
+       "tourist_hotel",
+       "travel"
+      ]
+     }
+    ]
+   },
+   "reviewWhen": {
+    "all": [
+     {
+      "field": "industry",
+      "op": "eq",
+      "value": "tourism_lodging"
+     },
+     {
+      "field": "lodgingType",
+      "op": "in",
+      "value": [
+       "minbak",
+       "other",
+       "unknown"
+      ]
+     }
+    ]
+   },
+   "reviewNote": "외국인관광 도시민박업 등은 관광진흥법상 지정, 농어촌민박은 농어촌정비법상 신고 대상이라 따로 확인해야 해요.",
+   "exceptions": [],
+   "exceptionsReviewRequired": false,
+   "question": {
+    "text": "관광사업(여행업·관광숙박업 등) 등록을 했나요?",
+    "help": ""
+   },
+   "why": "등록 없이 영업하면 처벌 대상이고, 중요사항을 바꾸면 변경등록이 필요해요.",
+   "todo": [
+    "업종별 자본금·시설 기준 확인",
+    "시·군·구청에 관광사업 등록",
+    "중요사항 변경 시 변경등록"
+   ],
+   "evidence": [
+    "관광사업 등록증"
+   ],
+   "deadline": null,
+   "retention": null,
+   "agency": "시·군·구청 관광 담당 부서",
+   "links": [
+    {
+     "label": "정부24",
+     "url": "https://www.gov.kr/",
+     "kind": "agency"
+    }
+   ],
+   "sources": [
+    {
+     "sourceId": "TPA",
+     "article": "제4조",
+     "paragraph": "①③④"
+    },
+    {
+     "sourceId": "TPA",
+     "article": "제3조",
+     "paragraph": "①"
+    }
+   ],
+   "basis": null,
+   "expert": "행정사",
+   "coverageNotes": "관광편의시설업 지정·농어촌민박 신고는 판정하지 않음.",
+   "review": {
+    "verifiedAt": "2026-11-30",
+    "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
+    "reviewerRole": null,
+    "approvedAt": null,
+    "nextReviewAt": "2027-05-31"
+   }
+  },
+  {
+   "id": "CON-001",
+   "version": "0.1.1",
+   "status": "verified",
+   "domain": "license",
+   "title": "건설업 등록",
+   "plain": "경미한 건설공사(종합공사 5천만원 미만, 전문공사 1천5백만원 미만 등)를 넘는 공사를 하려면 업종별로 건설업 등록을 해야 해요.",
+   "obligationType": "LEGAL_CONDITIONAL",
+   "actionTypes": [
+    "REGISTER"
+   ],
+   "scope": "workplace",
+   "timing": "before_open",
+   "priority": "P0",
+   "severity": "high",
+   "appliesWhen": {
+    "all": [
+     {
+      "field": "industry",
+      "op": "eq",
+      "value": "construction"
+     },
+     {
+      "field": "constructionType",
+      "op": "eq",
+      "value": "registered"
+     }
+    ]
+   },
+   "reviewWhen": {
+    "all": [
+     {
+      "field": "industry",
+      "op": "eq",
+      "value": "construction"
+     },
+     {
+      "field": "constructionType",
+      "op": "eq",
+      "value": "unknown"
+     }
+    ]
+   },
+   "reviewNote": "1건 공사예정금액과 공사 종류에 따라 등록이 필요한지 달라져요(건설산업기본법 시행령 제8조).",
+   "exceptions": [],
+   "exceptionsReviewRequired": false,
+   "question": {
+    "text": "하려는 공사에 맞는 업종으로 건설업 등록을 했나요?",
+    "help": ""
+   },
+   "why": "등록 없이 경미한 공사를 넘는 건설업을 하면 처벌 대상이에요.",
+   "todo": [
+    "공사 종류별 업종 확인(종합·전문)",
+    "자본금·기술인력·시설 기준 확인 후 등록 신청",
+    "하도급 시 상대방 등록 여부도 확인"
+   ],
+   "evidence": [
+    "건설업 등록증"
+   ],
+   "deadline": null,
+   "retention": null,
+   "agency": "시·도 또는 관련 협회(등록 업무 위탁)",
+   "links": [
+    {
+     "label": "정부24",
+     "url": "https://www.gov.kr/",
+     "kind": "agency"
+    }
+   ],
+   "sources": [
+    {
+     "sourceId": "CIA",
+     "article": "제9조",
+     "paragraph": "①"
+    },
+    {
+     "sourceId": "CIA-D",
+     "article": "제8조",
+     "paragraph": "①"
+    }
+   ],
+   "basis": null,
+   "expert": "행정사",
+   "coverageNotes": "업종별 등록기준(자본금·기술인력)은 판정하지 않음.",
+   "review": {
+    "verifiedAt": "2026-11-30",
+    "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
+    "reviewerRole": null,
+    "approvedAt": null,
+    "nextReviewAt": "2027-05-31"
+   }
+  },
+  {
+   "id": "CON-002",
+   "version": "0.1.1",
+   "status": "verified",
+   "domain": "safety",
+   "title": "건설업 기초안전보건교육 이수 확인",
+   "plain": "건설업 사업주는 건설 일용근로자를 채용할 때 지정 교육기관의 기초안전보건교육을 이수하게 해야 해요(이미 이수했으면 예외).",
+   "obligationType": "LEGAL_CONDITIONAL",
+   "actionTypes": [
+    "TRAIN"
+   ],
+   "scope": "workplace",
+   "timing": "operating",
+   "priority": "P1",
+   "severity": "high",
+   "appliesWhen": {
+    "all": [
+     {
+      "field": "industry",
+      "op": "eq",
+      "value": "construction"
+     },
+     {
+      "field": "employees",
+      "op": "gte",
+      "value": 1
+     },
+     {
+      "field": "dayLabor",
+      "op": "eq",
+      "value": "yes"
+     }
+    ]
+   },
+   "exceptions": [],
+   "exceptionsReviewRequired": false,
+   "question": {
+    "text": "현장 일용근로자를 채용할 때 건설업 기초안전보건교육 이수(이수증)를 확인하나요?",
+    "help": ""
+   },
+   "why": "미이수 근로자를 현장에 투입하면 과태료 대상이에요.",
+   "todo": [
+    "채용 시 기초안전보건교육 이수증 확인",
+    "미이수자는 지정 교육기관에서 이수하게 하기",
+    "이수 기록 보관"
+   ],
+   "evidence": [
+    "기초안전보건교육 이수증"
+   ],
+   "deadline": null,
+   "retention": null,
+   "agency": "고용노동부·안전보건공단",
+   "links": [
+    {
+     "label": "안전보건공단",
+     "url": "https://www.kosha.or.kr/",
+     "kind": "agency"
+    }
+   ],
+   "sources": [
+    {
+     "sourceId": "OSH",
+     "article": "제31조",
+     "paragraph": "①"
+    }
+   ],
+   "basis": null,
+   "expert": "노무사",
+   "coverageNotes": "",
+   "review": {
+    "verifiedAt": "2026-11-30",
+    "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
+    "reviewerRole": null,
+    "approvedAt": null,
+    "nextReviewAt": "2027-05-31"
+   },
+   "reviewWhen": {
+    "all": [
+     {
+      "field": "industry",
+      "op": "eq",
+      "value": "construction"
+     },
+     {
+      "field": "employees",
+      "op": "gte",
+      "value": 1
+     },
+     {
+      "field": "dayLabor",
+      "op": "eq",
+      "value": "unknown"
+     }
+    ]
+   },
+   "reviewNote": "건설 일용근로자를 채용하면 기초안전보건교육 이수를 확인해야 해요(산업안전보건법 제31조)."
+  },
+  {
+   "id": "LOG-001",
+   "version": "0.1.1",
+   "status": "verified",
+   "domain": "license",
+   "title": "화물자동차 운송사업 허가",
+   "plain": "화물차로 남의 화물을 운송하고 운임을 받으려면 국토교통부장관의 허가(영업용)를 받아야 해요.",
+   "obligationType": "LEGAL_CONDITIONAL",
+   "actionTypes": [
+    "LICENSE"
+   ],
+   "scope": "workplace",
+   "timing": "before_open",
+   "priority": "P0",
+   "severity": "high",
+   "appliesWhen": {
+    "all": [
+     {
+      "field": "industry",
+      "op": "eq",
+      "value": "logistics"
+     },
+     {
+      "field": "logisticsType",
+      "op": "eq",
+      "value": "truck"
+     }
+    ]
+   },
+   "reviewWhen": {
+    "all": [
+     {
+      "field": "industry",
+      "op": "eq",
+      "value": "logistics"
+     },
+     {
+      "field": "logisticsType",
+      "op": "in",
+      "value": [
+       "delivery",
+       "other",
+       "unknown"
+      ]
+     }
+    ]
+   },
+   "reviewNote": "자기 화물차로 운임을 받고 배송하면 운송사업 허가 대상일 수 있어요. 운송가맹사업 허가를 받았으면 별도 허가가 필요 없어요(화물자동차 운수사업법 제3조).",
+   "exceptions": [],
+   "exceptionsReviewRequired": false,
+   "question": {
+    "text": "화물자동차 운송사업 허가(영업용 번호판)를 받았나요?",
+    "help": ""
+   },
+   "why": "허가 없이 유상 운송을 하면 처벌 대상이고, 차량 증차 등 허가사항 변경도 허가·신고가 필요해요.",
+   "todo": [
+    "일반(20대 이상)·개인(1대) 운송사업 구분 확인",
+    "허가 신청(차고지 등 운송시설 기준 확인)",
+    "허가기준 사항 정기 신고"
+   ],
+   "evidence": [
+    "화물자동차 운송사업 허가증"
+   ],
+   "deadline": null,
+   "retention": null,
+   "agency": "국토교통부(시·도 위임)",
+   "links": [
+    {
+     "label": "정부24",
+     "url": "https://www.gov.kr/",
+     "kind": "agency"
+    }
+   ],
+   "sources": [
+    {
+     "sourceId": "TRA",
+     "article": "제3조",
+     "paragraph": "①⑨"
+    }
+   ],
+   "basis": null,
+   "expert": "행정사",
+   "coverageNotes": "공급기준 고시·위수탁(지입) 계약은 판정하지 않음.",
+   "review": {
+    "verifiedAt": "2026-11-30",
+    "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
+    "reviewerRole": null,
+    "approvedAt": null,
+    "nextReviewAt": "2027-05-31"
+   }
+  },
+  {
+   "id": "LOG-002",
+   "version": "0.1.1",
+   "status": "verified",
+   "domain": "license",
+   "title": "화물자동차 운송주선사업 허가",
+   "plain": "화물 운송을 주선(중개)하려면 운송주선사업 허가를 받아야 해요.",
+   "obligationType": "LEGAL_CONDITIONAL",
+   "actionTypes": [
+    "LICENSE"
+   ],
+   "scope": "workplace",
+   "timing": "before_open",
+   "priority": "P0",
+   "severity": "high",
+   "appliesWhen": {
+    "all": [
+     {
+      "field": "industry",
+      "op": "eq",
+      "value": "logistics"
+     },
+     {
+      "field": "logisticsType",
+      "op": "eq",
+      "value": "broker"
+     }
+    ]
+   },
+   "exceptions": [],
+   "exceptionsReviewRequired": false,
+   "question": {
+    "text": "화물자동차 운송주선사업 허가를 받았나요?",
+    "help": ""
+   },
+   "why": "허가 없이 운송을 주선하면 처벌 대상이에요.",
+   "todo": [
+    "사무실 면적 등 허가기준 확인",
+    "운송주선사업 허가 신청",
+    "허가사항 변경 시 신고"
+   ],
+   "evidence": [
+    "운송주선사업 허가증"
+   ],
+   "deadline": null,
+   "retention": null,
+   "agency": "국토교통부(시·도 위임)",
+   "links": [
+    {
+     "label": "정부24",
+     "url": "https://www.gov.kr/",
+     "kind": "agency"
+    }
+   ],
+   "sources": [
+    {
+     "sourceId": "TRA",
+     "article": "제24조",
+     "paragraph": "①⑥"
+    }
+   ],
+   "basis": null,
+   "expert": "행정사",
+   "coverageNotes": "",
+   "review": {
+    "verifiedAt": "2026-11-30",
+    "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
+    "reviewerRole": null,
+    "approvedAt": null,
+    "nextReviewAt": "2027-05-31"
+   }
+  },
+  {
+   "id": "LOG-003",
+   "version": "0.1.1",
+   "status": "verified",
+   "domain": "license",
+   "title": "물류창고업 등록",
+   "plain": "보관시설 바닥면적 1,000㎡ 이상 또는 보관장소 4,500㎡ 이상인 물류창고로 물류창고업을 하려면 등록해야 해요.",
+   "obligationType": "LEGAL_CONDITIONAL",
+   "actionTypes": [
+    "REGISTER"
+   ],
+   "scope": "workplace",
+   "timing": "before_open",
+   "priority": "P1",
+   "severity": "medium",
+   "appliesWhen": {
+    "all": [
+     {
+      "field": "industry",
+      "op": "eq",
+      "value": "logistics"
+     },
+     {
+      "field": "logisticsType",
+      "op": "eq",
+      "value": "warehouse_large"
+     }
+    ]
+   },
+   "exceptions": [],
+   "exceptionsReviewRequired": false,
+   "question": {
+    "text": "물류창고업 등록을 했나요?",
+    "help": "보세창고·냉동냉장업 등으로 이미 허가·등록했으면 등록한 것으로 봐요."
+   },
+   "why": "미등록 영업은 처벌 대상이고, 등록사항 변경은 30일 안에 변경등록해야 해요.",
+   "todo": [
+    "면적 기준(필지·연접 필지 합산) 확인",
+    "물류창고업 등록",
+    "변경 사유 발생 시 30일 안에 변경등록"
+   ],
+   "evidence": [
+    "물류창고업 등록증"
+   ],
+   "deadline": null,
+   "retention": null,
+   "agency": "국토교통부·시·도",
+   "links": [
+    {
+     "label": "정부24",
+     "url": "https://www.gov.kr/",
+     "kind": "agency"
+    }
+   ],
+   "sources": [
+    {
+     "sourceId": "LFA",
+     "article": "제21조의2",
+     "paragraph": "①②④"
+    }
+   ],
+   "basis": null,
+   "expert": "행정사",
+   "coverageNotes": "",
+   "review": {
+    "verifiedAt": "2026-11-30",
+    "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
     "nextReviewAt": "2027-05-31"

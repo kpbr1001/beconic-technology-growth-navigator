@@ -4,6 +4,8 @@ import { evaluate, fieldsOf, T } from './engine.js';
 import { DOMAINS, TYPE_LABEL, ACTION_LABEL, PRIORITY_LABEL, statusLabel, complianceQueue, missingQuestions, questionFor } from './model.js';
 import { donut, donutLegend, domainBars, domainTable, legendRow, growthBars, domainLegend } from './charts.js';
 import { CONTACT, SCOPE } from './site.js';
+import { COMPARE, TOOLS, LINKS_CHECKED, matchUrl } from './beconic31.js';
+import { REDIAGNOSE_DAYS, HISTORY_MAX } from './history.js';
 
 const STEP_NAMES = ['회사 정보', '함께 일하는 사람', '영업·정보 관리', '이행 점검', '결과'];
 
@@ -56,7 +58,7 @@ export function homeView(state) {
         h('p', { class: 'hc-sub' }, '먼저 할 일'),
         h('ol', { class: 'hc-list' }, sampleTasks(state.data.rules).map((t) => h('li', null, t))),
         h('p', { class: 'hc-sub' }, '실행 로드맵'),
-        h('ol', { class: 'hc-road' }, ['7일', '30일', '90일', '12개월'].map((t) => h('li', null, t))))),
+        h('ol', { class: 'hc-road' }, ['먼저', '다음', '그다음', '틈틈이'].map((t) => h('li', null, t))))),
     h('section', { class: 'wrap section' },
       h('h2', { class: 'h2' }, '진단으로 받는 것'),
       h('ul', { class: 'features' }, [
@@ -64,8 +66,9 @@ export function homeView(state) {
         ['chart', '준비 상태 진단', '했어요·일부·안 했어요·모름과 확인 필요를 나눠 보여 줘요'],
         ['doc', '확인 서류·기한', '준비할 서류와 법에 정해진 기한을 조문과 함께 알려 줘요'],
         ['bank', '공식 기관 안내', '홈택스·4대보험·정부24 등 신청 경로를 바로 연결해요'],
-        ['cal', '실행 계획', '7일·30일·90일·12개월 순서로 할 일을 정리해요']
+        ['cal', '실행 계획', '먼저·다음·그다음 순서로 할 일을 정리해요']
       ].map(([k, t, d]) => h('li', null, h('span', { class: 'f-ico' }, icon(k)), h('b', null, t), h('p', null, d))))),
+    compareSection(),
     h('section', { class: 'wrap section' },
       h('h2', { class: 'h2' }, '이럴 때 진단해 보세요'),
       h('ul', { class: 'moments' }, [
@@ -120,11 +123,11 @@ export function methodView(state) {
     h('ul', { class: 'plain-list' },
       ['P0 긴급 — 영업 개시·임금·사회보험·근로계약처럼 바로 문제가 되는 항목', 'P1 우선 — 법정 기한이 있거나 위험이 큰 항목', 'P2 보완 — 그 밖의 법정 의무', 'P3 개선 — 게시·보존 같은 관리 항목과 경영 권장']
         .map((t) => h('li', null, t))),
-    h('p', { class: 'muted' }, '7일·30일·90일·12개월은 권장 실행 시기예요. 법에 정해진 기한이 있으면 항목에 "법정 기한"으로 따로 적어요.'),
+    h('p', { class: 'muted' }, '먼저·다음·그다음은 우선순위에 따른 실행 순서예요(날짜 약속이 아니에요). 법에 정해진 기한이 있으면 항목에 "법정 기한"으로 따로 적어요.'),
     h('h2', { class: 'h2' }, '4. 근거와 기준일'),
     h('p', null, `${state.data.excerpts.generatedAt} 기준 국가법령정보센터 현행 법령 ${Object.keys(state.data.excerpts.laws).length}개, 조문 ${Object.keys(state.data.excerpts.excerpts).length}개의 원문을 저장해 대조했어요. 각 항목의 "근거 보기"에서 조문 원문과 시행일·확인일을 볼 수 있어요.`),
     h('h2', { class: 'h2' }, '5. 답변 저장'),
-    h('p', null, '진단 계산은 이 화면 안에서 바로 이뤄져요. "이 기기에 답변 임시저장"을 켜면 이 브라우저에 답변을 남겨 두었다가 이어서 진단할 수 있고, 30일 뒤 자동으로 지워져요.'),
+    h('p', null, '진단 계산은 이 화면 안에서 바로 이뤄져요. "이 기기에 답변 임시저장"을 켜면 이 브라우저에 답변을 남겨 두었다가 이어서 진단할 수 있고, 30일 뒤 자동으로 지워져요. 결과 화면에서 "진단 결과 기록 남기기"를 켜면 다음 진단 때 비교할 수 있도록 진단일·집계·의무별 상태만(회사명·답변 원문 제외) 이 브라우저에 최근 6회·1년까지 남기고, 끄면 바로 지워요.'),
     h('div', { class: 'cta-row' }, h('a', { class: 'btn btn-primary', href: '/step/1' }, '기본진단 시작')));
 }
 
@@ -175,6 +178,7 @@ export function stepView(state, step) {
       h('input', { class: 'input', id: 'company-name', type: 'text', maxlength: 40, autocomplete: 'organization', value: state.profile.companyName || '', 'aria-describedby': 'company-help', dataset: { act: 'company' } })) : null,
     h('form', { class: 'q-form', dataset: { form: `step-${step}` }, novalidate: true }, qs.map((q) => optionGroup(q, state))),
     h('p', { class: `unanswered${unanswered ? '' : ' is-hidden'}`, id: 'unanswered', 'aria-live': 'polite' }, unanswered ? `답하지 않은 질문 ${unanswered}개 — 그대로 넘어가면 관련 의무는 "적용 확인 필요"로 표시돼요.` : ''),
+    qCount(state),
     saveToggle(state),
     h('div', { class: 'nav-row' },
       step > 1 ? h('a', { class: 'btn btn-ghost', href: `/step/${step - 1}` }, '이전') : h('a', { class: 'btn btn-ghost', href: '/' }, '처음으로'),
@@ -248,7 +252,7 @@ const TABS = [
   ['urgent', '꼭 할 일'], ['next', '다음 할 일'], ['check', '확인 필요'], ['good', '잘하고 있어요'], ['deep', '심화 미점검'], ['recommended', '경영 권장'], ['upcoming', '앞으로 생길 의무'], ['notApplicable', '해당 없음']
 ];
 
-export function resultView(state, model) {
+export function resultView(state, model, extras = {}) {
   const c = model.counts; const pre = model.mode === 'pre';
   const headline = c.A === 0
     ? (c.review ? `적용 여부를 확인해야 할 법정의무가 ${c.review}건 있어요.` : '현재 데이터 범위에서 적용이 확인된 법정의무가 없어요. 추가 확인이 필요해요.')
@@ -281,6 +285,7 @@ export function resultView(state, model) {
           h('div', { class: 'cta-row' },
             h('button', { class: 'btn btn-primary', type: 'button', dataset: { act: 'print' } }, 'PDF 보고서 저장'),
             h('button', { class: 'btn btn-ghost', type: 'button', dataset: { act: 'csv' } }, '체크리스트 CSV'))))),
+    historySection(model, extras),
     h('section', { class: 'wrap section', 'aria-labelledby': 'list-title' },
       h('h2', { class: 'h2', id: 'list-title' }, '의무별 상세'),
       h('p', { class: 'muted small' }, '필터와 검색은 아래 목록만 바꿔요. 위 숫자와 PDF·CSV는 항상 전체 기준이에요.'),
@@ -298,7 +303,7 @@ export function resultView(state, model) {
       h('div', { class: 'table-wrap', tabindex: '0', role: 'region', 'aria-label': '영역별 현황 표' }, domainTable(model.byDomain))),
     h('section', { class: 'wrap section' },
       h('h2', { class: 'h2' }, '실행 로드맵'),
-      h('p', { class: 'muted small' }, '7일·30일·90일·12개월은 권장 실행 시기예요. ⚖ 표시는 법에 정해진 기한이에요.'),
+      h('p', { class: 'muted small' }, '먼저·다음·그다음은 우선순위에 따른 실행 순서예요(날짜 약속이 아니에요). ⚖ 표시는 법에 정해진 기한이고 순서보다 우선해요.'),
       h('div', { class: 'roadmap' }, model.roadmap.map((col) => h('div', { class: `road-col road-${col.key}` },
         h('h3', { class: 'h3' }, col.label, h('small', null, ` ${col.items.length}건`)), h('p', { class: 'muted small' }, col.note),
         col.extra ? h('p', { class: 'road-extra small' }, h('a', { href: '/deep' }, col.extra)) : null,
@@ -322,6 +327,7 @@ export function resultView(state, model) {
           h('span', { class: 'ag-ico' }, icon(a.kind === 'form' ? 'doc' : a.kind === 'self_check' ? 'check' : 'bank')),
           h('span', { class: 'ag-body' }, h('b', null, a.label), h('span', { class: 'ag-url' }, shortUrl(a.url)),
             h('small', null, `${a.rules.length}개 의무 · ${a.rules.slice(0, 3).join(', ')}${a.rules.length > 3 ? ' 외' : ''}`))))))) : null,
+    nextSection(extras),
     h('section', { class: 'wrap section' },
       h('div', { class: 'card cta-card' },
         h('h2', { class: 'h3' }, '어디서부터 손대야 할지 막막하다면'),
@@ -330,6 +336,7 @@ export function resultView(state, model) {
         h('div', { class: 'cta-row' },
           h('a', { class: 'btn btn-primary', href: `tel:${CONTACT.telHref}` }, `상담 전화 ${CONTACT.tel}`),
           h('a', { class: 'btn btn-ghost', href: `mailto:${CONTACT.email}` }, '이메일 문의'),
+          h('a', { class: 'btn btn-ghost', href: matchUrl(state.profile), target: '_blank', rel: 'noopener' }, '지원사업 찾기(MATCH)'),
           h('a', { class: 'btn btn-ghost', href: 'https://labor.moel.go.kr/jido/self-check.do', target: '_blank', rel: 'noopener' }, '노동포털 자가진단(공공)')))),
     h('section', { class: 'wrap section' },
       h('h2', { class: 'h3' }, '판단의 한계'), h('ul', { class: 'plain-list small' }, model.limits.map((t) => h('li', null, t))),
@@ -351,6 +358,67 @@ function deepBanner(model) {
         ? `기본진단은 긴급·우선 법정의무만 물었어요. 나머지 법정의무${c.D ? ` ${c.D}개` : ''}와 경영 권장을 점검하면 결과가 완성돼요.`
         : '모든 법정의무와 경영 권장에 답했어요. 답을 바꾸려면 다시 들어가 수정하세요.')),
     h('a', { class: `btn ${left ? 'btn-primary' : 'btn-ghost'}`, href: '/deep' }, left ? '심화 점검 이어서 하기' : '심화 답변 수정'));
+}
+
+/** 지난 진단과 비교 + 재진단 일정 */
+const listShort = (arr, n = 6) => (arr.length > n ? `${arr.slice(0, n).join(', ')} 외 ${arr.length - n}건` : arr.join(', '));
+function historySection(model, ex) {
+  const cmp = ex.cmp; const sign = (n) => (n > 0 ? `+${n}` : `${n}`);
+  return h('section', { class: 'wrap section', 'aria-labelledby': 'hist-title' },
+    h('div', { class: 'card hist-card' },
+      h('h2', { class: 'h3', id: 'hist-title' }, '지난 진단과 비교'),
+      ex.historyOn && cmp ? [
+        h('p', { class: 'hist-lead' }, `${cmp.prevDate}(${cmp.days}일 전) 진단과 비교했어요.`),
+        h('ul', { class: 'hist-kpi' },
+          h('li', null, h('small', null, '이행확인율'), h('b', null, cmp.delta.confirm === null ? 'N/A' : `${sign(cmp.delta.confirm)}%p`), h('span', null, cmp.prev.confirm === null ? '' : `${cmp.prev.confirm}% → ${model.rates.confirm ?? 'N/A'}%`)),
+          h('li', null, h('small', null, '했어요'), h('b', null, `${sign(cmp.delta.C)}건`), h('span', null, `${cmp.prev.C} → ${model.counts.C}`)),
+          h('li', null, h('small', null, '안 했어요'), h('b', null, `${sign(cmp.delta.N)}건`), h('span', null, `${cmp.prev.N} → ${model.counts.N}`)),
+          h('li', null, h('small', null, '적용 법정의무'), h('b', null, `${sign(cmp.delta.A)}건`), h('span', null, `${cmp.prev.A} → ${model.counts.A}`))),
+        cmp.improved.length ? h('p', { class: 'small hist-up' }, h('b', null, `새로 이행 확인 ${cmp.improved.length}건: `), listShort(cmp.improved)) : null,
+        cmp.worse.length ? h('p', { class: 'small hist-down' }, h('b', null, `나빠진 항목 ${cmp.worse.length}건: `), listShort(cmp.worse)) : null,
+        cmp.added.length ? h('p', { class: 'small' }, h('b', null, `새로 적용된 의무 ${cmp.added.length}건: `), listShort(cmp.added)) : null,
+        cmp.sameRules ? null : h('p', { class: 'muted small' }, '그 사이 규칙 버전이 바뀌어 일부 변화는 규칙 갱신 때문일 수 있어요.')]
+        : h('p', { class: 'muted small' }, ex.historyOn ? '기록을 남기고 있어요. 다음 진단부터 이번 결과와 비교해 보여 드려요.' : `기록을 켜면 다음에 다시 진단할 때 이번 결과와 비교해 무엇이 좋아지고 나빠졌는지 보여 드려요.`),
+      h('label', { class: 'save-toggle' },
+        h('input', { type: 'checkbox', checked: ex.historyOn, dataset: { act: 'toggle-history' } }),
+        h('span', null, '이 브라우저에 진단 결과 기록 남기기', h('small', null, ` (최근 ${HISTORY_MAX}회·1년 보관, 회사명·답변 원문 제외, 끄면 바로 삭제)`))),
+      h('div', { class: 'cta-row' },
+        h('button', { class: 'btn btn-ghost', type: 'button', dataset: { act: 'ics' } }, `${REDIAGNOSE_DAYS}일 뒤 재진단 일정 받기(${ex.rediagnose})`)),
+      h('p', { class: 'muted small' }, `${REDIAGNOSE_DAYS}일 주기는 변화를 확인하기 위한 권장 주기예요(법정 주기 아님). 직원 수·업종·판매 방식이 바뀌면 바로 다시 진단하세요.`)));
+}
+
+/** 다음에 해 볼 진단(BECONIC 31) */
+function nextSection(ex) {
+  if (!ex.next?.length) return null;
+  return h('section', { class: 'wrap section', 'aria-labelledby': 'next-title' },
+    h('h2', { class: 'h2', id: 'next-title' }, '이어서 하면 좋은 진단'),
+    h('p', { class: 'muted small' }, `이번 결과와 입력하신 조건으로 골랐어요. 새 창으로 열리고, 입력한 내용은 넘어가지 않아요(지원사업 MATCH에는 유형·업종·사업자 형태만 전달). 주소 확인 ${LINKS_CHECKED}.`),
+    h('ul', { class: 'next-grid' }, ex.next.map((n) => h('li', null,
+      h('a', { href: n.url, target: '_blank', rel: 'noopener', dataset: { next: n.code } },
+        h('span', { class: 'next-code' }, n.code === 'MATCH' ? '지원사업' : `BECONIC ${n.code}`),
+        h('b', null, n.name), h('span', { class: 'next-why' }, n.why))))));
+}
+
+/** 홈: 다른 도구와 무엇이 다른가요 */
+function compareSection() {
+  return h('section', { class: 'wrap section', 'aria-labelledby': 'cmp-title' },
+    h('h2', { class: 'h2', id: 'cmp-title' }, '다른 도구와 무엇이 다른가요'),
+    h('p', { class: 'muted' }, '개업 전 준비 순서가 궁금하면 창업 준비 가이드, 지켜야 할 법정의무를 점검하려면 이 진단을 쓰세요. 둘을 함께 쓰면 준비부터 운영까지 이어져요.'),
+    h('div', { class: 'table-wrap', tabindex: '0', role: 'region', 'aria-label': '도구 비교 표' },
+      h('table', { class: 'data-table cmp-table' },
+        h('caption', { class: 'sr-only' }, '도구별 대상·하는 일·근거·결과 비교'),
+        h('thead', null, h('tr', null, ['도구', '대상', '하는 일', '근거', '받는 결과'].map((t) => h('th', { scope: 'col' }, t)))),
+        h('tbody', null, COMPARE.map((c, i) => h('tr', { class: i ? null : 'is-self' },
+          h('th', { scope: 'row' }, i === 1 ? h('a', { href: TOOLS.S5.url, target: '_blank', rel: 'noopener' }, c.name) : c.name),
+          h('td', { dataset: { label: '대상' } }, c.who), h('td', { dataset: { label: '하는 일' } }, c.what), h('td', { dataset: { label: '근거' } }, c.basis), h('td', { dataset: { label: '받는 결과' } }, c.out)))))));
+}
+
+/** 단계 화면: 지금 답 기준 문항 수(사전 안내) */
+function qCount(state) {
+  const basic = complianceQueue(state.data.rules, state.profile, 'basic').length;
+  const deep = complianceQueue(state.data.rules, state.profile, 'deep').length;
+  const prof = [1, 2, 3].reduce((n, s) => n + visibleQuestions(state, s).length, 0);
+  return h('p', { class: 'q-count', 'aria-live': 'polite' }, `지금 답으로 보면 회사 정보 질문 ${prof}개, 이어서 이행 점검 기본 ${basic}개예요${deep ? `(심화 ${deep}개는 선택)` : ''}. 답에 따라 바뀌어요.`);
 }
 
 function kpiGrid(model) {

@@ -1,6 +1,7 @@
 // 공식 근거 스냅샷 — 국가법령정보센터 현행 법령 원문을 받아 조문별 원문과 SHA-256을 저장한다.
 //   node owner-compliance/scripts/snapshot-sources.mjs           → data/sources/excerpts.json 갱신
 //   node owner-compliance/scripts/snapshot-sources.mjs --check   → 저장된 원문과 비교만(변경 감지, 파일 미변경)
+//   --only=ID,ID  → 지정한 법령만 받아 병합(나머지 스냅샷은 그대로)
 // 네트워크(www.law.go.kr)와 Chromium이 필요하다(CHROME_PATH로 실행 파일 지정 가능).
 // 이 스크립트는 규칙(rules.json)을 절대 자동으로 바꾸지 않는다. 변경이 감지되면 영향 규칙 ID만 보고한다.
 import { chromium } from 'playwright';
@@ -14,6 +15,7 @@ const SRC = join(ROOT, 'data/sources/sources.json');
 const OUT = join(ROOT, 'data/sources/excerpts.json');
 const RULES = join(ROOT, 'data/rules/rules.json');
 const CHECK = process.argv.includes('--check');
+const ONLY = (process.argv.find((a) => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean); // 일부 법령만(예: --only=PHA,HAG)
 const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
 
 const registry = JSON.parse(readFileSync(SRC, 'utf8'));
@@ -31,7 +33,7 @@ function extractArticle(text, art) {
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 const page = await browser.newPage();
 const laws = {}; const excerpts = {}; const changes = []; const failures = [];
-for (const s of registry.sources) {
+for (const s of registry.sources.filter((x) => !ONLY.length || ONLY.includes(x.id))) {
   const url = `https://www.law.go.kr/법령/${encodeURIComponent(s.law)}`;
   let text = '';
   for (let attempt = 0; attempt < 3 && text.length < 1000; attempt += 1) {

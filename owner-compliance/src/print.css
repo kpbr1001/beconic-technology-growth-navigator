@@ -97,6 +97,9 @@
   .report .p-card-t th { width: 24mm; background: transparent; color: #4E5968; font-weight: 600; }
   .report .p-todo { margin: 0; padding-left: 12pt; } .report .p-todo li { margin: 0 0 1pt; }
   .report .p-good { border-top: 0.5pt solid #E5E8EB; padding-top: 4pt; }
+  .report .p-next th:nth-child(1) { width: 34mm; } .report .p-next th:nth-child(3) { width: 52mm; } .report .p-next { table-layout: fixed; font-size: 8.5pt; }
+  .report .p-keep { break-inside: avoid; }
+  .report .p-cmp { border-left: 3pt solid #3F6688; padding-left: 5pt; }
   /* 실행 로드맵 상세 */
   .report .p-road { margin: 0 0 4pt; }
   .report .p-road h3 small { font-weight: 400; color: #4E5968; font-size: 8pt; }

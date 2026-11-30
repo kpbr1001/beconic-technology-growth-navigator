@@ -98,9 +98,40 @@ test('업종별 질문 문구: 변형이 있으면 업종 문장, 없으면 기�
 });
 
 test('인허가 규칙이 없는 업종은 범위 밖 안내(업종 목록은 규칙에서 계산)', () => {
-  const edu = mk({ ...PROFILES.rest3, industry: 'education', foodType: undefined });
-  assert.equal(edu.licenseGap, true); assert.ok(edu.limits.some((t) => t.includes('교육') && t.includes('판정하지 않았어요')));
+  const it = mk({ ...PROFILES.rest3, industry: 'it_saas', foodType: undefined });
+  assert.equal(it.licenseGap, true); assert.ok(it.limits.some((t) => t.includes('IT') && t.includes('판정하지 않았어요')));
   assert.equal(mk(PROFILES.rest3).licenseGap, false);
+  // 세부 형태가 '기타'라 걸린 인허가가 없으면 안내 유지
+  assert.equal(mk({ ...PROFILES.rest3, industry: 'general_service', foodType: undefined, svcType: 'other' }).licenseGap, true);
+});
+
+test('업종 인허가 보강: 교육·미용·숙박·건설·물류 세부 형태별 판정', () => {
+  const base = { ...PROFILES.rest3, foodType: undefined };
+  const out = (p, id) => mk({ ...base, ...p }).items.find((x) => x.id === id)?.outcome;
+  assert.equal(out({ industry: 'education', eduType: 'academy' }, 'EDU-001'), 'applies');
+  assert.equal(out({ industry: 'education', eduType: 'tutoring_room' }, 'EDU-001'), 'not_applicable');
+  assert.equal(out({ industry: 'education', eduType: 'tutoring_room' }, 'EDU-002'), 'applies');
+  assert.equal(out({ industry: 'education', eduType: 'unknown' }, 'EDU-001'), 'review');
+  assert.equal(out({ industry: 'education', eduType: 'licensed_other' }, 'EDU-001'), 'not_applicable');
+  assert.equal(out({ industry: 'education', eduType: 'academy', eduMinors: 'yes' }, 'EDU-004'), 'applies');
+  assert.equal(out({ industry: 'education', eduType: 'academy', eduMinors: 'no' }, 'EDU-004'), 'not_applicable');
+  assert.equal(out({ industry: 'education', eduType: 'academy', eduMinors: 'yes', employees: '0', freelancers: 'no' }, 'EDU-004'), 'not_applicable');
+  assert.equal(out({ industry: 'general_service', svcType: 'beauty' }, 'SVC-003'), 'applies');
+  assert.equal(out({ industry: 'general_service', svcType: 'laundry' }, 'SVC-003'), 'not_applicable');
+  assert.equal(out({ industry: 'general_service', svcType: 'laundry' }, 'SVC-001'), 'applies');
+  assert.equal(out({ industry: 'tourism_lodging', lodgingType: 'lodging' }, 'SVC-001'), 'applies');
+  assert.equal(out({ industry: 'tourism_lodging', lodgingType: 'minbak' }, 'SVC-001'), 'review');
+  assert.equal(out({ industry: 'tourism_lodging', lodgingType: 'travel' }, 'TOUR-001'), 'applies');
+  assert.equal(out({ industry: 'construction', constructionType: 'minor' }, 'CON-001'), 'not_applicable');
+  assert.equal(out({ industry: 'construction', constructionType: 'registered' }, 'CON-001'), 'applies');
+  assert.equal(out({ industry: 'construction', employees: '0' }, 'CON-002'), 'not_applicable');
+  assert.equal(out({ industry: 'construction', dayLabor: 'yes' }, 'CON-002'), 'applies');
+  assert.equal(out({ industry: 'logistics', logisticsType: 'truck' }, 'LOG-001'), 'applies');
+  assert.equal(out({ industry: 'logistics', logisticsType: 'delivery' }, 'LOG-001'), 'review');
+  assert.equal(out({ industry: 'logistics', logisticsType: 'warehouse_small' }, 'LOG-003'), 'not_applicable');
+  // 다른 업종에는 새 규칙이 걸리지 않음
+  const food = mk(PROFILES.rest3);
+  assert.ok(['EDU-001', 'SVC-001', 'CON-001', 'LOG-001', 'TOUR-001'].every((id) => food.items.find((x) => x.id === id).outcome === 'not_applicable'));
 });
 
 test('기본+심화: 기본진단은 법정 P0·P1만, 나머지 법정·권장은 심화', () => {

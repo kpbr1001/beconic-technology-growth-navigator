@@ -6,13 +6,15 @@ import { renderReport } from './print.js';
 import { toCsv } from './csv.js';
 import { PRODUCT, SCOPE } from './site.js';
 import { reportFileBase } from './model.js';
+import { HISTORY_KEY, snapshot, addSnapshot, compare, rediagnoseDate, icsText } from './history.js';
+import { nextSteps } from './beconic31.js';
 
 const STORE_KEY = 'beconic-l4-draft-v1';
 const STORE_DAYS = SCOPE.draftDays;
 const app = document.getElementById('app');
 const live = document.getElementById('live');
 
-const state = { data: null, profile: {}, answers: {}, save: false, ui: { tab: 'urgent', q: '', domain: '' } };
+const state = { data: null, profile: {}, answers: {}, save: false, history: { on: false, list: [] }, ui: { tab: 'urgent', q: '', domain: '' } };
 
 const todayKST = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
 const announce = (t) => { live.textContent = ''; setTimeout(() => { live.textContent = t; }, 30); };
@@ -31,6 +33,18 @@ function loadDraft() {
     if (!d.savedAt || Date.now() - d.savedAt > STORE_DAYS * 864e5) { localStorage.removeItem(STORE_KEY); return; }
     state.profile = d.profile || {}; state.answers = d.answers || {}; state.save = true;
   } catch { /* 저장소 접근 불가 — 저장 없이 동작 */ }
+}
+// 재진단 기록 — 대표님이 켠 경우만, 이 브라우저에(회사명·답변 원문 제외)
+function loadHistory() {
+  try { const d = JSON.parse(localStorage.getItem(HISTORY_KEY) || 'null'); if (d && Array.isArray(d.list)) state.history = { on: Boolean(d.on), list: d.list }; } catch { /* 저장소 접근 불가 */ }
+}
+function saveHistory() {
+  try { if (state.history.on || state.history.list.length) localStorage.setItem(HISTORY_KEY, JSON.stringify(state.history)); else localStorage.removeItem(HISTORY_KEY); } catch { /* 무시 */ }
+}
+/** 결과 화면·PDF 공용 부가 정보(재진단 비교·다음 진단·재진단 날짜) */
+function extrasFor(m) {
+  return { cmp: state.history.on ? compare(state.history.list, m) : null, historyOn: state.history.on, historyCount: state.history.list.length,
+    next: nextSteps(state.profile, m), rediagnose: rediagnoseDate(m.meta.today) };
 }
 function persist() {
   try {
@@ -69,7 +83,10 @@ function route(arg) {
   } else if (path === 'extra') { view = extraView(state); title = '추가 확인 | BECONIC L4'; }
   else if (path === 'result') {
     if (!state.profile.stage && !Object.keys(state.answers).length) { navigate('/step/1', { replace: true }); return; }
-    view = resultView(state, model()); title = '진단 결과 | BECONIC L4';
+    const m = model();
+    const ex = extrasFor(m);
+    if (state.history.on && m.counts.A + m.counts.review > 0) { state.history.list = addSnapshot(state.history.list, snapshot(m), m.meta.today); saveHistory(); }
+    view = resultView(state, m, ex); title = '진단 결과 | BECONIC L4';
   } else view = h('div', { class: 'wrap narrow section' }, h('h1', { class: 'h2', id: 'page-title', tabindex: '-1' }, '페이지를 찾을 수 없어요'), h('a', { class: 'btn btn-primary', href: '/' }, '처음으로'));
   const keepY = window.scrollY;
   clear(app).append(view);
@@ -132,6 +149,11 @@ app.addEventListener('change', (e) => {
   } else if (t.dataset.act === 'toggle-save') {
     state.save = t.checked; persist();
     toast(state.save ? '이 브라우저에 임시저장해요(30일 뒤 자동 삭제).' : '임시저장을 끄고 저장된 답변을 지웠어요.');
+  } else if (t.dataset.act === 'toggle-history') {
+    state.history.on = t.checked;
+    if (!t.checked) state.history.list = [];
+    saveHistory(); route(true);
+    toast(t.checked ? '이 브라우저에 진단 결과 기록을 남겨요. 다음 진단 때 변화를 비교해 드려요.' : '진단 결과 기록을 끄고 지웠어요.');
   } else if (t.dataset.act === 'domain') { state.ui.domain = t.value; refreshResultList(); }
 });
 
@@ -197,6 +219,7 @@ app.addEventListener('click', async (e) => {
     try { localStorage.removeItem(STORE_KEY); } catch { /* 무시 */ }
     state.save = false; navigate('/'); toast('답변을 모두 지웠어요.');
   } else if (act === 'share') share();
+  else if (act === 'ics') downloadIcs();
 });
 
 // 탭 키보드(좌우 화살표)
@@ -211,7 +234,8 @@ app.addEventListener('keydown', (e) => {
 // ── 인쇄·CSV·공유 ───────────────────────────────────
 export async function prepareReport() {
   const root = document.getElementById('print-root');
-  clear(root).append(renderReport(model()));
+  const m = model();
+  clear(root).append(renderReport(m, extrasFor(m)));
   if (document.fonts?.ready) await document.fonts.ready;
   const imgs = [...root.querySelectorAll('img')];
   await Promise.all(imgs.map((im) => (im.complete ? null : new Promise((r) => { im.onload = r; im.onerror = r; }))));
@@ -228,6 +252,16 @@ async function printReport() {
   setTimeout(restore, 1500);
 }
 window.__beconicPrepareReport = prepareReport; // PDF 자동 검수용
+
+function downloadIcs() {
+  const date = rediagnoseDate(todayKST());
+  const url = PRODUCT.url.startsWith(location.origin) ? PRODUCT.url : `${location.origin}/`;
+  const blob = new Blob([icsText({ date, url, title: '대표님 필수의무 체크 재진단' })], { type: 'text/calendar;charset=utf-8' });
+  const a = h('a', { href: URL.createObjectURL(blob), download: `대표님필수의무체크_재진단_${date}.ics`, dataset: { ics: '1' } });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast(`${date} 재진단 일정을 캘린더 파일로 내려받았어요.`);
+}
 
 function downloadCsv() {
   const blob = new Blob([toCsv(model())], { type: 'text/csv;charset=utf-8' });
@@ -262,14 +296,14 @@ document.addEventListener('click', (e) => {
   e.preventDefault();
   navigate(href);
 });
-window.addEventListener('beforeprint', () => { if (!document.getElementById('print-root').firstChild && state.data && currentPath() === 'result') clear(document.getElementById('print-root')).append(renderReport(model())); });
+window.addEventListener('beforeprint', () => { if (!document.getElementById('print-root').firstChild && state.data && currentPath() === 'result') { const m = model(); clear(document.getElementById('print-root')).append(renderReport(m, extrasFor(m))); } });
 
 (async function boot() {
   try {
     // 예전 주소(#/result 등)로 들어오면 # 없는 주소로 바로 바꿔 준다(데이터를 받기 전)
     if (/^#\//.test(location.hash)) history.replaceState(null, '', `/${location.hash.replace(/^#\/?/, '')}`);
     state.data = await loadData();
-    loadDraft();
+    loadDraft(); loadHistory();
     document.querySelectorAll('[data-law-date]').forEach((el) => { el.textContent = state.data.excerpts.generatedAt; });
     document.querySelectorAll('[data-rules-ver]').forEach((el) => { el.textContent = state.data.rulesetVersion; });
     document.querySelectorAll('[data-app-ver]').forEach((el) => { el.textContent = APP_VERSION; });

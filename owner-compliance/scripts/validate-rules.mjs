@@ -67,6 +67,7 @@ for (const r of rules) {
   if (r.deadline?.statutory && !r.deadline.ref) err(id, '법정 기한에는 근거(ref) 필요');
   if (r.deadline?.ref && !r.sources.some((s) => `${s.sourceId}:${s.article}` === r.deadline.ref)) err(id, `기한 근거 ${r.deadline.ref}가 sources에 없음`);
   if (r.retention?.statutory && !r.retention.ref) err(id, '법정 보존기간에는 근거(ref) 필요');
+  if (r.review?.ownerReviewedAt && !/^\d{4}-\d{2}-\d{2}$/.test(r.review.ownerReviewedAt)) err(id, '대표 검토일 형식(YYYY-MM-DD)');
   if (r.review?.approvedAt && !r.review.reviewerRole) err(id, '승인일이 있으면 검토자 역할 필요');
   if (r.status === 'approved' && !r.review?.approvedAt) err(id, 'approved 상태인데 승인일 없음');
   for (const l of r.links || []) if (!/^https:\/\//.test(l.url)) err(id, `링크는 https만: ${l.url}`);
@@ -76,4 +77,4 @@ for (const r of rules) {
 const legal = rules.filter((r) => r.obligationType !== 'RECOMMENDED');
 const approved = legal.filter((r) => r.status === 'approved').length;
 if (errors.length) { console.error(`✗ 규칙 검증 실패 ${errors.length}건\n${errors.map((e) => `  - ${e}`).join('\n')}`); process.exit(1); }
-console.log(`✓ 규칙 ${rules.length}개(법정 ${legal.length} · 권장 ${rules.length - legal.length}) 검증 통과 · 원문 대조 ${legal.filter((r) => r.review.verifiedAt).length}/${legal.length} · 전문가 승인 ${approved}/${legal.length}`);
+console.log(`✓ 규칙 ${rules.length}개(법정 ${legal.length} · 권장 ${rules.length - legal.length}) 검증 통과 · 원문 대조 ${legal.filter((r) => r.review.verifiedAt).length}/${legal.length} · 대표 검토 ${legal.filter((r) => r.review.ownerReviewedAt).length}/${legal.length} · 전문가 승인 ${approved}/${legal.length}`);
