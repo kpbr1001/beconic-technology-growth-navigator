@@ -10,10 +10,12 @@ const SECRET = [
   /eyJhbGciOi[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}/,
   /^(ANTHROPIC_API_KEY|SUPABASE_SERVICE_ROLE_KEY|SUPABASE_ANON_KEY|EMBEDDING_API_KEY|VOYAGE_API_KEY)=\S+/m,
 ];
+// 예외로 허용한 PDF(대표 승인 2026-12-01) — 가상 회사로 만든 배포용 샘플 보고서. 2MB 상한·비밀키 검사는 그대로 적용.
+const PDF_ALLOW = new Set(['owner-compliance/assets/sample-report.pdf']);
 const problems = [];
 for (const f of files) {
   if (/(^|\/)\.env($|\.)/.test(f) && !f.endsWith('.env.example')) problems.push(`.env 파일 커밋: ${f}`);
-  if (/\.(pdf|ai|psd|zip)$/i.test(f)) problems.push(`원본·대용량 형식 파일 커밋: ${f}`);
+  if (/\.(pdf|ai|psd|zip)$/i.test(f) && !PDF_ALLOW.has(f)) problems.push(`원본·대용량 형식 파일 커밋: ${f}`);
   const size = statSync(f).size;
   if (size > MAX_BYTES) problems.push(`2MB 초과 파일: ${f} (${(size / 1048576).toFixed(1)}MB)`);
   if (size < MAX_BYTES && !f.endsWith('package-lock.json') && !/\.(png|jpg|jpeg|webp)$/i.test(f)) {
