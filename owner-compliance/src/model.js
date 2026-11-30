@@ -2,7 +2,7 @@
 import { judgeAll, evaluate, fieldsOf, isLegal, OUTCOME, EMPLOYEE_BANDS, T } from './engine.js';
 import { SCOPE } from './site.js';
 
-export const APP_VERSION = '0.4.0';
+export const APP_VERSION = '0.5.0';
 /** 업종별 이행 질문 문구 — 업종에 맞는 변형이 있으면 그 문장, 없으면 기본 문장(판정에는 영향 없음) */
 export function questionFor(rule, profile = {}) {
   const v = rule.question?.variants || {};
@@ -191,8 +191,11 @@ export function buildModel({ rules, rulesetVersion = null, questions, excerpts, 
 
   const profileSummary = questions.filter((q) => q.step <= 3 && (!q.showWhen || evaluate(q.showWhen, profile) === T)).map((q) => {
     if (q.type === 'multi') {
-      const picked = q.options.filter((o) => o.value !== 'unknown' && profile[o.value] === 'yes').map((o) => o.label);
-      return { label: q.short || q.label, value: picked.length ? picked.join(', ') : (profile[Object.keys(q.fields)[0]] === 'unknown' ? '미정' : '미응답') };
+      const fields = Object.values(q.fields);
+      const picked = q.options.filter((o) => q.fields[o.value] && profile[q.fields[o.value]] === 'yes').map((o) => o.label);
+      const none = q.options.find((o) => o.exclusive && o.value !== 'unknown');
+      const allNo = fields.every((f) => profile[f] === 'no');
+      return { label: q.short || q.label, value: picked.length ? picked.join(', ') : profile[fields[0]] === 'unknown' ? '미정' : allNo ? (none?.label || '해당 없음') : '미응답' };
     }
     return { label: q.short || q.label, value: q.options.find((o) => o.value === profile[q.id])?.label || '미응답' };
   });

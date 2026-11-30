@@ -279,6 +279,34 @@ await step('업종 세부 질문: 교육 → 학원 형태·유아 교습 질문
   assert(!errors.length, errors.join('|')); await ctx.close();
 });
 
+await step('도소매 취급 품목: 여러 개 선택·"해당 없음"은 단독 선택', async () => {
+  const { page, ctx, errors } = await openWith(browser, BASE, { profile: { stage: 'operating', entity: 'individual', industry: 'retail_ecom' }, answers: {}, hash: 'step/1', width: 390 });
+  await page.waitForSelector('#fs-retailItems');
+  await page.locator('input[name="q-retailItems"][value="hfood"]').check();
+  await page.locator('input[name="q-retailItems"][value="tobacco"]').check();
+  let st = await page.evaluate(() => JSON.parse(localStorage.getItem('beconic-l4-draft-v1') || 'null'));
+  await page.locator('input[name="q-retailItems"][value="none"]').check();
+  const checked = await page.$$eval('input[name="q-retailItems"]:checked', (els) => els.map((e) => e.value));
+  assert(JSON.stringify(checked) === '["none"]', `해당 없음 단독 ${checked}`);
+  await page.locator('input[name="q-retailItems"][value="meddev"]').check();
+  const c2 = await page.$$eval('input[name="q-retailItems"]:checked', (els) => els.map((e) => e.value));
+  assert(JSON.stringify(c2) === '["meddev"]', `품목 고르면 해당 없음 해제 ${c2}`);
+  assert(await noHScroll(page), '가로 스크롤'); void st;
+  assert(!errors.length, errors.join('|')); await ctx.close();
+});
+
+await step('면책 안내: 결과 상단 요약·하단 전문(기준일 표기), 진단 방법 화면', async () => {
+  const { page, ctx, errors } = await openWith(browser, BASE, { profile: PROFILES.rest3, answers: answersFor(ids) });
+  assert((await page.locator('.self-note').innerText()).includes('대신하지 않'), '상단 요약');
+  const txt = await page.locator('#disclaimer').innerText();
+  assert(txt.includes('면책 안내') && txt.includes(excerpts.generatedAt) && txt.includes('책임은 이용자에게'), '전문·기준일');
+  await page.click('[data-act="to-disclaimer"]'); await page.waitForTimeout(200);
+  assert(page.url().endsWith('/result'), '주소에 # 없음');
+  await page.goto(`${BASE}method`); await page.waitForFunction(() => document.getElementById('app').getAttribute('aria-busy') === 'false');
+  assert(await page.locator('#disclaimer').count() === 1, '진단 방법 화면');
+  assert(!errors.length, errors.join('|')); await ctx.close();
+});
+
 await step('홈: 다른 도구 비교표(창업 준비 가이드 새 창 링크), 모바일 카드형', async () => {
   const { page, ctx } = await fresh(390);
   assert(await page.locator('#cmp-title').count() === 1, '비교 섹션');

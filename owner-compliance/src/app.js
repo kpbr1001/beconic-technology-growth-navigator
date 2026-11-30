@@ -111,8 +111,9 @@ app.addEventListener('change', (e) => {
     const q = state.data.questions.find((x) => x.id === t.dataset.q);
     if (q.type === 'multi') {
       const boxes = [...app.querySelectorAll(`input[name="q-${q.id}"]`)];
-      if (t.value === 'unknown' && t.checked) boxes.forEach((b) => { if (b !== t) b.checked = false; });
-      else if (t.checked) boxes.find((b) => b.value === 'unknown').checked = false;
+      const excl = new Set(q.options.filter((o) => o.exclusive || o.value === 'unknown').map((o) => o.value)); // '모름'·'해당 없음'은 단독 선택
+      if (excl.has(t.value) && t.checked) boxes.forEach((b) => { if (b !== t) b.checked = false; });
+      else if (t.checked) boxes.forEach((b) => { if (excl.has(b.value)) b.checked = false; });
       const picked = boxes.filter((b) => b.checked).map((b) => b.value);
       for (const f of Object.values(q.fields)) state.profile[f] = picked.includes('unknown') ? 'unknown' : picked.length ? (picked.includes(f) ? 'yes' : 'no') : undefined;
     } else state.profile[q.id] = t.value;
@@ -204,6 +205,9 @@ app.addEventListener('click', async (e) => {
     state.ui.tab = t.dataset.tab;
     app.querySelectorAll('.tab').forEach((b) => { const on = b.dataset.tab === state.ui.tab; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; });
     refreshResultList();
+  } else if (act === 'to-disclaimer') {
+    e.preventDefault();
+    const d = document.getElementById('disclaimer'); if (d) { d.scrollIntoView({ block: 'start' }); d.setAttribute('tabindex', '-1'); d.focus({ preventScroll: true }); }
   } else if (act === 'jump') {
     e.preventDefault();
     const id = t.dataset.id; const mm = model();

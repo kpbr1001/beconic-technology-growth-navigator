@@ -1,5 +1,5 @@
 {
- "rulesetVersion": "0.2.0",
+ "rulesetVersion": "0.3.0",
  "lawBaseDate": "2026-11-30",
  "generatedNote": "원본 데이터. 수정 시 version·review 필드와 docs/LEGAL_RULEBOOK.md 갱신.",
  "rules": [
@@ -1315,7 +1315,7 @@
   },
   {
    "id": "HR-005",
-   "version": "0.1.1",
+   "version": "0.1.2",
    "status": "verified",
    "domain": "payroll",
    "title": "최저임금 이상 지급",
@@ -1349,7 +1349,7 @@
    "exceptionsReviewRequired": false,
    "question": {
     "text": "수습·단시간 직원을 포함해 모든 직원에게 올해 최저임금 이상을 주고 있나요?",
-    "help": "주휴수당 포함 여부 등 계산이 헷갈리면 \"잘 몰라요\".",
+    "help": "1년 이상 근로계약을 맺은 수습 직원은 수습 3개월 동안 대통령령에 따라 감액할 수 있어요(단순노무 직종 제외). 주휴수당 포함 여부 등 계산이 헷갈리면 \"잘 몰라요\".",
     "variants": {
      "food_service": {
       "text": "수습·주말 알바까지 모든 직원에게 올해 최저임금 이상의 시급을 주고 있나요?"
@@ -1390,13 +1390,18 @@
      "sourceId": "MWA",
      "article": "제6조",
      "paragraph": "①"
+    },
+    {
+     "sourceId": "MWA",
+     "article": "제5조",
+     "paragraph": "②"
     }
    ],
    "basis": null,
    "expert": "공인노무사",
    "coverageNotes": "최저임금액은 매년 고시로 정해짐 — 금액은 앱에서 표시하지 않음.",
    "review": {
-    "verifiedAt": "2026-11-30",
+    "verifiedAt": "2026-12-01",
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
@@ -1478,7 +1483,7 @@
   },
   {
    "id": "HR-007",
-   "version": "0.1.1",
+   "version": "0.1.2",
    "status": "verified",
    "domain": "welfare",
    "title": "휴게시간 부여",
@@ -1511,17 +1516,17 @@
    ],
    "exceptionsReviewRequired": false,
    "question": {
-    "text": "근무시간 중간에 법정 휴게시간(4시간당 30분)을 주고 있나요?",
-    "help": "",
+    "text": "근로시간이 4시간이면 30분 이상, 8시간이면 1시간 이상 휴게시간을 근로시간 도중에 주고 있나요?",
+    "help": "휴게시간은 직원이 자유롭게 쓸 수 있어야 해요.",
     "variants": {
      "food_service": {
-      "text": "점심·저녁 피크 사이 등 근무 중간에 법정 휴게시간(4시간당 30분)을 주고 있나요?"
+      "text": "점심·저녁 피크 사이 등 근로시간 도중에 4시간 근로 시 30분 이상, 8시간 근로 시 1시간 이상 쉬게 하고 있나요?"
      },
      "manufacturing": {
-      "text": "교대 근무 중간에 법정 휴게시간(4시간당 30분)을 주고 있나요?"
+      "text": "교대 근무 도중에 4시간 근로 시 30분 이상, 8시간 근로 시 1시간 이상 쉬게 하고 있나요?"
      },
      "logistics": {
-      "text": "배송·상하차 근무 중간에 법정 휴게시간(4시간당 30분)을 주고 있나요?"
+      "text": "배송·상하차 근무 도중에 4시간 근로 시 30분 이상, 8시간 근로 시 1시간 이상 쉬게 하고 있나요?"
      }
     }
    },
@@ -1559,7 +1564,7 @@
    "expert": "공인노무사",
    "coverageNotes": "휴게시설 설치(산업안전보건법)는 별도 규칙 후보 — 이번 범위 밖.",
    "review": {
-    "verifiedAt": "2026-11-30",
+    "verifiedAt": "2026-12-01",
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
@@ -1568,7 +1573,7 @@
   },
   {
    "id": "HR-008",
-   "version": "0.1.0",
+   "version": "0.1.1",
    "status": "verified",
    "domain": "welfare",
    "title": "연차 유급휴가 부여",
@@ -1602,7 +1607,7 @@
    "exceptionsReviewRequired": false,
    "question": {
     "text": "근속·출근율에 따라 연차 유급휴가를 주고(또는 미사용 수당을 정산하고) 있나요?",
-    "help": ""
+    "help": "4주 평균 1주 소정근로시간이 15시간 미만인 직원은 연차 대상이 아니에요(근로기준법 제18조③)."
    },
    "why": "미부여·미정산은 임금 체불로 이어질 수 있어요.",
    "todo": [
@@ -1632,13 +1637,18 @@
      "sourceId": "LSA",
      "article": "제11조",
      "paragraph": "①"
+    },
+    {
+     "sourceId": "LSA",
+     "article": "제18조",
+     "paragraph": "③"
     }
    ],
    "basis": null,
    "expert": "공인노무사",
    "coverageNotes": "상시 4명 이하 사업장은 적용 제외(시행령 별표1에 제60조 없음).",
    "review": {
-    "verifiedAt": "2026-11-30",
+    "verifiedAt": "2026-12-01",
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
@@ -4773,11 +4783,11 @@
   },
   {
    "id": "EDU-003",
-   "version": "0.1.1",
+   "version": "0.1.2",
    "status": "verified",
    "domain": "license",
    "title": "개인과외교습자 신고",
-   "plain": "집에서 유아·초중고생을 가르치고 교습비를 받으면 주소지 교육감에게 신고해야 해요(대학 재학생은 예외, 휴학생은 신고 대상).",
+   "plain": "집에서 유아·초중고생을 가르치고 교습비를 받으면 주소지 교육감에게 신고해야 해요(대학 재적생은 예외, 휴학생은 신고 대상).",
    "obligationType": "LEGAL_CONDITIONAL",
    "actionTypes": [
     "FILE",
@@ -4805,7 +4815,7 @@
    "exceptionsReviewRequired": false,
    "question": {
     "text": "개인과외교습자 신고를 하고 신고증명서를 게시(또는 제시)하고 있나요?",
-    "help": "대학(원)에 재학 중이면 신고하지 않아도 돼요. 휴학생은 신고 대상이에요."
+    "help": "대학(대학원 포함)에 재적 중인 학생은 신고하지 않아도 돼요. 휴학생은 신고 대상이에요."
    },
    "why": "신고 없이 과외교습을 하면 처벌 대상이에요.",
    "todo": [
@@ -4836,7 +4846,7 @@
    "expert": "행정사",
    "coverageNotes": "",
    "review": {
-    "verifiedAt": "2026-11-30",
+    "verifiedAt": "2026-12-01",
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
@@ -5575,11 +5585,11 @@
   },
   {
    "id": "LOG-001",
-   "version": "0.1.1",
+   "version": "0.1.2",
    "status": "verified",
    "domain": "license",
    "title": "화물자동차 운송사업 허가",
-   "plain": "화물차로 남의 화물을 운송하고 운임을 받으려면 국토교통부장관의 허가(영업용)를 받아야 해요.",
+   "plain": "화물차로 남의 화물을 운송하고 운임을 받으려면 국토교통부장관의 운송사업 허가를 받아야 해요.",
    "obligationType": "LEGAL_CONDITIONAL",
    "actionTypes": [
     "LICENSE"
@@ -5624,7 +5634,7 @@
    "exceptions": [],
    "exceptionsReviewRequired": false,
    "question": {
-    "text": "화물자동차 운송사업 허가(영업용 번호판)를 받았나요?",
+    "text": "화물자동차 운송사업 허가(허가증)를 받았나요?",
     "help": ""
    },
    "why": "허가 없이 유상 운송을 하면 처벌 대상이고, 차량 증차 등 허가사항 변경도 허가·신고가 필요해요.",
@@ -5657,7 +5667,7 @@
    "expert": "행정사",
    "coverageNotes": "공급기준 고시·위수탁(지입) 계약은 판정하지 않음.",
    "review": {
-    "verifiedAt": "2026-11-30",
+    "verifiedAt": "2026-12-01",
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,
@@ -5802,6 +5812,644 @@
    "coverageNotes": "",
    "review": {
     "verifiedAt": "2026-11-30",
+    "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
+    "reviewerRole": null,
+    "approvedAt": null,
+    "nextReviewAt": "2027-05-31"
+   }
+  },
+  {
+   "id": "RET-001",
+   "version": "0.1.0",
+   "status": "verified",
+   "domain": "license",
+   "title": "건강기능식품판매업 신고",
+   "plain": "건강기능식품을 팔려면(온라인 포함) 영업소별로 시설을 갖춰 시·군·구청에 판매업 신고를 해야 해요(약국은 예외).",
+   "obligationType": "LEGAL_CONDITIONAL",
+   "actionTypes": [
+    "FILE"
+   ],
+   "scope": "workplace",
+   "timing": "before_open",
+   "priority": "P0",
+   "severity": "high",
+   "appliesWhen": {
+    "all": [
+     {
+      "field": "industry",
+      "op": "eq",
+      "value": "retail_ecom"
+     },
+     {
+      "field": "hfood",
+      "op": "eq",
+      "value": "yes"
+     }
+    ]
+   },
+   "reviewWhen": {
+    "all": [
+     {
+      "field": "industry",
+      "op": "eq",
+      "value": "retail_ecom"
+     },
+     {
+      "field": "hfood",
+      "op": "eq",
+      "value": "unknown"
+     }
+    ]
+   },
+   "reviewNote": "건강기능식품을 판매하면 판매업 신고 대상이에요(건강기능식품법 제6조).",
+   "exceptions": [],
+   "exceptionsReviewRequired": false,
+   "question": {
+    "text": "건강기능식품판매업 신고를 했나요(영업소별)?",
+    "help": "약국에서 파는 경우와 맞춤형건강기능식품판매업 영업소에서 파는 경우는 판매업 신고 대상이 아니에요."
+   },
+   "why": "신고 없이 판매하면 처벌 대상이에요.",
+   "todo": [
+    "영업소별 시설 기준 확인",
+    "시·군·구청에 건강기능식품판매업 신고",
+    "폐업·중요사항 변경 시 신고"
+   ],
+   "evidence": [
+    "건강기능식품판매업 신고증"
+   ],
+   "deadline": null,
+   "retention": null,
+   "agency": "시·군·구청 위생 담당 부서",
+   "links": [
+    {
+     "label": "정부24",
+     "url": "https://www.gov.kr/",
+     "kind": "agency"
+    }
+   ],
+   "sources": [
+    {
+     "sourceId": "HFA",
+     "article": "제6조",
+     "paragraph": "②④"
+    },
+    {
+     "sourceId": "HFA",
+     "article": "제4조",
+     "paragraph": "①"
+    }
+   ],
+   "basis": null,
+   "expert": "행정사",
+   "coverageNotes": "시설 기준·표시·광고 규정은 판정하지 않음.",
+   "review": {
+    "verifiedAt": "2026-12-01",
+    "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
+    "reviewerRole": null,
+    "approvedAt": null,
+    "nextReviewAt": "2027-05-31"
+   }
+  },
+  {
+   "id": "RET-002",
+   "version": "0.1.0",
+   "status": "verified",
+   "domain": "license",
+   "title": "의료기기 판매업 신고",
+   "plain": "의료기기를 팔거나 빌려주려면 영업소마다 시·군·구청에 판매업(임대업) 신고를 해야 해요.",
+   "obligationType": "LEGAL_CONDITIONAL",
+   "actionTypes": [
+    "FILE"
+   ],
+   "scope": "workplace",
+   "timing": "before_open",
+   "priority": "P0",
+   "severity": "high",
+   "appliesWhen": {
+    "all": [
+     {
+      "field": "industry",
+      "op": "eq",
+      "value": "retail_ecom"
+     },
+     {
+      "field": "meddev",
+      "op": "eq",
+      "value": "yes"
+     }
+    ]
+   },
+   "reviewWhen": {
+    "all": [
+     {
+      "field": "industry",
+      "op": "eq",
+      "value": "retail_ecom"
+     },
+     {
+      "field": "meddev",
+      "op": "eq",
+      "value": "unknown"
+     }
+    ]
+   },
+   "reviewNote": "의료기기를 판매하면 판매업 신고 대상이에요(의료기기법 제17조).",
+   "exceptions": [],
+   "exceptionsReviewRequired": false,
+   "question": {
+    "text": "의료기기 판매업 신고를 했나요(영업소마다)?",
+    "help": "약국·의약품 도매상, 그리고 총리령으로 정한 임신조절용·자가진단용 의료기기만 파는 경우 등은 신고하지 않아도 돼요."
+   },
+   "why": "신고 없이 판매하면 처벌 대상이에요.",
+   "todo": [
+    "판매 품목이 신고 면제 대상인지 확인",
+    "영업소마다 의료기기 판매업 신고",
+    "폐업·휴업·변경 시 신고"
+   ],
+   "evidence": [
+    "의료기기 판매업 신고증"
+   ],
+   "deadline": null,
+   "retention": null,
+   "agency": "시·군·구청 보건 담당 부서",
+   "links": [
+    {
+     "label": "정부24",
+     "url": "https://www.gov.kr/",
+     "kind": "agency"
+    }
+   ],
+   "sources": [
+    {
+     "sourceId": "MDA",
+     "article": "제17조",
+     "paragraph": "①②"
+    }
+   ],
+   "basis": null,
+   "expert": "행정사",
+   "coverageNotes": "면제 품목 목록(총리령)은 판정하지 않음.",
+   "review": {
+    "verifiedAt": "2026-12-01",
+    "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
+    "reviewerRole": null,
+    "approvedAt": null,
+    "nextReviewAt": "2027-05-31"
+   }
+  },
+  {
+   "id": "RET-003",
+   "version": "0.1.0",
+   "status": "verified",
+   "domain": "license",
+   "title": "화장품책임판매업 등록",
+   "plain": "내 브랜드 화장품을 직접 또는 위탁 제조·수입해 유통·판매하려면 화장품책임판매업 등록과 책임판매관리자가 필요해요.",
+   "obligationType": "LEGAL_CONDITIONAL",
+   "actionTypes": [
+    "REGISTER"
+   ],
+   "scope": "workplace",
+   "timing": "before_open",
+   "priority": "P0",
+   "severity": "high",
+   "appliesWhen": {
+    "all": [
+     {
+      "field": "industry",
+      "op": "eq",
+      "value": "retail_ecom"
+     },
+     {
+      "field": "cosme",
+      "op": "eq",
+      "value": "yes"
+     }
+    ]
+   },
+   "reviewWhen": {
+    "any": [
+     {
+      "all": [
+       {
+        "field": "industry",
+        "op": "eq",
+        "value": "retail_ecom"
+       },
+       {
+        "field": "cosme",
+        "op": "eq",
+        "value": "unknown"
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "field": "industry",
+        "op": "eq",
+        "value": "manufacturing"
+       },
+       {
+        "field": "mfgCosme",
+        "op": "eq",
+        "value": "yes"
+       }
+      ]
+     }
+    ]
+   },
+   "reviewNote": "화장품을 직접 만들어 자기 이름으로 유통하거나, 브랜드 화장품을 위탁 제조·수입해 판매하면 책임판매업 등록 대상이에요(화장품법 제2조·제3조).",
+   "exceptions": [],
+   "exceptionsReviewRequired": false,
+   "question": {
+    "text": "화장품책임판매업 등록을 하고 책임판매관리자를 두었나요?",
+    "help": ""
+   },
+   "why": "등록 없이 유통·판매하면 처벌 대상이에요. 다른 회사 브랜드 화장품을 사서 파는 소매만 하면 해당하지 않아요.",
+   "todo": [
+    "품질관리·책임판매 후 안전관리 기준 갖추기",
+    "책임판매관리자 지정",
+    "식품의약품안전처(지방청)에 등록"
+   ],
+   "evidence": [
+    "화장품책임판매업 등록필증"
+   ],
+   "deadline": null,
+   "retention": null,
+   "agency": "식품의약품안전처(지방청)",
+   "links": [
+    {
+     "label": "정부24",
+     "url": "https://www.gov.kr/",
+     "kind": "agency"
+    }
+   ],
+   "sources": [
+    {
+     "sourceId": "COS",
+     "article": "제3조",
+     "paragraph": "①③"
+    },
+    {
+     "sourceId": "COS",
+     "article": "제2조",
+     "paragraph": "11호"
+    }
+   ],
+   "basis": null,
+   "expert": "행정사",
+   "coverageNotes": "맞춤형화장품판매업 신고는 판정하지 않음.",
+   "review": {
+    "verifiedAt": "2026-12-01",
+    "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
+    "reviewerRole": null,
+    "approvedAt": null,
+    "nextReviewAt": "2027-05-31"
+   }
+  },
+  {
+   "id": "RET-004",
+   "version": "0.1.0",
+   "status": "verified",
+   "domain": "license",
+   "title": "담배소매인 지정",
+   "plain": "담배를 소비자에게 팔려면 시·군·구청에서 소매인 지정을 받아야 하고, 우편·온라인으로는 팔 수 없어요.",
+   "obligationType": "LEGAL_CONDITIONAL",
+   "actionTypes": [
+    "LICENSE"
+   ],
+   "scope": "workplace",
+   "timing": "before_open",
+   "priority": "P0",
+   "severity": "high",
+   "appliesWhen": {
+    "all": [
+     {
+      "field": "industry",
+      "op": "eq",
+      "value": "retail_ecom"
+     },
+     {
+      "field": "tobacco",
+      "op": "eq",
+      "value": "yes"
+     }
+    ]
+   },
+   "exceptions": [],
+   "exceptionsReviewRequired": false,
+   "question": {
+    "text": "담배소매인 지정을 받고, 우편·온라인이 아닌 방법으로만 소비자에게 팔고 있나요?",
+    "help": ""
+   },
+   "why": "지정 없이 팔거나 온라인으로 팔면 처벌 대상이에요.",
+   "todo": [
+    "영업소 거리 등 지정기준 확인",
+    "시·군·구청에 소매인 지정 신청",
+    "우편·전자거래 판매 금지 확인"
+   ],
+   "evidence": [
+    "담배소매인 지정서"
+   ],
+   "deadline": null,
+   "retention": null,
+   "agency": "시·군·구청",
+   "links": [
+    {
+     "label": "정부24",
+     "url": "https://www.gov.kr/",
+     "kind": "agency"
+    }
+   ],
+   "sources": [
+    {
+     "sourceId": "TOB",
+     "article": "제16조",
+     "paragraph": "①"
+    },
+    {
+     "sourceId": "TOB",
+     "article": "제12조",
+     "paragraph": "②④"
+    }
+   ],
+   "basis": null,
+   "expert": "행정사",
+   "coverageNotes": "",
+   "review": {
+    "verifiedAt": "2026-12-01",
+    "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
+    "reviewerRole": null,
+    "approvedAt": null,
+    "nextReviewAt": "2027-05-31"
+   }
+  },
+  {
+   "id": "MFG-001",
+   "version": "0.1.0",
+   "status": "verified",
+   "domain": "license",
+   "title": "화장품제조업 등록",
+   "plain": "화장품의 전부 또는 일부를 제조하려면(2차 포장·표시만 하는 경우 제외) 시설을 갖춰 화장품제조업 등록을 해야 해요.",
+   "obligationType": "LEGAL_CONDITIONAL",
+   "actionTypes": [
+    "REGISTER"
+   ],
+   "scope": "workplace",
+   "timing": "before_open",
+   "priority": "P0",
+   "severity": "high",
+   "appliesWhen": {
+    "all": [
+     {
+      "field": "industry",
+      "op": "eq",
+      "value": "manufacturing"
+     },
+     {
+      "field": "mfgCosme",
+      "op": "eq",
+      "value": "yes"
+     }
+    ]
+   },
+   "reviewWhen": {
+    "all": [
+     {
+      "field": "industry",
+      "op": "eq",
+      "value": "manufacturing"
+     },
+     {
+      "field": "mfgCosme",
+      "op": "eq",
+      "value": "unknown"
+     }
+    ]
+   },
+   "reviewNote": "화장품을 제조하면 제조업 등록 대상이에요(화장품법 제3조).",
+   "exceptions": [],
+   "exceptionsReviewRequired": false,
+   "question": {
+    "text": "화장품제조업 등록을 했나요?",
+    "help": ""
+   },
+   "why": "등록 없이 제조하면 처벌 대상이에요.",
+   "todo": [
+    "시설 기준 확인(일부 공정만 제조하면 일부 시설 예외)",
+    "식품의약품안전처(지방청)에 화장품제조업 등록",
+    "중요사항 변경 시 변경등록"
+   ],
+   "evidence": [
+    "화장품제조업 등록필증"
+   ],
+   "deadline": null,
+   "retention": null,
+   "agency": "식품의약품안전처(지방청)",
+   "links": [
+    {
+     "label": "정부24",
+     "url": "https://www.gov.kr/",
+     "kind": "agency"
+    }
+   ],
+   "sources": [
+    {
+     "sourceId": "COS",
+     "article": "제3조",
+     "paragraph": "①②"
+    },
+    {
+     "sourceId": "COS",
+     "article": "제2조",
+     "paragraph": "10호"
+    }
+   ],
+   "basis": null,
+   "expert": "행정사",
+   "coverageNotes": "",
+   "review": {
+    "verifiedAt": "2026-12-01",
+    "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
+    "reviewerRole": null,
+    "approvedAt": null,
+    "nextReviewAt": "2027-05-31"
+   }
+  },
+  {
+   "id": "MFG-002",
+   "version": "0.1.0",
+   "status": "verified",
+   "domain": "license",
+   "title": "의료기기 제조업 허가",
+   "plain": "의료기기를 제조하려면 식품의약품안전처장의 제조업 허가와 제품별(품목·품목류별) 제조허가·인증·신고가 필요해요.",
+   "obligationType": "LEGAL_CONDITIONAL",
+   "actionTypes": [
+    "LICENSE"
+   ],
+   "scope": "workplace",
+   "timing": "before_open",
+   "priority": "P0",
+   "severity": "high",
+   "appliesWhen": {
+    "all": [
+     {
+      "field": "industry",
+      "op": "eq",
+      "value": "manufacturing"
+     },
+     {
+      "field": "mfgMeddev",
+      "op": "eq",
+      "value": "yes"
+     }
+    ]
+   },
+   "reviewWhen": {
+    "all": [
+     {
+      "field": "industry",
+      "op": "eq",
+      "value": "manufacturing"
+     },
+     {
+      "field": "mfgMeddev",
+      "op": "eq",
+      "value": "unknown"
+     }
+    ]
+   },
+   "reviewNote": "의료기기를 제조하면 제조업 허가 대상이에요(의료기기법 제6조).",
+   "exceptions": [],
+   "exceptionsReviewRequired": false,
+   "question": {
+    "text": "의료기기 제조업 허가와 제품별 제조허가(인증·신고)를 받았나요?",
+    "help": ""
+   },
+   "why": "허가 없이 제조하면 처벌 대상이에요.",
+   "todo": [
+    "제조 및 품질관리체계(시설) 갖추기",
+    "제조업 허가와 1개 이상 제품 허가·인증·신고 함께 신청",
+    "제품 추가 시 허가·인증·신고"
+   ],
+   "evidence": [
+    "의료기기 제조업 허가증",
+    "제조허가(인증·신고)증"
+   ],
+   "deadline": null,
+   "retention": null,
+   "agency": "식품의약품안전처",
+   "links": [
+    {
+     "label": "정부24",
+     "url": "https://www.gov.kr/",
+     "kind": "agency"
+    }
+   ],
+   "sources": [
+    {
+     "sourceId": "MDA",
+     "article": "제6조",
+     "paragraph": "①②③④"
+    }
+   ],
+   "basis": null,
+   "expert": "행정사",
+   "coverageNotes": "등급 분류·임상·GMP 세부는 판정하지 않음.",
+   "review": {
+    "verifiedAt": "2026-12-01",
+    "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
+    "reviewerRole": null,
+    "approvedAt": null,
+    "nextReviewAt": "2027-05-31"
+   }
+  },
+  {
+   "id": "MFG-003",
+   "version": "0.1.0",
+   "status": "verified",
+   "domain": "license",
+   "title": "건강기능식품제조업 허가",
+   "plain": "건강기능식품을 제조하려면 영업소별로 식품의약품안전처장의 허가를 받아야 해요.",
+   "obligationType": "LEGAL_CONDITIONAL",
+   "actionTypes": [
+    "LICENSE"
+   ],
+   "scope": "workplace",
+   "timing": "before_open",
+   "priority": "P0",
+   "severity": "high",
+   "appliesWhen": {
+    "all": [
+     {
+      "field": "industry",
+      "op": "eq",
+      "value": "manufacturing"
+     },
+     {
+      "field": "mfgHfood",
+      "op": "eq",
+      "value": "yes"
+     }
+    ]
+   },
+   "reviewWhen": {
+    "all": [
+     {
+      "field": "industry",
+      "op": "eq",
+      "value": "manufacturing"
+     },
+     {
+      "field": "mfgHfood",
+      "op": "eq",
+      "value": "unknown"
+     }
+    ]
+   },
+   "reviewNote": "건강기능식품을 제조하면 제조업 허가 대상이에요(건강기능식품법 제5조).",
+   "exceptions": [],
+   "exceptionsReviewRequired": false,
+   "question": {
+    "text": "건강기능식품제조업 허가를 받았나요(영업소별)?",
+    "help": ""
+   },
+   "why": "허가 없이 제조하면 처벌 대상이에요. 품질관리인 선임·우수제조기준이 허가 요건이에요.",
+   "todo": [
+    "시설 기준·우수건강기능식품제조기준 확인",
+    "품질관리인 선임·교육",
+    "식품의약품안전처에 영업소별 허가 신청"
+   ],
+   "evidence": [
+    "건강기능식품제조업 허가증"
+   ],
+   "deadline": null,
+   "retention": null,
+   "agency": "식품의약품안전처",
+   "links": [
+    {
+     "label": "정부24",
+     "url": "https://www.gov.kr/",
+     "kind": "agency"
+    }
+   ],
+   "sources": [
+    {
+     "sourceId": "HFA",
+     "article": "제5조",
+     "paragraph": "①③"
+    },
+    {
+     "sourceId": "HFA",
+     "article": "제4조",
+     "paragraph": "①"
+    }
+   ],
+   "basis": null,
+   "expert": "행정사",
+   "coverageNotes": "",
+   "review": {
+    "verifiedAt": "2026-12-01",
     "verifiedBy": "개발팀 법령 원문 대조(국가법령정보센터 현행본)",
     "reviewerRole": null,
     "approvedAt": null,

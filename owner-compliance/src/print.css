@@ -99,6 +99,7 @@
   .report .p-good { border-top: 0.5pt solid #E5E8EB; padding-top: 4pt; }
   .report .p-next th:nth-child(1) { width: 34mm; } .report .p-next th:nth-child(3) { width: 52mm; } .report .p-next { table-layout: fixed; font-size: 8.5pt; }
   .report .p-keep { break-inside: avoid; }
+  .report .p-disclaim { border: 0.5pt solid #B0B8C1; border-left: 3pt solid #4E5968; padding: 3pt 6pt; margin: 4pt 0; break-inside: avoid; font-size: 8.5pt; }
   .report .p-cmp { border-left: 3pt solid #3F6688; padding-left: 5pt; }
   /* 실행 로드맵 상세 */
   .report .p-road { margin: 0 0 4pt; }

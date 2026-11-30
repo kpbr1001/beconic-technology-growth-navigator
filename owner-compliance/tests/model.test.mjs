@@ -160,3 +160,28 @@ test('기본진단만 답하면 남은 법정의무는 "심화 미점검"(D) —
   assert.ok(!m.highlights.some((x) => x.deepPending), '심화 미점검은 "먼저 할 일"에 넣지 않음');
   assert.equal(full.counts.D, 0); assert.equal(full.counts.deepAnswered, full.counts.deepTotal);
 });
+
+test('도소매·제조 인허가: 취급·제조 품목별 판정, "해당 없음"은 모두 아니요', () => {
+  const base = { ...PROFILES.saas, foodType: undefined };
+  const out = (p, id) => mk({ ...base, ...p }).items.find((x) => x.id === id)?.outcome;
+  const none = { hfood: 'no', meddev: 'no', cosme: 'no', tobacco: 'no' };
+  assert.equal(out({ industry: 'retail_ecom', ...none, hfood: 'yes' }, 'RET-001'), 'applies');
+  assert.equal(out({ industry: 'retail_ecom', ...none }, 'RET-001'), 'not_applicable');
+  assert.equal(out({ industry: 'retail_ecom' }, 'RET-002'), 'review', '품목 미응답은 확인 필요');
+  assert.equal(out({ industry: 'retail_ecom', ...none, tobacco: 'yes' }, 'RET-004'), 'applies');
+  assert.equal(out({ industry: 'manufacturing', mfgCosme: 'yes', mfgMeddev: 'no', mfgHfood: 'no' }, 'MFG-001'), 'applies');
+  assert.equal(out({ industry: 'manufacturing', mfgCosme: 'yes', mfgMeddev: 'no', mfgHfood: 'no' }, 'RET-003'), 'review', '화장품 제조사는 책임판매업 확인 필요');
+  assert.equal(out({ industry: 'manufacturing', mfgCosme: 'no', mfgMeddev: 'yes', mfgHfood: 'no' }, 'MFG-002'), 'applies');
+  assert.equal(out({ industry: 'it_saas' }, 'RET-001'), 'not_applicable');
+  const m = mk({ ...base, industry: 'retail_ecom', ...none });
+  assert.equal(m.profileSummary.find((x) => x.label === '취급 품목').value, '해당 없음(일반 상품)');
+  assert.equal(m.licenseGap, true, '일반 상품만 팔면 업종 인허가 미판정 안내 유지');
+});
+
+test('면책 안내: 화면·PDF 공용 문장, 기준일 치환·보증 부정·책임 소재', async () => {
+  const { DISCLAIMER, disclaimerItems } = await import('../src/site.js');
+  const items = disclaimerItems('2026-12-01');
+  assert.ok(items.some((t) => t.includes('2026-12-01')) && !items.some((t) => t.includes('{date}')));
+  assert.ok(items.some((t) => t.includes('보증하지 않습니다')) && items.some((t) => t.includes('책임은 이용자에게')));
+  assert.match(DISCLAIMER.short, /자문.*대신하지 않/);
+});

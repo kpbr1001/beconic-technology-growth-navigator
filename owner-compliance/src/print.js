@@ -2,7 +2,7 @@
 import { h } from './dom.js';
 import { TYPE_LABEL, PRIORITY_LABEL, DOMAINS } from './model.js';
 import { donut, donutLegend, domainBars, legendRow, growthBars } from './charts.js';
-import { CONTACT, PRODUCT, SCOPE } from './site.js';
+import { CONTACT, PRODUCT, SCOPE, DISCLAIMER, disclaimerItems } from './site.js';
 import { REDIAGNOSE_DAYS } from './history.js';
 
 const td = (v, cls) => h('td', { class: cls || null }, v);
@@ -59,7 +59,7 @@ export function renderReport(model, extras = {}) {
     model.highlights.length ? h('ol', { class: 'p-list' }, model.highlights.map((x) => h('li', null, h('b', null, `[${PRIORITY_LABEL[x.rule.priority]}] ${x.rule.title}`), ` — ${x.statusText}. ${x.rule.todo[0]}`, h('span', { class: 'p-ref' }, ` (${x.id})`))))
       : h('p', null, '긴급·우선 보완으로 분류된 항목이 없습니다.'),
     model.firstTasks.length ? h('p', { class: 'p-small' }, '기관·신청 경로와 기한은 다음 쪽 "먼저 할 일" 표에 정리했습니다.') : null,
-    h('p', { class: 'p-disclaimer' }, '본 보고서는 대표자 자가응답에 기반한 참고용 진단이며 법률 자문이 아닙니다. 법적 적합성을 보증하지 않으며, 규칙은 국가법령정보센터 법령 원문과 대조했습니다.')));
+    h('p', { class: 'p-disclaimer' }, h('b', null, '면책 안내 '), '본 보고서는 대표자가 입력한 정보에 기반한 참고용 진단이며 법률·세무·노무 자문이나 행정기관의 판단을 대신하지 않습니다. 법적 적합성이나 처분 면제를 보증하지 않으며, 결과 활용에 따른 책임은 이용자에게 있습니다. 규칙은 국가법령정보센터 법령 원문과 대조했습니다(전문은 부록).')));
 
   // 1-2. 먼저 할 일 + 공식 기관·신청 경로
   doc.append(h('section', { class: 'p-sec long-section' },
@@ -148,6 +148,7 @@ export function renderReport(model, extras = {}) {
     h('div', { class: 'p-tail' },
     h('h3', { class: 'p-h3' }, '판단의 한계'),
     h('ul', { class: 'p-list' }, model.limits.map((t) => h('li', null, t))),
+    h('div', { class: 'p-disclaim' }, h('h3', { class: 'p-h3' }, DISCLAIMER.title), h('ol', { class: 'p-list' }, disclaimerItems(model.meta.lawBaseDate).map((t) => h('li', null, t)))),
     h('h3', { class: 'p-h3' }, '개인정보 처리 안내'),
     h('p', { class: 'p-small' }, '입력값은 이용자의 브라우저 안에서만 계산되며 서버로 전송되지 않습니다. 이 보고서에는 회사명(선택 입력) 외 개인 식별 정보가 포함되지 않습니다. 결과 기록(재진단 비교)은 대표님이 켠 경우에만 이 브라우저에 진단일·집계·의무별 상태만 남깁니다.'),
     h('p', { class: 'p-small' }, `${CONTACT.company} · ${CONTACT.address} · ${CONTACT.tel} · ${CONTACT.email} · ${CONTACT.site} · ${CONTACT.registration}`))));

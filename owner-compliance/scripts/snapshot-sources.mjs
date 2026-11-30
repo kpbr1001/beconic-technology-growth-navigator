@@ -72,7 +72,10 @@ if (failures.length) console.log(`\n⚠ 가져오지 못한 항목 ${failures.le
 
 if (!CHECK) {
   // 실패한 항목은 이전 스냅샷을 그대로 둔다(신뢰 불가 상태를 덮어쓰지 않음)
-  const merged = { generatedAt: today, laws: { ...prev.laws, ...laws }, excerpts: { ...prev.excerpts, ...excerpts } };
+  const allLaws = { ...prev.laws, ...laws };
+  // 법령 기준일 = 모든 법령 중 가장 오래된 원문 확인일(일부만 새로 받아도 전체를 최신으로 과장하지 않음)
+  const baseDate = Object.values(allLaws).map((l) => l.retrievedAt).filter(Boolean).sort()[0] || today;
+  const merged = { generatedAt: baseDate, laws: allLaws, excerpts: { ...prev.excerpts, ...excerpts } };
   writeFileSync(OUT, `${JSON.stringify(merged, null, 1)}\n`);
   console.log(`\n저장: ${OUT} (법령 ${Object.keys(merged.laws).length} · 조문 ${Object.keys(merged.excerpts).length})`);
 }
