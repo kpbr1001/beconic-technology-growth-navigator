@@ -236,10 +236,10 @@ app.addEventListener('keydown', (e) => {
 });
 
 // ── 인쇄·CSV·공유 ───────────────────────────────────
-export async function prepareReport() {
+export async function prepareReport({ sample = false } = {}) {
   const root = document.getElementById('print-root');
   const m = model();
-  clear(root).append(renderReport(m, extrasFor(m)));
+  clear(root).append(renderReport(m, sample ? { ...extrasFor(m), cmp: null, sample: true } : extrasFor(m)));
   if (document.fonts?.ready) await document.fonts.ready;
   const imgs = [...root.querySelectorAll('img')];
   await Promise.all(imgs.map((im) => (im.complete ? null : new Promise((r) => { im.onload = r; im.onerror = r; }))));

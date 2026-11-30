@@ -89,6 +89,18 @@ for (const s of SCEN) {
   console.log(`${r.ok ? '✓' : '✗'} ${s.id} ${s.title} — ${r.pages}쪽`);
 }
 await browser.close();
+// PDF 샘플(홈 "PDF 샘플 보기") — 현재 앱·규칙·법령 기준일로 만든 것인지 확인(어긋나면 npm run sample:pdf)
+{
+  const { APP_VERSION } = await import('../src/model.js');
+  const r = { id: 'SAMPLE', title: 'PDF 샘플 파일 최신성', checks: [] };
+  const f = join(ROOT, 'assets/sample-report.pdf');
+  const t = sh('pdftotext', [f, '-']).replace(/\s+/g, '');
+  check(r, '샘플 표시', t.includes('샘플보고서') && t.includes('가상의회사'));
+  check(r, `앱 v${APP_VERSION}·규칙 v${rulesFile.rulesetVersion}·법령 기준일 ${excerpts.generatedAt}`, t.includes(`앱v${APP_VERSION}`) && t.includes(`규칙v${rulesFile.rulesetVersion}`) && t.includes(`법령기준일${excerpts.generatedAt}`), '→ npm run sample:pdf 로 다시 만드세요');
+  check(r, '면책 안내 포함', t.includes('책임은이용자에게있으며'));
+  console.log(`${r.checks.every((c) => c.ok) ? '✓' : '✗'} ${r.id} ${r.title}`);
+  summary.push(r);
+}
 writeFileSync(join(OUT, 'pdf-summary.json'), JSON.stringify({ date: new Date().toISOString(), base: BASE, scenarios: summary }, null, 1));
 console.log(`\nPDF ${summary.length}종, 검사 실패 ${fail}건`);
 process.exit(fail ? 1 : 0);

@@ -8,6 +8,8 @@ export const CONTACT = Object.freeze({
   site: 'https://www.beconic.kr',
   registration: '중소기업상담회사 등록 제2025-684호'
 });
+/** PDF 샘플(가상 회사로 만든 실제 보고서) — `npm run sample:pdf`로 다시 만든다. */
+export const SAMPLE_PDF = '/assets/sample-report.pdf';
 export const PRODUCT = Object.freeze({ code: 'L4', name: '대표님 필수의무 체크', url: 'https://beconic-diagnosis-owner-compliance.netlify.app/' });
 /** 진단 범위·운영 기준값 — 화면·PDF·모델이 모두 여기서 가져온다(하드코딩 금지). */
 export const SCOPE = Object.freeze({

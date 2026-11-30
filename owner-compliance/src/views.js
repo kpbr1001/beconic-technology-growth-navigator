@@ -3,7 +3,7 @@ import { h, statusIcon, statusKind } from './dom.js';
 import { evaluate, fieldsOf, T } from './engine.js';
 import { DOMAINS, TYPE_LABEL, ACTION_LABEL, PRIORITY_LABEL, statusLabel, complianceQueue, missingQuestions, questionFor } from './model.js';
 import { donut, donutLegend, domainBars, domainTable, legendRow, growthBars, domainLegend } from './charts.js';
-import { CONTACT, SCOPE, DISCLAIMER, disclaimerItems } from './site.js';
+import { CONTACT, SCOPE, DISCLAIMER, disclaimerItems, SAMPLE_PDF } from './site.js';
 import { COMPARE, TOOLS, LINKS_CHECKED, matchUrl } from './beconic31.js';
 import { REDIAGNOSE_DAYS, HISTORY_MAX } from './history.js';
 
@@ -47,7 +47,8 @@ export function homeView(state) {
         h('p', { class: 'lead' }, '사업 형태와 운영 상황에 맞춰 필요한 서류와 이행 과제를 안내합니다.'),
         h('div', { class: 'cta-row' },
           h('a', { class: 'btn btn-primary btn-lg', href: '/step/1', 'data-act': 'start' }, `${SCOPE.estMinutes}분 기본진단 시작`),
-          h('a', { class: 'btn btn-ghost btn-lg', href: '/method' }, '진단 방법 보기')),
+          h('a', { class: 'btn btn-ghost btn-lg', href: SAMPLE_PDF, target: '_blank', rel: 'noopener' }, 'PDF 샘플 보기')),
+        h('a', { class: 'hero-link', href: '/method' }, '진단 방법·판정 기준 보기'),
         h('ul', { class: 'meta-line' },
           h('li', null, `예상 소요 ${SCOPE.estMinutes}분`), h('li', null, `${areas}개 영역 · 법정의무 ${legal.length}개 점검`),
           h('li', null, '조문 근거·공식 기관 안내'), h('li', null, `법령 기준일 ${state.data.excerpts.generatedAt}`), h('li', null, `상시근로자 ${SCOPE.maxEmployees}명 이하`))),
@@ -58,7 +59,8 @@ export function homeView(state) {
         h('p', { class: 'hc-sub' }, '먼저 할 일'),
         h('ol', { class: 'hc-list' }, sampleTasks(state.data.rules).map((t) => h('li', null, t))),
         h('p', { class: 'hc-sub' }, '실행 로드맵'),
-        h('ol', { class: 'hc-road' }, ['먼저', '다음', '그다음', '틈틈이'].map((t) => h('li', null, t))))),
+        h('ol', { class: 'hc-road' }, ['먼저', '다음', '그다음', '틈틈이'].map((t) => h('li', null, t))),
+        h('a', { class: 'hc-sample', href: SAMPLE_PDF, target: '_blank', rel: 'noopener' }, icon('doc'), '가상 회사로 만든 PDF 보고서 샘플 보기'))),
     h('section', { class: 'wrap section' },
       h('h2', { class: 'h2' }, '진단으로 받는 것'),
       h('ul', { class: 'features' }, [
