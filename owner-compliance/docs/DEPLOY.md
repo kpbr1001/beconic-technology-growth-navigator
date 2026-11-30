@@ -24,7 +24,7 @@
 - [x] `https://<사이트>/` 200, `/assets/og-owner-compliance-v2.png` 200 · `Content-Type: image/png` (2026-11-30)
 - [x] 응답 헤더 CSP·HSTS·nosniff·Referrer-Policy 적용 (2026-11-30)
 - [x] main 자동 배포 연결·첫 자동 배포 성공(커밋 `19263f0`, 2026-11-30)
-- [ ] 카카오 공유 디버거(https://developers.kakao.com/tool/debugger/sharing)에서 URL 입력 → 캐시 초기화 → 제목·설명·이미지 확인
+- [x] 카카오 공유 디버거(https://developers.kakao.com/tool/debugger/sharing)에서 URL 입력 → 캐시 초기화 (2026-11-30 대표 완료). 카카오 크롤러 요청 시 og:title·og:image(v2) 응답 확인
 - [ ] 휴대폰 카카오톡으로 링크 전송 미리보기 실측(iOS·Android)
 - [ ] 결과 화면 공식 기관 링크(홈택스·4대보험·정부24 등) 실제 접속 확인 — 개발 환경에서는 일부 접속 불가였음
 - [ ] 푸터 회사 정보·등록번호 현행성 확인
