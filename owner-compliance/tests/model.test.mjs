@@ -1,0 +1,87 @@
+// 뷰모델·CSV 테스트 — 분모 규칙, A=0, 권장 분리, 그룹·합계 정합, CSV 수식 주입 방지
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { buildModel } from '../src/model.js';
+import { toCsv, toCsvRows, safeCell, CSV_HEADER } from '../src/csv.js';
+import { PROFILES, answersFor } from './helpers.mjs';
+
+const load = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
+const { rules, rulesetVersion } = load('../data/rules/rules.json');
+const { questions } = load('../data/questions.json');
+const excerpts = load('../data/sources/excerpts.json');
+const ids = rules.map((r) => r.id);
+const mk = (profile, answers = {}) => buildModel({ rules, rulesetVersion, questions, excerpts, profile, answers, today: '2026-11-30' });
+
+test('지표: A·C·P·N·U 합계와 비율', () => {
+  const m = mk(PROFILES.rest3, answersFor(ids));
+  const c = m.counts;
+  assert.equal(c.C + c.P + c.N + c.U, c.A);
+  assert.equal(m.rates.confirm, Math.round((c.C / c.A) * 1000) / 10);
+  assert.equal(m.rates.response, Math.round(((c.A - c.U) / c.A) * 1000) / 10);
+});
+
+test('A=0이면 비율은 N/A(null)', () => {
+  const m = mk(PROFILES.empty);
+  assert.equal(m.counts.A, 0); assert.equal(m.rates.confirm, null); assert.equal(m.rates.response, null);
+});
+
+test('권장 항목은 법정 분모에 섞이지 않음(권장을 모두 "안 했어요"로 해도 A 불변)', () => {
+  const recIds = rules.filter((r) => r.obligationType === 'RECOMMENDED').map((r) => r.id);
+  const a = mk(PROFILES.saas, {}); const b = mk(PROFILES.saas, Object.fromEntries(recIds.map((id) => [id, 'no'])));
+  assert.equal(a.counts.A, b.counts.A); assert.equal(b.counts.N, 0); assert.ok(b.counts.recommended > 0);
+});
+
+test('적용 확인 필요는 미이행과 분리', () => {
+  const m = mk(PROFILES.saas, answersFor(ids, ['done']));
+  assert.ok(m.counts.review > 0); assert.equal(m.counts.N, 0); assert.equal(m.groups.check.every((x) => x.outcome === 'review' || !x.status || x.status === 'unknown'), true);
+});
+
+test('그룹 합계 = 전체 항목 수(중복·누락 없음)', () => {
+  const m = mk(PROFILES.max, answersFor(ids));
+  const groupTotal = Object.values(m.groups).reduce((n, g) => n + g.length, 0) + m.items.filter((x) => x.group === 'upcoming').length;
+  assert.equal(groupTotal, m.items.length);
+  assert.equal(new Set(m.items.map((x) => x.id)).size, m.items.length);
+});
+
+test('전부 했어요여도 한계 문구 유지(100% ≠ 적법 보증)', () => {
+  const m = mk(PROFILES.rest3, answersFor(ids, ['done']));
+  assert.equal(m.rates.confirm, 100); assert.ok(m.limits.some((t) => t.includes('보증하지 않아요')));
+});
+
+test('300명 초과는 범위 밖 안내, 경계 인원은 산정 확인 안내', () => {
+  assert.ok(mk(PROFILES.over300).limits[0].includes('300명'));
+  assert.ok(mk({ ...PROFILES.rest3, employees: '5-9' }).limits.some((t) => t.includes('기준선')));
+});
+
+test('근거에는 시행일·확인일·원문 해시가 붙음', () => {
+  const m = mk(PROFILES.rest3);
+  for (const x of m.items.filter((i) => i.legal && i.outcome === 'applies')) for (const s of x.sources) { assert.ok(s.effectiveFrom, x.id); assert.ok(s.retrievedAt, x.id); assert.ok(s.sha256, x.id); }
+});
+
+test('로드맵 법정기한과 권장 시점 분리 — 법정기한은 검증된 근거(ref)가 있을 때만', () => {
+  const m = mk(PROFILES.rest3, answersFor(ids, ['no']));
+  for (const col of m.roadmap) for (const x of col.items) if (x.rule.deadline?.statutory) assert.ok(x.rule.deadline.ref);
+});
+
+test('CSV: 화면과 같은 항목, 수식 주입 방지, BOM', () => {
+  const m = mk(PROFILES.saas, answersFor(ids));
+  const rows = toCsvRows(m);
+  assert.equal(rows.length, m.items.filter((x) => x.group !== 'notApplicable').length);
+  assert.equal(safeCell('=HYPERLINK("x")'), '"\'=HYPERLINK(""x"")"');
+  assert.equal(safeCell('+1'), "'+1"); assert.equal(safeCell('-1'), "'-1"); assert.equal(safeCell('@a'), "'@a");
+  const csv = toCsv(m);
+  assert.ok(csv.startsWith('\uFEFF')); assert.ok(csv.includes(CSV_HEADER.join(',')));
+});
+
+test('회사명 길이 제한·PDF/URL에 개인정보 필드 없음', () => {
+  const m = mk({ ...PROFILES.rest3, companyName: 'x'.repeat(100) });
+  assert.equal(m.meta.companyName.length, 40);
+  assert.ok(!JSON.stringify(m.meta).match(/주민|사업자번호|전화/));
+});
+
+test('법령 기준일이 90일을 넘으면 최신성 경고', () => {
+  const ok = buildModel({ rules, rulesetVersion, questions, excerpts, profile: PROFILES.rest3, answers: {}, today: '2026-12-30' });
+  const old = buildModel({ rules, rulesetVersion, questions, excerpts, profile: PROFILES.rest3, answers: {}, today: '2027-03-15' });
+  assert.equal(ok.meta.stale, false); assert.equal(old.meta.stale, true); assert.ok(old.meta.staleNote.includes('지났어요') && old.limits.includes(old.meta.staleNote));
+});

@@ -1,0 +1,106 @@
+// 인쇄 보고서 렌더러 — 화면과 같은 뷰모델로 A4 세로 보고서 DOM을 만든다(화면 카드 CSS와 분리).
+import { h } from './dom.js';
+import { TYPE_LABEL, PRIORITY_LABEL } from './model.js';
+import { donut, donutLegend, domainBars, legendRow } from './charts.js';
+import { CONTACT, PRODUCT } from './site.js';
+
+const td = (v, cls) => h('td', { class: cls || null }, v);
+const th = (v, cls) => h('th', { scope: 'col', class: cls || null }, v);
+
+export function renderReport(model) {
+  const c = model.counts; const pre = model.mode === 'pre';
+  const legal = model.items.filter((x) => x.legal && (x.outcome === 'applies' || x.outcome === 'review'));
+  const guide = [...model.groups.urgent, ...model.groups.next, ...model.groups.check];
+  const doc = h('div', { class: 'report', lang: 'ko' });
+
+  // 1. Executive Summary
+  doc.append(h('section', { class: 'p-sec p-exec' },
+    h('header', { class: 'p-head' },
+      h('img', { src: 'assets/growth-ventures-shield.png', alt: '', width: 34, height: 34 }),
+      h('div', null, h('p', { class: 'p-kicker' }, `BECONIC ${PRODUCT.code} · ${PRODUCT.name} 보고서`),
+        h('h1', null, model.meta.companyName ? `${model.meta.companyName} 필수의무 진단 결과` : '우리 회사 필수의무 진단 결과'),
+        h('p', { class: 'p-meta' }, `진단일 ${model.meta.today} · 법령 기준일 ${model.meta.lawBaseDate} · 규칙 v${model.meta.rulesetVersion} · 앱 v${model.meta.appVersion}`))),
+    h('p', { class: 'p-key' }, c.A ? (pre ? `개업 전 준비할 법정 항목 ${c.A}건 중 ${c.C}건 준비 완료.` : `적용 법정의무 ${c.A}건 중 ${c.C}건 이행 확인.`)
+      + ` ${c.N ? `${pre ? '미준비' : '미이행'} ${c.N}건, ` : ''}${c.P ? `일부 ${c.P}건, ` : ''}모름·미응답 ${c.U}건, 적용 확인 필요 ${c.review}건.`
+      : `적용이 확정된 법정의무가 없습니다. 적용 확인 필요 ${c.review}건을 먼저 확인하세요.`),
+    model.outOfScope ? h('p', { class: 'p-warn' }, '300명 초과 사업장 — 300명 초과에만 적용되는 의무는 확인하지 않았습니다.') : null,
+    h('div', { class: 'p-grid2 compact-card' },
+      h('div', null, h('h2', { class: 'p-h3' }, '기업 프로필(입력값)'),
+        h('table', { class: 'p-table p-kv p-profile' }, h('tbody', null, model.profileSummary.map((p) => h('tr', null, h('th', { scope: 'row' }, p.label), td(p.value)))))),
+      h('div', { class: 'chart' }, h('h2', { class: 'p-h3' }, pre ? '준비 상태(A 기준)' : '응답 상태(A 기준)'), h('div', { class: 'p-donut' }, donut(c, { mode: model.mode }), donutLegend(c, model.mode)),
+        h('p', { class: 'p-small' }, c.A ? `${pre ? '준비 완료율' : '이행확인율'} ${model.rates.confirm}% (C÷A=${c.C}÷${c.A}) · 응답완료율 ${model.rates.response}% ((A−U)÷A)` : '분모 A=0 → 비율 N/A'))),
+    h('table', { class: 'p-table p-kpi' },
+      h('thead', null, h('tr', null, [pre ? '개업 전 법정 항목(A)' : '적용 법정의무(A)', pre ? '준비 완료(C)' : '했어요(C)', '일부(P)', pre ? '아직' : '안 했어요', '모름·미응답(U)', '적용 확인 필요', '경영 권장', '앞으로 생길 의무'].map((t) => th(t, 'numeric')))),
+      h('tbody', null, h('tr', null, [c.A, c.C, c.P, c.N, c.U, c.review, c.recommended, c.upcoming].map((v) => td(`${v}건`, 'numeric'))))),
+    h('h2', { class: 'p-h3' }, '우선 보완 과제'),
+    model.highlights.length ? h('ol', { class: 'p-list' }, model.highlights.map((x) => h('li', null, h('b', null, `[${PRIORITY_LABEL[x.rule.priority]}] ${x.rule.title}`), ` — ${x.statusText}. ${x.rule.todo[0]}`, h('span', { class: 'p-ref' }, ` (${x.id})`))))
+      : h('p', null, '긴급·우선 보완으로 분류된 항목이 없습니다.'),
+    h('p', { class: 'p-disclaimer' }, '본 보고서는 대표자 자가응답에 기반한 참고용 진단이며 법률 자문이 아닙니다. 법적 적합성을 보증하지 않으며, 규칙은 법령 원문과 대조했으나 전문가 검토는 수행하지 않았습니다.')));
+
+  // 2. Scorecard
+  doc.append(h('section', { class: 'p-sec' },
+    h('h2', { class: 'p-h2' }, '2. 영역별 현황'),
+    h('p', { class: 'p-small' }, '15개 영역 중 이번 버전이 판정하는 영역과 범위 밖 영역을 함께 표시합니다. 권장 항목은 제외, 적용 확인 필요는 따로 셉니다.'),
+    h('div', { class: 'chart' }, legendRow(), domainBars(model.byDomain)),
+    h('div', { class: 'print-table-wrap' }, h('table', { class: 'p-table' },
+      h('thead', null, h('tr', null, ['영역', '적용', '했어요', '일부', '안 했어요', '모름·미응답', '확인 필요'].map((t, i) => th(t, i ? 'numeric' : null)))),
+      h('tbody', null, model.byDomain.map((d) => h('tr', { class: 'short-row' }, h('th', { scope: 'row' }, d.label),
+        ...(d.covered ? [d.applies, d.done, d.partial, d.no, d.unknown, d.review].map((v) => td(String(v), 'numeric')) : [h('td', { colspan: 6 }, '판정 범위 밖(이번 버전 미판정)')]))))))));
+
+  // 3. 법정의무 체크리스트
+  doc.append(h('section', { class: 'p-sec long-section' },
+    h('h2', { class: 'p-h2' }, '3. 필수·조건부 법정의무 체크리스트'),
+    legal.length ? h('div', { class: 'print-table-wrap' }, h('table', { class: 'p-table p-check' },
+      h('thead', null, h('tr', null, th('규칙ID'), th('의무'), th('적용 이유·확인 사유'), th('상태'), th('근거'), th('다음 조치'))),
+      h('tbody', null, legal.map((x) => h('tr', null,
+        td(x.id, 'mono'), td(h('span', null, h('b', null, x.rule.title), h('br'), h('small', null, TYPE_LABEL[x.rule.obligationType]))),
+        td(x.outcome === 'review' ? x.why.join(' ') : x.reasons.join(' / ')),
+        td(x.statusText), td(x.sources.map((s) => `${s.law} ${s.article}`).join(', ')), td(x.rule.todo[0])))))) : h('p', null, '해당 항목이 없습니다.')));
+
+  // 4. 보완 가이드
+  doc.append(h('section', { class: 'p-sec long-section' },
+    h('h2', { class: 'p-h2' }, '4. 미비사항 보완 가이드'),
+    h('p', { class: 'p-small' }, '방향과 공식 경로까지 안내합니다. 회사별 세부 작성·신고 대행은 전문가 검토가 필요합니다.'),
+    guide.length ? guide.map((x) => h('div', { class: 'p-guide compact-card' },
+      h('h3', null, `[${PRIORITY_LABEL[x.rule.priority]}] ${x.rule.title}`, h('span', { class: 'p-ref' }, ` ${x.id} · ${x.statusText}`)),
+      h('table', { class: 'p-table p-kv' }, h('tbody', null,
+        h('tr', null, h('th', { scope: 'row' }, '해야 할 일'), td(x.rule.todo.join(' → '))),
+        x.rule.evidence.length ? h('tr', null, h('th', { scope: 'row' }, '확인할 서류'), td(x.rule.evidence.join(', '))) : null,
+        x.rule.deadline ? h('tr', null, h('th', { scope: 'row' }, x.rule.deadline.statutory ? '법정 기한' : '기한'), td(x.rule.deadline.text)) : null,
+        h('tr', null, h('th', { scope: 'row' }, '관할·공식 경로'), td(`${x.rule.agency}${x.rule.links.length ? ` · ${x.rule.links.map((l) => `${l.label} ${l.url}`).join(' · ')}` : ''}`)),
+        h('tr', null, h('th', { scope: 'row' }, '권장 검토'), td(x.rule.expert)))))) : h('p', null, '보완이 필요한 항목이 없습니다.')));
+
+  // 5. 경영 권장 + 앞으로 생길 의무
+  doc.append(h('section', { class: 'p-sec p-flow' },
+    h('h2', { class: 'p-h2' }, '5. 경영 권장 과제(법정 분모 제외)'),
+    model.groups.recommended.length ? h('table', { class: 'p-table' },
+      h('thead', null, h('tr', null, th('ID'), th('과제'), th('권장 이유'), th('응답'), th('검토'))),
+      h('tbody', null, model.groups.recommended.map((x) => h('tr', { class: 'short-row' }, td(x.id, 'mono'), td(x.rule.title), td(x.rule.basis), td(x.statusText), td(x.rule.expert)))))
+      : h('p', null, '해당 항목이 없습니다.'),
+    model.upcoming.length ? [h('h2', { class: 'p-h3' }, '회사가 커지면 생기는 의무(현재 집계 제외)'),
+      h('table', { class: 'p-table' }, h('thead', null, h('tr', null, th('시점'), th('새로 생기는 의무'))),
+        h('tbody', null, model.upcoming.map((s) => h('tr', { class: 'short-row' }, td(s.label), td(s.items.map((x) => x.rule.title).join(', '))))))] : null));
+
+  // 6. Action Plan
+  doc.append(h('section', { class: 'p-sec p-flow long-section' },
+    h('h2', { class: 'p-h2' }, '6. 실행 계획(Action Plan)'),
+    h('p', { class: 'p-small' }, '시기는 권장 실행 시점입니다. 법정 기한이 있으면 별도 열에 적었으며 법정 기한이 우선합니다.'),
+    h('table', { class: 'p-table' },
+      h('thead', null, h('tr', null, th('시기'), th('과제'), th('담당 역할(제안)'), th('완료 조건'), th('법정 기한'), th('근거 ID'))),
+      h('tbody', null, model.roadmap.flatMap((col) => (col.items.length ? col.items : [null]).map((x) => (x
+        ? h('tr', null, td(col.label), td(x.rule.title), td(`대표·담당자${x.rule.expert ? ` / 필요시 ${x.rule.expert}` : ''}`), td(x.rule.evidence[0] || x.rule.todo[0]), td(x.rule.deadline?.statutory ? x.rule.deadline.text : '—'), td(x.id, 'mono'))
+        : h('tr', { class: 'short-row' }, td(col.label), h('td', { colspan: 5 }, '해당 없음')))))))));
+
+  // 7. Appendix
+  doc.append(h('section', { class: 'p-sec long-section' },
+    h('h2', { class: 'p-h2' }, '7. 부록 — 법령 근거·기준일·한계'),
+    h('div', { class: 'print-table-wrap' }, h('table', { class: 'p-table p-src' },
+      h('thead', null, h('tr', null, th('법령'), th('조문'), th('시행일'), th('원문 확인일'), th('관련 규칙'), th('출처'))),
+      h('tbody', null, model.sources.map((s) => h('tr', null, td(s.law), td(s.article), td(s.effectiveFrom || '확인 필요', 'numeric'), td(s.retrievedAt || '-', 'numeric'), td(s.ruleIds.join(', '), 'mono'), td(s.url || '-', 'url')))))),
+    h('h3', { class: 'p-h3' }, '판단의 한계'),
+    h('ul', { class: 'p-list' }, model.limits.map((t) => h('li', null, t))),
+    h('h3', { class: 'p-h3' }, '개인정보 처리 안내'),
+    h('p', { class: 'p-small' }, '입력값은 이용자의 브라우저 안에서만 계산되며 서버로 전송되지 않습니다. 이 보고서에는 회사명(선택 입력) 외 개인 식별 정보가 포함되지 않습니다.'),
+    h('p', { class: 'p-small' }, `${CONTACT.company} · ${CONTACT.address} · ${CONTACT.tel} · ${CONTACT.email} · ${CONTACT.site} · ${CONTACT.registration}`)));
+  return doc;
+}
