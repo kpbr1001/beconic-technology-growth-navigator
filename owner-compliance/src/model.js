@@ -2,7 +2,7 @@
 import { judgeAll, evaluate, fieldsOf, isLegal, OUTCOME, EMPLOYEE_BANDS, T } from './engine.js';
 import { SCOPE } from './site.js';
 
-export const APP_VERSION = '0.2.1';
+export const APP_VERSION = '0.3.0';
 /** 업종별 이행 질문 문구 — 업종에 맞는 변형이 있으면 그 문장, 없으면 기본 문장(판정에는 영향 없음) */
 export function questionFor(rule, profile = {}) {
   const v = rule.question?.variants || {};
@@ -16,6 +16,8 @@ export function licenseCoveredIndustries(rules) {
   rules.filter((r) => r.domain === 'license').forEach((r) => { walk(r.appliesWhen); walk(r.reviewWhen); });
   return vals;
 }
+/** 기본진단(basic) / 심화 점검(deep) 구분 — 법정 긴급·우선(P0·P1)만 기본, 나머지 법정·권장은 심화 */
+export const tierOf = (rule) => (isLegal(rule) && SCOPE.basicPriorities.includes(rule.priority) ? 'basic' : 'deep');
 export const REPORT_NAME = '대표님필수의무체크';
 /** 결과 파일명: 진단명_기업명_일자 (파일명에 못 쓰는 문자 제거) */
 export function reportFileBase(company, date) {
@@ -103,14 +105,17 @@ export function buildModel({ rules, rulesetVersion = null, questions, excerpts, 
   const items = current.map(({ rule, outcome, why, missing }) => {
     const status = outcome === OUTCOME.APPLIES ? (answers[rule.id] || undefined) : undefined;
     const legal = isLegal(rule);
+    const tier = tierOf(rule);
+    const deepPending = legal && tier === 'deep' && outcome === OUTCOME.APPLIES && !status; // 심화 점검을 아직 안 한 법정의무
     let group;
     if (outcome === OUTCOME.NOT_APPLICABLE) group = upcomingIds.has(rule.id) ? 'upcoming' : 'notApplicable';
     else if (!legal) group = 'recommended';
+    else if (deepPending) group = 'deep';
     else if (outcome === OUTCOME.REVIEW) group = 'check';
     else if (status === 'done') group = 'good';
     else if (status === 'no' || status === 'partial') group = ['P0', 'P1'].includes(rule.priority) ? 'urgent' : 'next';
     else group = 'check';
-    return { id: rule.id, rule, legal, outcome, status, statusText: outcome === OUTCOME.APPLIES ? statusLabel(status, mode) : (outcome === OUTCOME.REVIEW ? '적용 확인 필요' : '해당 없음'),
+    return { id: rule.id, rule, legal, tier, deepPending, outcome, status, statusText: deepPending ? '심화 미점검' : outcome === OUTCOME.APPLIES ? statusLabel(status, mode) : (outcome === OUTCOME.REVIEW ? '적용 확인 필요' : '해당 없음'),
       group, upcomingWhen: upcomingIds.get(rule.id) || null, why, missing, reasons: reasonsFor(rule, profile, questions), sources: srcList(rule), domain: rule.domain, domainLabel: domainLabel(rule.domain) };
   }).sort(byPriority);
 
@@ -120,16 +125,19 @@ export function buildModel({ rules, rulesetVersion = null, questions, excerpts, 
   const P = legalApplies.filter((x) => x.status === 'partial').length;
   const N = legalApplies.filter((x) => x.status === 'no').length;
   const unknownN = legalApplies.filter((x) => x.status === 'unknown').length;
-  const unanswered = legalApplies.filter((x) => !x.status).length;
+  const D = legalApplies.filter((x) => x.deepPending).length; // 심화 미점검(분모에는 포함, 미응답과 구분)
+  const unanswered = legalApplies.filter((x) => !x.status && !x.deepPending).length;
   const Uc = unknownN + unanswered;
+  const deepTotal = items.filter((x) => x.tier === 'deep' && x.outcome === OUTCOME.APPLIES).length; // 권장 포함 심화 문항 수
+  const deepAnswered = items.filter((x) => x.tier === 'deep' && x.outcome === OUTCOME.APPLIES && x.status).length;
   const counts = {
-    A, C, P, N, unknown: unknownN, unanswered, U: Uc,
+    A, C, P, N, unknown: unknownN, unanswered, U: Uc, D, deepTotal, deepAnswered,
     review: items.filter((x) => x.legal && x.outcome === OUTCOME.REVIEW).length,
     recommended: items.filter((x) => !x.legal && x.outcome === OUTCOME.APPLIES).length,
     notApplicable: items.filter((x) => x.group === 'notApplicable').length,
     upcoming: upcoming.reduce((n, s) => n + s.items.length, 0)
   };
-  const rates = { confirm: pct(C, A), partial: pct(P, A), response: pct(A - Uc, A) };
+  const rates = { confirm: pct(C, A), partial: pct(P, A), response: pct(A - Uc - D, A) };
 
   const byDomain = DOMAINS.map((d) => {
     const inDomain = items.filter((x) => x.domain === d.id && x.legal);
@@ -137,12 +145,13 @@ export function buildModel({ rules, rulesetVersion = null, questions, excerpts, 
     const covered = rules.some((r) => r.domain === d.id && isLegal(r));
     return { id: d.id, label: d.label, covered, applies: ap.length,
       done: ap.filter((x) => x.status === 'done').length, partial: ap.filter((x) => x.status === 'partial').length,
-      no: ap.filter((x) => x.status === 'no').length, unknown: ap.filter((x) => !x.status || x.status === 'unknown').length,
+      no: ap.filter((x) => x.status === 'no').length, unknown: ap.filter((x) => (!x.status && !x.deepPending) || x.status === 'unknown').length,
+      deep: ap.filter((x) => x.deepPending).length,
       review: inDomain.filter((x) => x.outcome === OUTCOME.REVIEW).length };
   });
 
   const groups = {};
-  for (const g of ['urgent', 'next', 'check', 'good', 'recommended', 'notApplicable']) groups[g] = items.filter((x) => x.group === g);
+  for (const g of ['urgent', 'next', 'check', 'good', 'deep', 'recommended', 'notApplicable']) groups[g] = items.filter((x) => x.group === g);
 
   // 실행 로드맵 — 권장 실행 시기(법정기한과 다름). 검증된 법정기한은 항목에 따로 표시.
   const roadmap = [
@@ -155,7 +164,7 @@ export function buildModel({ rules, rulesetVersion = null, questions, excerpts, 
   const band = EMPLOYEE_BANDS[profile.employees];
   const limits = [
     '이 결과는 대표님의 자가응답을 바탕으로 한 참고용 진단이에요. 법률 자문이 아니고, 법적 적합성을 보증하지 않아요.',
-    `규칙은 국가법령정보센터 현행 원문과 대조했지만(기준일 ${excerpts?.generatedAt || '-'}), 전문가(노무사·세무사·변호사) 검토는 아직 받지 않았어요.`,
+    `규칙은 국가법령정보센터 현행 원문과 대조했어요(기준일 ${excerpts?.generatedAt || '-'}). 법령이 바뀌면 결과가 달라질 수 있어요.`,
     '업종별 인허가 세부 요건, 지방 조례, 건축물 용도·소방·환경, 사업장별 상세 판정은 이번 범위 밖이에요.',
     '"했어요"는 자가응답이에요. 서류의 내용이 법령에 맞는지까지 확인한 것은 아니에요.'
   ];
@@ -204,10 +213,10 @@ export function buildModel({ rules, rulesetVersion = null, questions, excerpts, 
   };
 }
 
-/** 이행 질문 목록(적용 확정 + 권장) — 4단계 화면 순서 */
-export function complianceQueue(rules, profile) {
+/** 이행 질문 목록(적용 확정 + 권장) — tier: 'basic'(기본진단) | 'deep'(심화 점검) | 'all' */
+export function complianceQueue(rules, profile, tier = 'all') {
   const { current } = judgeAll(rules, profile);
-  return current.filter((x) => x.outcome === OUTCOME.APPLIES).map((x) => x.rule)
+  return current.filter((x) => x.outcome === OUTCOME.APPLIES && (tier === 'all' || tierOf(x.rule) === tier)).map((x) => x.rule)
     .sort((a, b) => (isLegal(a) === isLegal(b) ? 0 : isLegal(a) ? -1 : 1) || DOMAINS.findIndex((d) => d.id === a.domain) - DOMAINS.findIndex((d) => d.id === b.domain) || (PRI_ORDER[a.priority] - PRI_ORDER[b.priority]));
 }
 

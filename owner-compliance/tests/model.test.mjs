@@ -2,7 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildModel, questionFor } from '../src/model.js';
+import { buildModel, questionFor, complianceQueue, tierOf } from '../src/model.js';
+import { SCOPE } from '../src/site.js';
 import { toCsv, toCsvRows, safeCell, CSV_HEADER } from '../src/csv.js';
 import { PROFILES, answersFor } from './helpers.mjs';
 
@@ -16,9 +17,9 @@ const mk = (profile, answers = {}) => buildModel({ rules, rulesetVersion, questi
 test('지표: A·C·P·N·U 합계와 비율', () => {
   const m = mk(PROFILES.rest3, answersFor(ids));
   const c = m.counts;
-  assert.equal(c.C + c.P + c.N + c.U, c.A);
+  assert.equal(c.C + c.P + c.N + c.U + c.D, c.A);
   assert.equal(m.rates.confirm, Math.round((c.C / c.A) * 1000) / 10);
-  assert.equal(m.rates.response, Math.round(((c.A - c.U) / c.A) * 1000) / 10);
+  assert.equal(m.rates.response, Math.round(((c.A - c.U - c.D) / c.A) * 1000) / 10);
 });
 
 test('A=0이면 비율은 N/A(null)', () => {
@@ -100,4 +101,31 @@ test('인허가 규칙이 없는 업종은 범위 밖 안내(업종 목록은 �
   const edu = mk({ ...PROFILES.rest3, industry: 'education', foodType: undefined });
   assert.equal(edu.licenseGap, true); assert.ok(edu.limits.some((t) => t.includes('교육') && t.includes('판정하지 않았어요')));
   assert.equal(mk(PROFILES.rest3).licenseGap, false);
+});
+
+test('기본+심화: 기본진단은 법정 P0·P1만, 나머지 법정·권장은 심화', () => {
+  for (const r of rules) {
+    const basic = r.obligationType !== 'RECOMMENDED' && SCOPE.basicPriorities.includes(r.priority);
+    assert.equal(tierOf(r), basic ? 'basic' : 'deep', r.id);
+  }
+  for (const p of Object.values(PROFILES)) {
+    const all = complianceQueue(rules, p).map((r) => r.id);
+    const b = complianceQueue(rules, p, 'basic').map((r) => r.id); const d = complianceQueue(rules, p, 'deep').map((r) => r.id);
+    assert.deepEqual([...b, ...d].sort(), [...all].sort()); // 빠짐·중복 없음
+  }
+});
+
+test('기본진단만 답하면 남은 법정의무는 "심화 미점검"(D) — 모름·미응답과 분리, 분모 A 불변', () => {
+  const basicIds = complianceQueue(rules, PROFILES.max, 'basic').map((r) => r.id);
+  const m = mk(PROFILES.max, Object.fromEntries(basicIds.map((id) => [id, 'done'])));
+  const full = mk(PROFILES.max, answersFor(ids, ['done']));
+  const c = m.counts;
+  assert.ok(c.D > 0); assert.equal(c.U, 0); assert.equal(c.A, full.counts.A);
+  assert.equal(c.C + c.P + c.N + c.U + c.D, c.A);
+  assert.equal(m.rates.response, Math.round(((c.A - c.U - c.D) / c.A) * 1000) / 10);
+  assert.equal(m.groups.deep.length, c.D);
+  assert.ok(m.groups.deep.every((x) => x.statusText === '심화 미점검' && x.legal));
+  assert.equal(m.byDomain.reduce((n, d) => n + d.deep, 0), c.D);
+  assert.ok(!m.highlights.some((x) => x.deepPending), '심화 미점검은 "먼저 할 일"에 넣지 않음');
+  assert.equal(full.counts.D, 0); assert.equal(full.counts.deepAnswered, full.counts.deepTotal);
 });

@@ -5,7 +5,8 @@ export const SERIES = [
   { key: 'done', label: '했어요', cls: 's-done' },
   { key: 'partial', label: '일부만', cls: 's-partial' },
   { key: 'no', label: '안 했어요', cls: 's-no' },
-  { key: 'unknown', label: '모름·미응답', cls: 's-unknown' }
+  { key: 'unknown', label: '모름·미응답', cls: 's-unknown' },
+  { key: 'deep', label: '심화 미점검', cls: 's-deep' }
 ];
 
 let uid = 0;
@@ -19,12 +20,13 @@ function patterns(id) {
       h('rect', { width: 8, height: 8, class: 'pat-bg-review' }), h('path', { d: 'M0 8L8 0', class: 'pat-line', 'stroke-width': 1.6 })));
 }
 const fillOf = (id, key) => (key === 'partial' ? `url(#${id}-hatch)` : key === 'unknown' ? `url(#${id}-dots)` : key === 'review' ? `url(#${id}-review)` : null);
+// 심화 미점검은 단색 연회색(.s-deep)
 
 /** 도넛 — 적용 확정 법정의무 A 중 자가응답 상태 분포. A=0이면 N/A */
 export function donut(counts, { mode } = {}) {
   const id = `ch${(uid += 1)}`;
   const A = counts.A;
-  const vals = { done: counts.C, partial: counts.P, no: counts.N, unknown: counts.U };
+  const vals = { done: counts.C, partial: counts.P, no: counts.N, unknown: counts.U, deep: counts.D };
   const title = `적용 확정 법정의무 ${A}건의 응답 분포`;
   const desc = A ? SERIES.map((s) => `${s.label} ${vals[s.key]}건`).join(', ') : '적용 확정 법정의무가 없어 비율을 계산하지 않아요(N/A).';
   const size = 180; const r = 70; const c = 2 * Math.PI * r; const cx = size / 2;
@@ -49,8 +51,8 @@ export function donut(counts, { mode } = {}) {
 /** 도넛 범례 겸 대체 표 */
 export function donutLegend(counts, mode) {
   const A = counts.A;
-  const vals = { done: counts.C, partial: counts.P, no: counts.N, unknown: counts.U };
-  const labels = mode === 'pre' ? { done: '준비 완료', partial: '일부 준비', no: '아직', unknown: '모름·미응답' } : null;
+  const vals = { done: counts.C, partial: counts.P, no: counts.N, unknown: counts.U, deep: counts.D };
+  const labels = mode === 'pre' ? { done: '준비 완료', partial: '일부 준비', no: '아직', unknown: '모름·미응답', deep: '심화 미점검' } : null;
   return h('table', { class: 'legend-table' },
     h('caption', { class: 'sr-only' }, '응답 상태별 건수와 비율'),
     h('thead', null, h('tr', null, h('th', { scope: 'col' }, '상태'), h('th', { scope: 'col', class: 'num' }, '건수'), h('th', { scope: 'col', class: 'num' }, '비율'))),
@@ -70,7 +72,7 @@ export function domainBars(byDomain) {
   const max = Math.max(1, ...rows.map((d) => d.applies + d.review));
   const svg = h('svg', { viewBox: `0 0 ${W} ${Math.max(rowH, rows.length * rowH) + 8}`, class: 'bars', role: 'img', 'aria-labelledby': `${id}-t ${id}-d` },
     h('title', { id: `${id}-t` }, '영역별 의무 상태'),
-    h('desc', { id: `${id}-d` }, rows.length ? rows.map((d) => `${d.label}: 적용 ${d.applies}건(했어요 ${d.done}, 일부 ${d.partial}, 안 했어요 ${d.no}, 모름·미응답 ${d.unknown}), 확인 필요 ${d.review}건`).join('. ') : '적용되거나 확인이 필요한 영역이 없어요.'),
+    h('desc', { id: `${id}-d` }, rows.length ? rows.map((d) => `${d.label}: 적용 ${d.applies}건(했어요 ${d.done}, 일부 ${d.partial}, 안 했어요 ${d.no}, 모름·미응답 ${d.unknown}, 심화 미점검 ${d.deep || 0}), 확인 필요 ${d.review}건`).join('. ') : '적용되거나 확인이 필요한 영역이 없어요.'),
     patterns(id));
   rows.forEach((d, i) => {
     const y = i * rowH + 4;
@@ -91,10 +93,10 @@ export function domainBars(byDomain) {
 export function domainTable(byDomain) {
   return h('table', { class: 'data-table domain-table' },
     h('caption', null, '영역별 현황(적용 확정 법정의무 기준, 권장 제외)'),
-    h('thead', null, h('tr', null, ['영역', '적용', '했어요', '일부', '안 했어요', '모름·미응답', '확인 필요'].map((t, i) => h('th', { scope: 'col', class: i ? 'num' : null }, t)))),
+    h('thead', null, h('tr', null, ['영역', '적용', '했어요', '일부', '안 했어요', '모름·미응답', '심화 미점검', '확인 필요'].map((t, i) => h('th', { scope: 'col', class: i ? 'num' : null }, t)))),
     h('tbody', null, byDomain.map((d) => h('tr', { class: d.covered ? null : 'is-out' },
       h('th', { scope: 'row' }, d.label, d.covered ? null : h('small', { class: 'out-note' }, ' 판정 범위 밖')),
-      ...(d.covered ? [d.applies, d.done, d.partial, d.no, d.unknown, d.review].map((v) => h('td', { class: 'num' }, String(v))) : [h('td', { class: 'num', colspan: 6 }, '이번 버전에서 판정하지 않아요')])))));
+      ...(d.covered ? [d.applies, d.done, d.partial, d.no, d.unknown, d.deep, d.review].map((v) => h('td', { class: 'num' }, String(v))) : [h('td', { class: 'num', colspan: 7 }, '이번 버전에서 판정하지 않아요')])))));
 }
 
 export function legendRow() {

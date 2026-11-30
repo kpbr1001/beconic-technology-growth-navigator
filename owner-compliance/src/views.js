@@ -93,7 +93,7 @@ export function homeView(state) {
         h('h2', { class: 'h3' }, '진단 결과를 볼 때 알아 두세요'),
         h('ul', null,
           h('li', null, '대표님 자가응답을 바탕으로 한 참고용 진단이에요. 법률 자문이 아니고, 결과가 좋아도 법적 문제가 없다는 보증은 아니에요.'),
-          h('li', null, '규칙은 국가법령정보센터 현행 원문과 대조했고, 전문가(노무사·세무사·변호사) 검토는 아직 받지 않았어요.'),
+          h('li', null, '규칙은 국가법령정보센터 현행 원문과 조문 단위로 대조했어요. 결과의 각 항목에서 근거 조문을 바로 볼 수 있어요.'),
           h('li', null, '모르는 질문은 "잘 모르겠어요"를 고르세요. 감점이 아니라 "확인 필요"로 따로 모아 보여 드려요.')))));
 }
 
@@ -181,17 +181,27 @@ export function stepView(state, step) {
       h('a', { class: 'btn btn-primary', href: step < 3 ? `/step/${step + 1}` : '/check', 'data-act': 'next' }, '다음')));
 }
 
-export function checkView(state) {
-  const queue = complianceQueue(state.data.rules, state.profile);
+export function checkView(state) { return queueView(state, 'basic'); }
+export function deepView(state) { return queueView(state, 'deep'); }
+
+/** 이행 점검 — basic: 법정 긴급·우선(기본진단), deep: 나머지 법정·경영 권장(심화 점검, 선택) */
+function queueView(state, tier) {
+  const queue = complianceQueue(state.data.rules, state.profile, tier);
+  const deepN = tier === 'basic' ? complianceQueue(state.data.rules, state.profile, 'deep').length : 0;
   const pre = state.profile.stage === 'pre';
   const answered = queue.filter((r) => state.answers[r.id]).length;
   const byDomain = DOMAINS.map((d) => ({ d, list: queue.filter((r) => r.domain === d.id) })).filter((x) => x.list.length);
+  const nextHref = missingQuestions(state.data.rules, state.profile, state.data.questions).length ? '/extra' : '/result';
+  const basic = tier === 'basic';
   return h('div', { class: 'wrap narrow section' },
     stepper(4),
-    h('h1', { class: 'h2', id: 'page-title', tabindex: '-1' }, pre ? '4. 개업 전 준비 점검' : '4. 이행 점검'),
+    h('h1', { class: 'h2', id: 'page-title', tabindex: '-1' }, basic ? (pre ? '4. 개업 전 준비 점검(기본)' : '4. 이행 점검(기본)') : '심화 점검(선택)'),
     h('p', { class: 'muted' }, queue.length
-      ? `입력하신 조건에서 적용되는 항목이 ${queue.length}개예요(경영 권장 포함). 각 항목에 하나씩 답해 주세요. 잘 모르면 "잘 몰라요"를 고르면 돼요.`
-      : '지금 입력하신 조건에서 적용이 확정된 항목이 없어요. 결과에서 확인이 필요한 항목과 앞으로 생길 의무를 보여 드려요.'),
+      ? (basic
+        ? `먼저 놓치면 안 되는 법정의무 ${queue.length}개만 물어볼게요. 잘 모르면 "잘 몰라요"를 고르면 돼요.`
+        : `나머지 법정의무와 경영 권장 ${queue.length}개예요. 답한 만큼 결과가 더 정확해져요. 중간에 결과로 가도 돼요.`)
+      : (basic ? '지금 입력하신 조건에서 기본진단으로 물어볼 항목이 없어요.' : '심화 점검으로 물어볼 항목이 없어요.')),
+    basic && deepN ? h('p', { class: 'notice tier-note' }, `나머지 ${deepN}개(법정 일반·경영 권장)는 결과 화면에서 "심화 점검"으로 이어서 할 수 있어요.`) : null,
     h('div', { class: 'progress-sticky', role: 'status', 'aria-live': 'polite' },
       h('span', { id: 'check-count' }, `응답 ${answered} / ${queue.length}`),
       h('span', { class: 'bar', 'aria-hidden': 'true' }, h('span', { class: 'bar-fill', style: `width:${queue.length ? Math.round((answered / queue.length) * 100) : 0}%` }))),
@@ -200,8 +210,8 @@ export function checkView(state) {
       list.map((r) => answerCard(r, state, pre)))),
     saveToggle(state),
     h('div', { class: 'nav-row' },
-      h('a', { class: 'btn btn-ghost', href: '/step/3' }, '이전'),
-      h('a', { class: 'btn btn-primary', href: missingQuestions(state.data.rules, state.profile, state.data.questions).length ? '/extra' : '/result', 'data-act': 'to-result' }, '결과 보기')));
+      h('a', { class: 'btn btn-ghost', href: basic ? '/step/3' : '/result' }, basic ? '이전' : '결과로 돌아가기'),
+      h('a', { class: 'btn btn-primary', href: basic ? nextHref : '/result', 'data-act': 'to-result' }, basic ? '결과 보기' : '결과 업데이트')));
 }
 
 function answerCard(r, state, pre) {
@@ -235,7 +245,7 @@ export function extraView(state) {
 
 // ── 결과 ─────────────────────────────────────────────
 const TABS = [
-  ['urgent', '꼭 할 일'], ['next', '다음 할 일'], ['check', '확인 필요'], ['good', '잘하고 있어요'], ['recommended', '경영 권장'], ['upcoming', '앞으로 생길 의무'], ['notApplicable', '해당 없음']
+  ['urgent', '꼭 할 일'], ['next', '다음 할 일'], ['check', '확인 필요'], ['good', '잘하고 있어요'], ['deep', '심화 미점검'], ['recommended', '경영 권장'], ['upcoming', '앞으로 생길 의무'], ['notApplicable', '해당 없음']
 ];
 
 export function resultView(state, model) {
@@ -243,7 +253,7 @@ export function resultView(state, model) {
   const headline = c.A === 0
     ? (c.review ? `적용 여부를 확인해야 할 법정의무가 ${c.review}건 있어요.` : '현재 데이터 범위에서 적용이 확인된 법정의무가 없어요. 추가 확인이 필요해요.')
     : pre ? `개업 전에 준비할 법정 항목 ${c.A}건 중 ${c.C}건을 준비했어요.` : `적용되는 법정의무 ${c.A}건 중 ${c.C}건 이행을 확인했어요.`;
-  const sub = c.A ? [c.N ? `${pre ? '아직 준비하지 않은' : '안 한'} 항목 ${c.N}건` : null, c.P ? `일부만 한 항목 ${c.P}건` : null, c.U ? `모름·미응답 ${c.U}건` : null, c.review ? `적용 확인 필요 ${c.review}건` : null].filter(Boolean).join(' · ') : '';
+  const sub = c.A ? [c.N ? `${pre ? '아직 준비하지 않은' : '안 한'} 항목 ${c.N}건` : null, c.P ? `일부만 한 항목 ${c.P}건` : null, c.U ? `모름·미응답 ${c.U}건` : null, c.D ? `심화 미점검 ${c.D}건` : null, c.review ? `적용 확인 필요 ${c.review}건` : null].filter(Boolean).join(' · ') : '';
   return h('div', { class: 'result' },
     h('section', { class: 'wrap section' },
       stepper(5),
@@ -254,12 +264,13 @@ export function resultView(state, model) {
       model.licenseGap ? h('p', { class: 'notice' }, model.limits.find((t) => t.startsWith('선택하신 업종'))) : null,
       model.outOfScope ? h('p', { class: 'notice warn' }, `${SCOPE.maxEmployees}명을 넘는 사업장이에요. 이 진단은 ${SCOPE.maxEmployees}명 이하 기준이라 그보다 큰 사업장에만 적용되는 의무는 확인하지 않았어요.`) : null,
       h('p', { class: 'self-note' }, statusIcon('unknown'), '대표님 자가응답 기준이에요. 서류 내용의 적법성까지 확인한 것은 아니에요.'),
+      deepBanner(model),
       kpiGrid(model),
       h('div', { class: 'summary-grid' },
         h('div', { class: 'card chart-card' },
           h('h2', { class: 'h3' }, pre ? '준비 상태' : '응답 상태'),
           h('div', { class: 'donut-wrap' }, donut(c, { mode: model.mode }), donutLegend(c, model.mode)),
-          h('p', { class: 'formula' }, c.A ? `${pre ? '준비 완료율' : '이행확인율'} ${model.rates.confirm}% (=${c.C}÷${c.A}) · 응답완료율 ${model.rates.response}% (=(${c.A}−${c.U})÷${c.A})` : '분모(A)가 0이라 비율은 N/A예요.'),
+          h('p', { class: 'formula' }, c.A ? `${pre ? '준비 완료율' : '이행확인율'} ${model.rates.confirm}% (=${c.C}÷${c.A}) · 응답완료율 ${model.rates.response}% (=(${c.A}−${c.U}${c.D ? `−${c.D}` : ''})÷${c.A})` : '분모(A)가 0이라 비율은 N/A예요.'),
           h('p', { class: 'muted small' }, '권장 항목과 적용 확인 필요 항목은 분모에서 빠져요. 100%여도 법적 적합성을 보증하지 않아요.')),
         h('div', { class: 'card' },
           h('h2', { class: 'h3' }, '먼저 할 일'),
@@ -329,15 +340,27 @@ export function resultView(state, model) {
         h('button', { class: 'btn btn-ghost', type: 'button', dataset: { act: 'reset' } }, '처음부터 다시'))));
 }
 
+function deepBanner(model) {
+  const c = model.counts; const left = c.deepTotal - c.deepAnswered;
+  if (!c.deepTotal) return null;
+  return h('div', { class: `deep-banner${left ? '' : ' is-done'}` },
+    h('div', null,
+      h('b', null, left ? `심화 점검 ${left}개가 남았어요` : '심화 점검까지 마쳤어요'),
+      h('p', { class: 'small' }, left
+        ? `기본진단은 긴급·우선 법정의무만 물었어요. 나머지 법정의무${c.D ? ` ${c.D}개` : ''}와 경영 권장을 점검하면 결과가 완성돼요.`
+        : '모든 법정의무와 경영 권장에 답했어요. 답을 바꾸려면 다시 들어가 수정하세요.')),
+    h('a', { class: `btn ${left ? 'btn-primary' : 'btn-ghost'}`, href: '/deep' }, left ? '심화 점검 이어서 하기' : '심화 답변 수정'));
+}
+
 function kpiGrid(model) {
   const c = model.counts; const pre = model.mode === 'pre';
   const cards = [
     ['a', pre ? '개업 전 법정 항목' : '적용 법정의무', c.A, 'A'],
     ['done', pre ? '준비 완료' : '했어요', c.C, 'C'], ['partial', '일부만', c.P, 'P'], ['no', pre ? '아직' : '안 했어요', c.N, 'N'],
-    ['unknown', '모름·미응답', c.U, 'U'], ['review', '적용 확인 필요', c.review, ''], ['rec', '경영 권장', c.recommended, '']
+    ['unknown', '모름·미응답', c.U, 'U'], ['deep', '심화 미점검', c.D, 'D'], ['review', '적용 확인 필요', c.review, ''], ['rec', '경영 권장', c.recommended, '']
   ];
   return h('ul', { class: 'kpis', 'aria-label': '핵심 수치' }, cards.map(([k, label, v, sym]) => h('li', { class: `kpi kpi-${k}` },
-    ['done', 'partial', 'no', 'unknown', 'review'].includes(k) ? statusIcon(k) : null,
+    ['done', 'partial', 'no', 'unknown', 'deep', 'review'].includes(k) ? statusIcon(k) : null,
     h('span', { class: 'kpi-l' }, label, sym ? h('small', null, ` (${sym})`) : null), h('b', { class: 'kpi-v' }, `${v}`, h('small', null, '건')))));
 }
 
@@ -355,7 +378,7 @@ export function itemList(model, state) {
   else list = model.groups[state.ui.tab] || [];
   list = list.filter((x) => (!state.ui.domain || x.domain === state.ui.domain) && (!q || x.rule.title.includes(q) || x.rule.plain.includes(q)));
   if (!list.length) {
-    const empty = { urgent: '지금 꼭 할 일로 분류된 항목이 없어요.', check: '확인이 필요한 항목이 없어요.', notApplicable: '해당 없음으로 판정된 항목이 없어요.' };
+    const empty = { urgent: '지금 꼭 할 일로 분류된 항목이 없어요.', check: '확인이 필요한 항목이 없어요.', deep: '심화 점검이 남은 법정의무가 없어요.', notApplicable: '해당 없음으로 판정된 항목이 없어요.' };
     return h('p', { class: 'empty' }, q || state.ui.domain ? '조건에 맞는 항목이 없어요.' : (empty[state.ui.tab] || '이 분류에 해당하는 항목이 없어요.'));
   }
   return list.map((x) => itemCard(x, model));
@@ -396,5 +419,5 @@ function itemCard(x, model) {
             h('p', { class: 'src-head' }, h('b', null, `${s.law} ${s.article}${s.paragraph ? ` ${s.paragraph}` : ''}`), ` · 시행 ${s.effectiveFrom || '확인 필요'} · 원문 확인 ${s.retrievedAt || '-'}`),
             s.text ? h('blockquote', { class: 'src-text' }, s.text) : null,
             s.url ? h('a', { href: s.url, target: '_blank', rel: 'noopener', class: 'small' }, '국가법령정보센터에서 보기') : null))) : null,
-        h('p', { class: 'rule-meta' }, `규칙 ${r.id} · v${r.version} · 원문 대조 ${r.review.verifiedAt || '해당 없음'} · 전문가 검토 미수행`))));
+        h('p', { class: 'rule-meta' }, `규칙 ${r.id} · v${r.version} · 원문 대조 ${r.review.verifiedAt || '해당 없음'}`))));
 }

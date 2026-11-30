@@ -21,23 +21,24 @@ export function renderReport(model) {
         h('h1', null, model.meta.companyName ? `${model.meta.companyName} 필수의무 진단 결과` : '우리 회사 필수의무 진단 결과'),
         h('p', { class: 'p-meta' }, `진단일 ${model.meta.today} · 법령 기준일 ${model.meta.lawBaseDate} · 규칙 v${model.meta.rulesetVersion} · 앱 v${model.meta.appVersion}`))),
     h('p', { class: 'p-key' }, c.A ? (pre ? `개업 전 준비할 법정 항목 ${c.A}건 중 ${c.C}건 준비 완료.` : `적용 법정의무 ${c.A}건 중 ${c.C}건 이행 확인.`)
-      + ` ${c.N ? `${pre ? '미준비' : '미이행'} ${c.N}건, ` : ''}${c.P ? `일부 ${c.P}건, ` : ''}모름·미응답 ${c.U}건, 적용 확인 필요 ${c.review}건.`
+      + ` ${c.N ? `${pre ? '미준비' : '미이행'} ${c.N}건, ` : ''}${c.P ? `일부 ${c.P}건, ` : ''}모름·미응답 ${c.U}건, ${c.D ? `심화 미점검 ${c.D}건, ` : ''}적용 확인 필요 ${c.review}건.`
       : `적용이 확정된 법정의무가 없습니다. 적용 확인 필요 ${c.review}건을 먼저 확인하세요.`),
+    c.D ? h('p', { class: 'p-small' }, `기본진단(긴급·우선 법정의무)만 답한 결과입니다. 나머지 법정의무 ${c.D}건은 심화 점검 전이라 "심화 미점검"으로 표시했습니다.`) : null,
     model.licenseGap ? h('p', { class: 'p-warn' }, model.limits.find((t) => t.startsWith('선택하신 업종'))) : null,
     model.outOfScope ? h('p', { class: 'p-warn' }, `${SCOPE.maxEmployees}명 초과 사업장 — ${SCOPE.maxEmployees}명 초과에만 적용되는 의무는 확인하지 않았습니다.`) : null,
     h('div', { class: 'p-grid2 compact-card' },
       h('div', null, h('h2', { class: 'p-h3' }, '기업 프로필(입력값)'),
         h('table', { class: 'p-table p-kv p-profile' }, h('tbody', null, model.profileSummary.map((p) => h('tr', null, h('th', { scope: 'row' }, p.label), td(p.value)))))),
       h('div', { class: 'chart' }, h('h2', { class: 'p-h3' }, pre ? '준비 상태(A 기준)' : '응답 상태(A 기준)'), h('div', { class: 'p-donut' }, donut(c, { mode: model.mode }), donutLegend(c, model.mode)),
-        h('p', { class: 'p-small' }, c.A ? `${pre ? '준비 완료율' : '이행확인율'} ${model.rates.confirm}% (C÷A=${c.C}÷${c.A}) · 응답완료율 ${model.rates.response}% ((A−U)÷A)` : '분모 A=0 → 비율 N/A'))),
+        h('p', { class: 'p-small' }, c.A ? `${pre ? '준비 완료율' : '이행확인율'} ${model.rates.confirm}% (C÷A=${c.C}÷${c.A}) · 응답완료율 ${model.rates.response}% ((A−U−D)÷A)` : '분모 A=0 → 비율 N/A'))),
     h('table', { class: 'p-table p-kpi' },
-      h('thead', null, h('tr', null, [pre ? '개업 전 법정 항목(A)' : '적용 법정의무(A)', pre ? '준비 완료(C)' : '했어요(C)', '일부(P)', pre ? '아직' : '안 했어요', '모름·미응답(U)', '적용 확인 필요', '경영 권장', '앞으로 생길 의무'].map((t) => th(t, 'numeric')))),
-      h('tbody', null, h('tr', null, [c.A, c.C, c.P, c.N, c.U, c.review, c.recommended, c.upcoming].map((v) => td(`${v}건`, 'numeric'))))),
+      h('thead', null, h('tr', null, [pre ? '개업 전 법정 항목(A)' : '적용 법정의무(A)', pre ? '준비 완료(C)' : '했어요(C)', '일부(P)', pre ? '아직' : '안 했어요', '모름·미응답(U)', '심화 미점검(D)', '적용 확인 필요', '경영 권장', '앞으로 생길 의무'].map((t) => th(t, 'numeric')))),
+      h('tbody', null, h('tr', null, [c.A, c.C, c.P, c.N, c.U, c.D, c.review, c.recommended, c.upcoming].map((v) => td(`${v}건`, 'numeric'))))),
     h('h2', { class: 'p-h3' }, '먼저 할 일'),
     model.highlights.length ? h('ol', { class: 'p-list' }, model.highlights.map((x) => h('li', null, h('b', null, `[${PRIORITY_LABEL[x.rule.priority]}] ${x.rule.title}`), ` — ${x.statusText}. ${x.rule.todo[0]}`, h('span', { class: 'p-ref' }, ` (${x.id})`))))
       : h('p', null, '긴급·우선 보완으로 분류된 항목이 없습니다.'),
     model.firstTasks.length ? h('p', { class: 'p-small' }, '기관·신청 경로와 기한은 다음 쪽 "먼저 할 일" 표에 정리했습니다.') : null,
-    h('p', { class: 'p-disclaimer' }, '본 보고서는 대표자 자가응답에 기반한 참고용 진단이며 법률 자문이 아닙니다. 법적 적합성을 보증하지 않으며, 규칙은 법령 원문과 대조했으나 전문가 검토는 수행하지 않았습니다.')));
+    h('p', { class: 'p-disclaimer' }, '본 보고서는 대표자 자가응답에 기반한 참고용 진단이며 법률 자문이 아닙니다. 법적 적합성을 보증하지 않으며, 규칙은 국가법령정보센터 법령 원문과 대조했습니다.')));
 
   // 1-2. 먼저 할 일 + 공식 기관·신청 경로
   doc.append(h('section', { class: 'p-sec long-section' },
@@ -62,9 +63,9 @@ export function renderReport(model) {
     h('p', { class: 'p-small' }, `${DOMAINS.length}개 영역 중 이번 버전이 판정하는 영역과 범위 밖 영역을 함께 표시합니다. 권장 항목은 제외, 적용 확인 필요는 따로 셉니다.`),
     h('div', { class: 'chart' }, legendRow(), domainBars(model.byDomain)),
     h('div', { class: 'print-table-wrap' }, h('table', { class: 'p-table' },
-      h('thead', null, h('tr', null, ['영역', '적용', '했어요', '일부', '안 했어요', '모름·미응답', '확인 필요'].map((t, i) => th(t, i ? 'numeric' : null)))),
+      h('thead', null, h('tr', null, ['영역', '적용', '했어요', '일부', '안 했어요', '모름·미응답', '심화 미점검', '확인 필요'].map((t, i) => th(t, i ? 'numeric' : null)))),
       h('tbody', null, model.byDomain.map((d) => h('tr', { class: 'short-row' }, h('th', { scope: 'row' }, d.label),
-        ...(d.covered ? [d.applies, d.done, d.partial, d.no, d.unknown, d.review].map((v) => td(String(v), 'numeric')) : [h('td', { colspan: 6 }, '판정 범위 밖(이번 버전 미판정)')]))))))));
+        ...(d.covered ? [d.applies, d.done, d.partial, d.no, d.unknown, d.deep, d.review].map((v) => td(String(v), 'numeric')) : [h('td', { colspan: 7 }, '판정 범위 밖(이번 버전 미판정)')]))))))));
 
   // 3. 법정의무 체크리스트
   doc.append(h('section', { class: 'p-sec long-section' },
@@ -79,7 +80,7 @@ export function renderReport(model) {
   // 4. 보완 가이드
   doc.append(h('section', { class: 'p-sec long-section' },
     h('h2', { class: 'p-h2' }, '4. 미비사항 보완 가이드'),
-    h('p', { class: 'p-small' }, '방향과 공식 경로까지 안내합니다. 회사별 세부 작성·신고 대행은 전문가 검토가 필요합니다.'),
+    h('p', { class: 'p-small' }, '방향과 공식 경로까지 안내합니다. 회사별 세부 작성·신고는 분야별 전문가 상담을 권장합니다.'),
     guide.length ? h('table', { class: 'p-table p-guide-t' },
       h('thead', null, h('tr', null, th('과제'), th('해야 할 일'), th('확인할 서류·기한'), th('관할·공식 경로'), th('권장 검토'))),
       h('tbody', null, guide.map((x) => h('tr', null,

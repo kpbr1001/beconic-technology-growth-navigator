@@ -5,7 +5,7 @@
 
 - 계산은 모두 브라우저 안에서 해요. 서버·DB·AI·분석 도구 없음.
 - 주소에 `#`이 없는 경로(`/step/1`, `/result`)를 써요. Netlify가 모든 경로를 `index.html`로 돌려주고(netlify.toml), 로컬은 `npm run serve`(scripts/serve.mjs)가 같은 동작을 해요.
-- 법정의무 50개 규칙은 국가법령정보센터 현행 원문 67개 조문(24개 법령)과 대조했어요(2026-11-30). **전문가 검토는 아직 받지 않았어요.**
+- 법정의무 50개 규칙은 국가법령정보센터 현행 원문 67개 조문(24개 법령)과 대조했어요(2026-11-30). 전문가 검토는 대표 결정으로 범위에서 제외했어요(2026-11-30).
 - 대상: 예비창업~상시근로자 300명 이하 사업장.
 
 ## 폴더
@@ -37,4 +37,4 @@ node tests/pdf.mjs http://127.0.0.1:8798/    # poppler-utils 필요
 Chromium 경로가 다르면 `CHROME_PATH=/path/to/chrome`을 앞에 붙여요.
 
 ## 배포
-[docs/DEPLOY.md](docs/DEPLOY.md) — Gate B(전문가 검토·QA 완료 후 별도 승인) 전에는 공개 배포하지 않아요.
+[docs/DEPLOY.md](docs/DEPLOY.md) — main 병합 시 Netlify 자동 배포. 병합 전 PR 미리보기에서 E2E·PDF 검증.

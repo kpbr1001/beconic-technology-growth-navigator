@@ -86,8 +86,8 @@ await step('결과 KPI·탭 건수 = 뷰모델(필터는 집계 불변)', async 
   const m = buildModel({ rules: rulesFile.rules, rulesetVersion: rulesFile.rulesetVersion, questions, excerpts, profile: PROFILES.saas, answers, today: '2026-11-30' });
   const kpis = await page.$$eval('.kpi-v', (els) => els.map((e) => parseInt(e.textContent, 10)));
   const c = m.counts;
-  assert(JSON.stringify(kpis) === JSON.stringify([c.A, c.C, c.P, c.N, c.U, c.review, c.recommended]), `KPI ${kpis} vs ${[c.A, c.C, c.P, c.N, c.U, c.review, c.recommended]}`);
-  for (const g of ['urgent', 'next', 'check', 'good', 'recommended', 'notApplicable']) {
+  assert(JSON.stringify(kpis) === JSON.stringify([c.A, c.C, c.P, c.N, c.U, c.D, c.review, c.recommended]), `KPI ${kpis} vs ${[c.A, c.C, c.P, c.N, c.U, c.D, c.review, c.recommended]}`);
+  for (const g of ['urgent', 'next', 'check', 'good', 'deep', 'recommended', 'notApplicable']) {
     const n = await page.locator(`#tab-${g} .tab-n`).innerText();
     assert(Number(n) === m.groups[g].length, `탭 ${g}`);
   }
@@ -220,7 +220,7 @@ await step('렌더된 화면 문구 금칙어 없음(NFKC·공백 제거)', asyn
 });
 
 await step('접근성 기본: 모든 입력에 이름, 이미지 alt, 단일 h1, lang', async () => {
-  for (const hash of ['', 'step/1', 'step/2', 'step/3', 'check', 'result', 'method']) {
+  for (const hash of ['', 'step/1', 'step/2', 'step/3', 'check', 'deep', 'result', 'method']) {
     const { page, ctx } = await openWith(browser, BASE, { profile: PROFILES.rest3, answers: answersFor(ids), hash });
     const r = await page.evaluate(() => ({
       h1: document.querySelectorAll('#app h1').length,
@@ -236,9 +236,38 @@ await step('접근성 기본: 모든 입력에 이름, 이미지 alt, 단일 h1,
   }
 });
 
-await step('이행 질문 수 = 적용 항목 수(엔진과 동일)', async () => {
+await step('이행 질문 수 = 적용 항목 수(기본 + 심화 = 전체, 엔진과 동일)', async () => {
   const { page, ctx } = await openWith(browser, BASE, { profile: PROFILES.saas, answers: {}, hash: 'check' });
-  assert(await page.locator('.answer-card').count() === complianceQueue(rulesFile.rules, PROFILES.saas).length, '이행 질문 수'); await ctx.close();
+  const basicN = complianceQueue(rulesFile.rules, PROFILES.saas, 'basic').length; const deepN = complianceQueue(rulesFile.rules, PROFILES.saas, 'deep').length;
+  assert(await page.locator('.answer-card').count() === basicN, '기본진단 질문 수');
+  assert(basicN + deepN === complianceQueue(rulesFile.rules, PROFILES.saas).length, '기본+심화=전체');
+  assert((await page.locator('.tier-note').innerText()).includes(`${deepN}개`), '심화 안내 문구');
+  await page.goto(`${BASE}deep`); await page.waitForFunction(() => document.getElementById('app').getAttribute('aria-busy') === 'false');
+  assert(await page.locator('.answer-card').count() === deepN, '심화 질문 수'); await ctx.close();
+});
+
+await step('기본진단만 답한 결과 → 심화 배너 → 심화 점검 → 결과 갱신', async () => {
+  const basicIds = complianceQueue(rulesFile.rules, PROFILES.rest3, 'basic').map((r) => r.id);
+  const answers = Object.fromEntries(basicIds.map((id) => [id, 'done']));
+  const { page, ctx, errors } = await openWith(browser, BASE, { profile: PROFILES.rest3, answers, width: 390 });
+  const m = buildModel({ rules: rulesFile.rules, rulesetVersion: rulesFile.rulesetVersion, questions, excerpts, profile: PROFILES.rest3, answers, today: '2026-11-30' });
+  assert(m.counts.D > 0 && m.counts.U === 0, `시나리오 D=${m.counts.D} U=${m.counts.U}`);
+  const kpis = await page.$$eval('.kpi-v', (els) => els.map((e) => parseInt(e.textContent, 10)));
+  assert(kpis[5] === m.counts.D, `KPI 심화 미점검 ${kpis[5]} vs ${m.counts.D}`);
+  assert(await page.locator('.deep-banner').isVisible(), '심화 배너');
+  assert(await noHScroll(page), '배너 가로 스크롤');
+  await page.screenshot({ path: join(SHOTS, 'result-basic-390.png'), fullPage: false });
+  await page.click('.deep-banner a[href="/deep"]'); await page.waitForSelector('.answer-card');
+  assert(page.url().endsWith('/deep'), '심화 경로');
+  const cards = await page.locator('.answer-card').all();
+  for (const card of cards) await card.locator('input[value="done"]').check();
+  assert(await noHScroll(page), '심화 가로 스크롤');
+  await page.screenshot({ path: join(SHOTS, 'deep-390.png'), fullPage: false });
+  await page.click('a[data-act="to-result"]'); await page.waitForSelector('#item-list');
+  const after = await page.$$eval('.kpi-v', (els) => els.map((e) => parseInt(e.textContent, 10)));
+  assert(after[5] === 0 && after[1] === after[0], `심화 후 D=0·전부 했어요 ${after}`);
+  assert(await page.locator('.deep-banner.is-done').count() === 1, '심화 완료 배너');
+  assert(!errors.length, errors.join('|')); await ctx.close();
 });
 
 await step('Pretendard 글꼴 실제 로드·적용(화면)', async () => {
