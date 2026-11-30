@@ -48,7 +48,9 @@ case "$app" in
     node certification/tests/qa.mjs http://127.0.0.1:8797/
     node certification/tests/pdf.mjs http://127.0.0.1:8797/ ;;
   owner-compliance)
-    (cd owner-compliance && npm test && npm run build); serve owner-compliance/dist 8798
+    (cd owner-compliance && npm test && npm run build)
+    (node owner-compliance/scripts/serve.mjs 8798 >/dev/null 2>&1 &)
+    for _ in $(seq 1 40); do curl -sf --noproxy "*" --max-time 2 -o /dev/null http://127.0.0.1:8798/ && break; sleep 0.5; done
     node owner-compliance/tests/qa.mjs http://127.0.0.1:8798/
     node owner-compliance/tests/pdf.mjs http://127.0.0.1:8798/ ;;
   *) echo "알 수 없는 앱: $app" >&2; exit 2 ;;

@@ -1,7 +1,13 @@
 // 결과 뷰모델 — 화면·PDF·CSV가 모두 이 객체 하나만 쓴다(수치 불일치 방지).
 import { judgeAll, evaluate, fieldsOf, isLegal, OUTCOME, EMPLOYEE_BANDS, T } from './engine.js';
 
-export const APP_VERSION = '0.1.0';
+export const APP_VERSION = '0.2.0';
+export const REPORT_NAME = '대표님필수의무체크';
+/** 결과 파일명: 진단명_기업명_일자 (파일명에 못 쓰는 문자 제거) */
+export function reportFileBase(company, date) {
+  const c = String(company || '').normalize('NFC').trim().replace(/[\\/:*?"<>|#%{}~&]/g, '').replace(/\s+/g, '_').slice(0, 40) || '기업명미입력';
+  return `${REPORT_NAME}_${c}_${date}`;
+}
 /** 법령 기준일이 이 일수를 넘으면 최신성 경고(갱신 주기: 주 1회 감지·월 1회 검토) */
 export const STALE_DAYS = 90;
 
@@ -160,11 +166,20 @@ export function buildModel({ rules, rulesetVersion = '0.1.0', questions, excerpt
     return { label: q.short || q.label, value: q.options.find((o) => o.value === profile[q.id])?.label || '미응답' };
   });
 
-  const highlights = [...groups.urgent, ...groups.check.filter((x) => ['P0', 'P1'].includes(x.rule.priority))].slice(0, 5);
+  // 공식 기관·신청 경로 — 지금 적용되거나 확인이 필요한 의무에 연결된 공공기관 사이트(중복 제거)
+  const agencyMap = new Map();
+  items.filter((x) => !['notApplicable', 'upcoming'].includes(x.group)).forEach((x) => x.rule.links.forEach((l) => {
+    if (!agencyMap.has(l.url)) agencyMap.set(l.url, { label: l.label, url: l.url, kind: l.kind, rules: [] });
+    agencyMap.get(l.url).rules.push(x.rule.title);
+  }));
+  const agencies = [...agencyMap.values()].sort((a, b) => b.rules.length - a.rules.length || a.label.localeCompare(b.label, 'ko'));
+
+  const firstTasks = [...groups.urgent, ...groups.check.filter((x) => ['P0', 'P1'].includes(x.rule.priority))];
+  const highlights = firstTasks.slice(0, 5);
 
   return {
     meta: { appVersion: APP_VERSION, rulesetVersion, stale, staleDays, staleNote, lawBaseDate: excerpts?.generatedAt || null, today, companyName: (profile.companyName || '').trim().slice(0, 40) },
-    mode, outOfScope, profileSummary, items, counts, rates, byDomain, groups, roadmap, upcoming, highlights,
+    mode, outOfScope, profileSummary, items, counts, rates, byDomain, groups, roadmap, upcoming, highlights, firstTasks: firstTasks.slice(0, 12), agencies,
     sources: [...srcMap.values()].sort((a, b) => a.law.localeCompare(b.law, 'ko') || a.article.localeCompare(b.article, 'ko', { numeric: true })),
     limits
   };

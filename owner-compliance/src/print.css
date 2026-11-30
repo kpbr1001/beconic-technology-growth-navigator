@@ -1,5 +1,5 @@
 /* 인쇄 전용 — 화면 DOM은 숨기고 #print-root(보고서 렌더러)만 출력. 화면 카드 CSS가 표에 침투하지 않게 .report 범위로 한정. */
-@page { size: A4 portrait; margin: 14mm 14mm 16mm; @bottom-right { content: counter(page) " / " counter(pages); font-family: 'Pretendard Variable', Pretendard, sans-serif; font-size: 8pt; color: #687582; } @bottom-left { content: "BECONIC L4 사장님 필수의무 체크 · 자가응답 기반 참고용 · 그로스벤처스 주식회사"; font-family: 'Pretendard Variable', Pretendard, sans-serif; font-size: 7.5pt; color: #687582; } }
+@page { size: A4 portrait; margin: 14mm 14mm 16mm; @bottom-right { content: counter(page) " / " counter(pages); font-family: 'Pretendard Variable', Pretendard, sans-serif; font-size: 8pt; color: #687582; } @bottom-left { content: "BECONIC L4 대표님 필수의무 체크 · 자가응답 기반 참고용 · 그로스벤처스 주식회사"; font-family: 'Pretendard Variable', Pretendard, sans-serif; font-size: 7.5pt; color: #687582; } }
 @media print {
   html, body { width: auto; min-width: 0; margin: 0; background: #fff !important; color: #191F28; font-size: 10.5pt; line-height: 1.5; }
   body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -62,4 +62,17 @@
   .report .donut-num { font-size: 28px; font-weight: 800; } .report .donut-cap { font-size: 12px; fill: #4E5968; } .report .bar-label, .report .bar-total { font-size: 12px; }
   .report a { overflow-wrap: anywhere; color: #1859B8; }
   .report p { orphans: 3; widows: 3; }
+}
+@media print {
+  .report .p-first th:nth-child(1) { width: 9mm; } .report .p-first th:nth-child(3) { width: 18mm; } .report .p-first th:nth-child(4) { width: 30mm; } .report .p-first th:nth-child(5) { width: 24mm; } .report .p-first th:nth-child(6) { width: 44mm; }
+  .report .p-first { table-layout: fixed; } .report .p-agency { table-layout: fixed; } .report .p-agency th:nth-child(1) { width: 40mm; } .report .p-agency th:nth-child(2) { width: 58mm; }
+  .report .gb { display: flex; gap: 8pt; align-items: stretch; break-inside: avoid; }
+  .report .gb-now { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 6pt; border-radius: 6pt; background: #1A2C55; color: #fff; min-width: 22mm; }
+  .report .gb-now small { font-size: 7.5pt; } .report .gb-now b { font-size: 16pt; } .report .gb-now b span { font-size: 8pt; }
+  .report .gb-cols { list-style: none; padding: 0; margin: 0; flex: 1; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6pt; }
+  .report .gb-col { display: flex; flex-direction: column; align-items: center; gap: 2pt; }
+  .report .gb-add { font-size: 10pt; font-weight: 800; color: #1B64DA; }
+  .report .gb-track { width: 100%; max-width: 16mm; height: 28mm; display: flex; align-items: flex-end; background: #F2F4F6; border-radius: 3pt; }
+  .report .gb-bar { display: block; width: 100%; height: var(--h); background: #1B64DA; border-radius: 3pt 3pt 1pt 1pt; }
+  .report .gb-label { font-size: 8pt; font-weight: 700; text-align: center; } .report .gb-total { font-size: 7.5pt; color: #4E5968; }
 }

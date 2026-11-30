@@ -21,7 +21,7 @@ export function answersFor(ids, pattern = ['done', 'no', 'partial', 'done', 'unk
 }
 
 /** 저장된 답변(임시저장 기능)으로 상태를 넣고 페이지를 연다 */
-export async function openWith(browser, base, { profile = {}, answers = {}, width = 1280, hash = '#/result' } = {}) {
+export async function openWith(browser, base, { profile = {}, answers = {}, width = 1280, hash = 'result' } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height: 900 } });
   await ctx.addInitScript(([k, v]) => { try { localStorage.setItem(k, v); } catch { /* 무시 */ } }, [STORE_KEY, JSON.stringify({ savedAt: Date.now(), profile, answers })]);
   const page = await ctx.newPage();

@@ -1,9 +1,10 @@
-# BECONIC L4 | 사장님 필수의무 체크
+# BECONIC L4 | 대표님 필수의무 체크
 
 우리 회사에 적용되는 법정의무(세무·노무·사회보험·인허가·안전·개인정보·전자상거래 등)를 찾고, 대표가 직접 이행 여부를 점검해 우선순위·실행 로드맵·근거 조문을 A4 보고서로 받는 자가진단 웹앱이에요.
-운영: 그로스벤처스 주식회사 · 예정 주소: https://beconic-diagnosis-owner-compliance.netlify.app (사이트 미생성 — 배포는 Gate B 승인 후)
+운영: 그로스벤처스 주식회사 · **운영 주소: https://beconic-diagnosis-owner-compliance.netlify.app** (2026-11-30 배포, v0.2.0)
 
-- 계산은 모두 브라우저 안에서 해요. 서버·DB·AI·분석 도구 없음. 회원가입 없음.
+- 계산은 모두 브라우저 안에서 해요. 서버·DB·AI·분석 도구 없음.
+- 주소에 `#`이 없는 경로(`/step/1`, `/result`)를 써요. Netlify가 모든 경로를 `index.html`로 돌려주고(netlify.toml), 로컬은 `npm run serve`(scripts/serve.mjs)가 같은 동작을 해요.
 - 법정의무 50개 규칙은 국가법령정보센터 현행 원문 67개 조문(24개 법령)과 대조했어요(2026-11-30). **전문가 검토는 아직 받지 않았어요.**
 - 대상: 예비창업~상시근로자 300명 이하 사업장.
 
@@ -29,7 +30,7 @@ docs/                   PLAN · DESIGN_SYSTEM · RESEARCH · LEGAL_RULEBOOK · C
 ```bash
 npm ci                                   # 저장소 루트(Playwright)
 cd owner-compliance
-npm test && npm run build && npm run serve   # http://127.0.0.1:8798
+npm test && npm run build && npm run serve   # http://127.0.0.1:8798 (SPA 경로 지원)
 node tests/qa.mjs http://127.0.0.1:8798/
 node tests/pdf.mjs http://127.0.0.1:8798/    # poppler-utils 필요
 ```

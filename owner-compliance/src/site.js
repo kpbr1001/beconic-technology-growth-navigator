@@ -8,4 +8,4 @@ export const CONTACT = Object.freeze({
   site: 'https://www.beconic.kr',
   registration: '중소기업상담회사 등록 제2025-684호'
 });
-export const PRODUCT = Object.freeze({ code: 'L4', name: '사장님 필수의무 체크', url: 'https://beconic-diagnosis-owner-compliance.netlify.app/' });
+export const PRODUCT = Object.freeze({ code: 'L4', name: '대표님 필수의무 체크', url: 'https://beconic-diagnosis-owner-compliance.netlify.app/' });

@@ -5,6 +5,7 @@ import { homeView, methodView, stepView, checkView, extraView, resultView, itemL
 import { renderReport } from './print.js';
 import { toCsv } from './csv.js';
 import { PRODUCT } from './site.js';
+import { reportFileBase } from './model.js';
 
 const STORE_KEY = 'beconic-l4-draft-v1';
 const STORE_DAYS = 30;
@@ -41,17 +42,21 @@ function persist() {
 // ── 데이터 ─────────────────────────────────────────
 async function loadData() {
   const get = async (p) => { const r = await fetch(p, { cache: 'no-cache' }); if (!r.ok) throw new Error(`${p} ${r.status}`); return r.json(); };
-  const [rules, q, excerpts] = await Promise.all([get('data/rules/rules.json'), get('data/questions.json'), get('data/sources/excerpts.json')]);
+  const [rules, q, excerpts] = await Promise.all([get('/data/rules/rules.json'), get('/data/questions.json'), get('/data/sources/excerpts.json')]);
   return { rules: rules.rules, rulesetVersion: rules.rulesetVersion, questions: q.questions, steps: q.steps, excerpts };
 }
 
 const model = () => buildModel({ rules: state.data.rules, rulesetVersion: state.data.rulesetVersion, questions: state.data.questions, excerpts: state.data.excerpts, profile: state.profile, answers: state.answers, today: todayKST() });
 
-// ── 라우팅 ─────────────────────────────────────────
+// ── 라우팅(History API — 주소에 # 없음. 서버는 netlify.toml에서 모든 경로를 index.html로 돌려줌) ──
+const currentPath = () => location.pathname.replace(/^\/+|\/+$/g, '');
+export function navigate(to, { replace = false } = {}) {
+  if (replace) history.replaceState(null, '', to); else history.pushState(null, '', to);
+  route();
+}
 function route(arg) {
   const keep = arg === true;
-  const path = (location.hash || '#/').replace(/^#\/?/, '');
-  if (path.startsWith('item-')) return; // 페이지 안 이동
+  const path = currentPath();
   let view; let title = 'BECONIC L4 | 기업운영 필수의무 진단';
   const m = path.match(/^step\/([1-3])$/);
   if (path === '' ) view = homeView(state);
@@ -60,13 +65,14 @@ function route(arg) {
   else if (path === 'check') { view = checkView(state); title = '이행 점검 | BECONIC L4'; }
   else if (path === 'extra') { view = extraView(state); title = '추가 확인 | BECONIC L4'; }
   else if (path === 'result') {
-    if (!state.profile.stage && !Object.keys(state.answers).length) { location.replace('#/step/1'); return; }
+    if (!state.profile.stage && !Object.keys(state.answers).length) { navigate('/step/1', { replace: true }); return; }
     view = resultView(state, model()); title = '진단 결과 | BECONIC L4';
-  } else view = h('div', { class: 'wrap narrow section' }, h('h1', { class: 'h2', id: 'page-title', tabindex: '-1' }, '페이지를 찾을 수 없어요'), h('a', { class: 'btn btn-primary', href: '#/' }, '처음으로'));
+  } else view = h('div', { class: 'wrap narrow section' }, h('h1', { class: 'h2', id: 'page-title', tabindex: '-1' }, '페이지를 찾을 수 없어요'), h('a', { class: 'btn btn-primary', href: '/' }, '처음으로'));
   const keepY = window.scrollY;
   clear(app).append(view);
   app.setAttribute('aria-busy', 'false');
   document.title = title;
+  document.querySelectorAll('.nav a[data-nav]').forEach((a) => { if (a.getAttribute('href') === `/${path}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   if (keep) window.scrollTo(0, keepY); else window.scrollTo(0, 0);
   const t = document.getElementById('page-title');
   if (t && route.started && !keep) t.focus({ preventScroll: true });
@@ -93,16 +99,14 @@ app.addEventListener('change', (e) => {
     persist();
     // 분기 질문이 바뀌면 같은 단계를 다시 그린다(포커스 유지)
     const step = q.step; const before = visibleQuestions(state, step).map((x) => x.id).join();
-    const hashStep = (location.hash.match(/step\/(\d)/) || [])[1];
-    if (hashStep) {
+    const onStep = /^step\/\d$/.test(currentPath());
+    if (onStep) {
       const focusName = t.name; const focusVal = t.value;
       route(true);
       const again = app.querySelector(`input[name="${focusName}"][value="${focusVal}"]`);
       if (again) again.focus({ preventScroll: true });
       const after = visibleQuestions(state, step).map((x) => x.id).join();
       if (before !== after) announce('답에 따라 질문이 바뀌었어요.');
-    } else if (location.hash === '#/extra') {
-      // 추가 확인 화면은 답해도 질문이 사라지지 않게 그대로 둔다
     }
     updateUnanswered();
   } else if (t.dataset.rule) {
@@ -132,7 +136,7 @@ app.addEventListener('input', (e) => {
 });
 
 function updateUnanswered() {
-  const m = (location.hash.match(/step\/(\d)/) || [])[1];
+  const m = (currentPath().match(/^step\/(\d)$/) || [])[1];
   const el = document.getElementById('unanswered');
   if (!m || !el) return;
   const n = visibleQuestions(state, Number(m)).filter((q) => !isAnswered(q, state.profile)).length;
@@ -161,7 +165,7 @@ app.addEventListener('click', async (e) => {
     if (!window.confirm('입력한 답변을 모두 지우고 처음부터 다시 시작할까요?')) return;
     state.profile = {}; state.answers = {}; state.ui = { tab: 'urgent', q: '', domain: '' };
     try { localStorage.removeItem(STORE_KEY); } catch { /* 무시 */ }
-    state.save = false; location.hash = '#/'; toast('답변을 모두 지웠어요.');
+    state.save = false; navigate('/'); toast('답변을 모두 지웠어요.');
   } else if (act === 'share') share();
 });
 
@@ -183,20 +187,29 @@ export async function prepareReport() {
   await Promise.all(imgs.map((im) => (im.complete ? null : new Promise((r) => { im.onload = r; im.onerror = r; }))));
   return root;
 }
-async function printReport() { await prepareReport(); window.print(); }
+async function printReport() {
+  await prepareReport();
+  // 브라우저 'PDF로 저장' 기본 파일명은 문서 제목을 쓴다 → 진단명_기업명_일자
+  const prev = document.title;
+  document.title = reportFileBase(state.profile.companyName, todayKST());
+  const restore = () => { document.title = prev; window.removeEventListener('afterprint', restore); };
+  window.addEventListener('afterprint', restore);
+  window.print();
+  setTimeout(restore, 1500);
+}
 window.__beconicPrepareReport = prepareReport; // PDF 자동 검수용
 
 function downloadCsv() {
   const blob = new Blob([toCsv(model())], { type: 'text/csv;charset=utf-8' });
-  const a = h('a', { href: URL.createObjectURL(blob), download: `BECONIC-L4-checklist-${todayKST()}.csv` });
+  const a = h('a', { href: URL.createObjectURL(blob), download: `${reportFileBase(state.profile.companyName, todayKST())}.csv`, dataset: { csv: '1' } });
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   toast('체크리스트 CSV를 내려받았어요.');
 }
 
 async function share() {
-  const url = PRODUCT.url.startsWith(location.origin) ? PRODUCT.url : `${location.origin}${location.pathname}`;
-  const data = { title: '사장님 필수의무 체크 | BECONIC', text: '우리 회사에 적용되는 법적 의무를 확인해 보세요.', url };
+  const url = PRODUCT.url.startsWith(location.origin) ? PRODUCT.url : `${location.origin}/`;
+  const data = { title: '대표님 필수의무 체크 | BECONIC', text: '우리 회사에 적용되는 법적 의무를 확인해 보세요.', url };
   try {
     if (navigator.share) { await navigator.share(data); return; }
     await navigator.clipboard.writeText(url);
@@ -207,13 +220,26 @@ async function share() {
   }
 }
 
-window.addEventListener('hashchange', route);
-window.addEventListener('beforeprint', () => { if (!document.getElementById('print-root').firstChild && state.data && location.hash === '#/result') clear(document.getElementById('print-root')).append(renderReport(model())); });
+window.addEventListener('popstate', () => route());
+// 사이트 안 링크(/로 시작)는 새로고침 없이 이동
+document.addEventListener('click', (e) => {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  if (e.target.closest('a.skip')) { e.preventDefault(); app.focus(); return; } // 본문 바로가기(주소에 # 남기지 않음)
+  const a = e.target.closest('a[href^="/"]');
+  if (!a || a.target || a.hasAttribute('download') || !state.data) return;
+  const href = a.getAttribute('href');
+  if (/\.[a-z0-9]+$/i.test(href)) return; // 파일 링크
+  e.preventDefault();
+  navigate(href);
+});
+window.addEventListener('beforeprint', () => { if (!document.getElementById('print-root').firstChild && state.data && currentPath() === 'result') clear(document.getElementById('print-root')).append(renderReport(model())); });
 
 (async function boot() {
   try {
     state.data = await loadData();
     loadDraft();
+    // 예전 주소(#/result 등)로 들어오면 # 없는 주소로 바꿔 준다
+    if (/^#\//.test(location.hash)) history.replaceState(null, '', `/${location.hash.replace(/^#\/?/, '')}`);
     document.querySelectorAll('[data-law-date]').forEach((el) => { el.textContent = state.data.excerpts.generatedAt; });
     document.querySelectorAll('[data-rules-ver]').forEach((el) => { el.textContent = state.data.rulesetVersion; });
     route();
