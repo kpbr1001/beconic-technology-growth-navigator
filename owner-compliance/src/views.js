@@ -1,9 +1,9 @@
 // 화면 렌더링 — 모든 텍스트는 textContent(dom.js). 수치는 뷰모델에서만 가져온다.
 import { h, statusIcon, statusKind } from './dom.js';
-import { evaluate, T } from './engine.js';
-import { DOMAINS, TYPE_LABEL, ACTION_LABEL, PRIORITY_LABEL, statusLabel, complianceQueue, missingQuestions } from './model.js';
+import { evaluate, fieldsOf, T } from './engine.js';
+import { DOMAINS, TYPE_LABEL, ACTION_LABEL, PRIORITY_LABEL, statusLabel, complianceQueue, missingQuestions, questionFor } from './model.js';
 import { donut, donutLegend, domainBars, domainTable, legendRow, growthBars, domainLegend } from './charts.js';
-import { CONTACT } from './site.js';
+import { CONTACT, SCOPE } from './site.js';
 
 const STEP_NAMES = ['회사 정보', '함께 일하는 사람', '영업·정보 관리', '이행 점검', '결과'];
 
@@ -26,6 +26,14 @@ const ICONS = {
 export const shortUrl = (u) => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
 const icon = (k) => h('svg', { class: 'ico', viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false' }, h('path', { d: ICONS[k], fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
 
+/** 홈 예시 카드의 '먼저 할 일' — 규칙 데이터에서 긴급(P0)·공통/조건부 법정의무 중 앞의 3개(제목 하드코딩 금지) */
+export function sampleTasks(rules, n = 3) {
+  const generic = (r) => ![...fieldsOf(r.appliesWhen)].some((f) => ['industry', 'foodType', 'online'].includes(f)); // 업종 무관 의무만
+  return rules.filter((r) => r.priority === 'P0' && r.obligationType !== 'RECOMMENDED' && r.severity === 'high' && generic(r))
+    .sort((a, b) => (a.obligationType === 'LEGAL_COMMON' ? -1 : 0) - (b.obligationType === 'LEGAL_COMMON' ? -1 : 0) || a.id.localeCompare(b.id))
+    .slice(0, n).map((r) => r.title.replace(/\(.*\)$/, ''));
+}
+
 export function homeView(state) {
   const legal = state.data.rules.filter((r) => r.obligationType !== 'RECOMMENDED');
   const areas = DOMAINS.filter((d) => legal.some((r) => r.domain === d.id)).length;
@@ -36,17 +44,17 @@ export function homeView(state) {
         h('h1', { class: 'h1', id: 'page-title', tabindex: '-1' }, '우리 회사에 적용되는 법적 의무를 확인하세요.'),
         h('p', { class: 'lead' }, '사업 형태와 운영 상황에 맞춰 필요한 서류와 이행 과제를 안내합니다.'),
         h('div', { class: 'cta-row' },
-          h('a', { class: 'btn btn-primary btn-lg', href: '/step/1', 'data-act': 'start' }, '10분 기본진단 시작'),
+          h('a', { class: 'btn btn-primary btn-lg', href: '/step/1', 'data-act': 'start' }, `${SCOPE.estMinutes}분 기본진단 시작`),
           h('a', { class: 'btn btn-ghost btn-lg', href: '/method' }, '진단 방법 보기')),
         h('ul', { class: 'meta-line' },
-          h('li', null, '예상 소요 10분'), h('li', null, `${areas}개 영역 · 법정의무 ${legal.length}개 점검`),
-          h('li', null, '조문 근거·공식 기관 안내'), h('li', null, `법령 기준일 ${state.data.excerpts.generatedAt}`), h('li', null, '상시근로자 300명 이하'))),
+          h('li', null, `예상 소요 ${SCOPE.estMinutes}분`), h('li', null, `${areas}개 영역 · 법정의무 ${legal.length}개 점검`),
+          h('li', null, '조문 근거·공식 기관 안내'), h('li', null, `법령 기준일 ${state.data.excerpts.generatedAt}`), h('li', null, `상시근로자 ${SCOPE.maxEmployees}명 이하`))),
       h('aside', { class: 'hero-card', 'aria-label': '진단 결과 화면 예시' },
         h('p', { class: 'hc-title' }, icon('check'), '결과는 이렇게 받아요', h('small', null, ' 예시')),
         h('ul', { class: 'hc-status' }, [['done', '했어요'], ['partial', '일부만'], ['no', '안 했어요'], ['unknown', '잘 몰라요'], ['review', '적용 확인 필요']]
           .map(([k, t]) => h('li', { class: `st-${k}` }, statusIcon(k), t))),
         h('p', { class: 'hc-sub' }, '먼저 할 일'),
-        h('ol', { class: 'hc-list' }, ['근로계약서 작성·교부', '고용·산재보험 성립신고', '사업자등록 신청'].map((t) => h('li', null, t))),
+        h('ol', { class: 'hc-list' }, sampleTasks(state.data.rules).map((t) => h('li', null, t))),
         h('p', { class: 'hc-sub' }, '실행 로드맵'),
         h('ol', { class: 'hc-road' }, ['7일', '30일', '90일', '12개월'].map((t) => h('li', null, t))))),
     h('section', { class: 'wrap section' },
@@ -198,13 +206,14 @@ export function checkView(state) {
 
 function answerCard(r, state, pre) {
   const name = `a-${r.id}`;
+  const q = questionFor(r, state.profile);
   return h('fieldset', { class: 'answer-card', id: `card-${r.id}` },
-    h('legend', { class: 'sr-only' }, `${r.title}: ${r.question.text}`),
+    h('legend', { class: 'sr-only' }, `${r.title}: ${q.text}`),
     h('div', { class: 'answer-head' },
       h('span', { class: `badge ${r.obligationType === 'RECOMMENDED' ? 'b-rec' : 'b-legal'}` }, TYPE_LABEL[r.obligationType]),
       h('b', { class: 'answer-title', 'aria-hidden': 'true' }, r.title)),
-    h('p', { class: 'answer-q', 'aria-hidden': 'true' }, r.question.text),
-    r.question.help ? h('p', { class: 'q-help' }, r.question.help) : null,
+    h('p', { class: 'answer-q', 'aria-hidden': 'true' }, q.text),
+    q.help ? h('p', { class: 'q-help' }, q.help) : null,
     h('details', { class: 'why' }, h('summary', null, '이게 뭔가요?'), h('p', null, r.plain), h('p', { class: 'muted' }, r.why)),
     h('div', { class: 'chips chips-4' }, ['done', 'partial', 'no', 'unknown'].map((s) => h('label', { class: `chip chip-${s}` },
       h('input', { type: 'radio', name, value: s, checked: state.answers[r.id] === s, dataset: { rule: r.id } }),
@@ -242,7 +251,8 @@ export function resultView(state, model) {
       h('h1', { class: 'h1', id: 'page-title', tabindex: '-1' }, headline),
       sub ? h('p', { class: 'lead' }, sub) : null,
       model.meta.stale ? h('p', { class: 'notice warn' }, model.meta.staleNote) : null,
-      model.outOfScope ? h('p', { class: 'notice warn' }, '300명을 넘는 사업장이에요. 이 진단은 300명 이하 기준이라 그보다 큰 사업장에만 적용되는 의무는 확인하지 않았어요.') : null,
+      model.licenseGap ? h('p', { class: 'notice' }, model.limits.find((t) => t.startsWith('선택하신 업종'))) : null,
+      model.outOfScope ? h('p', { class: 'notice warn' }, `${SCOPE.maxEmployees}명을 넘는 사업장이에요. 이 진단은 ${SCOPE.maxEmployees}명 이하 기준이라 그보다 큰 사업장에만 적용되는 의무는 확인하지 않았어요.`) : null,
       h('p', { class: 'self-note' }, statusIcon('unknown'), '대표님 자가응답 기준이에요. 서류 내용의 적법성까지 확인한 것은 아니에요.'),
       kpiGrid(model),
       h('div', { class: 'summary-grid' },

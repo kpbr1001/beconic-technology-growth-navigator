@@ -1,14 +1,14 @@
 // 앱 셸 — 상태·라우팅·저장·이벤트. 판정은 engine/model, 그리기는 views/print가 맡는다.
 import { clear, h } from './dom.js';
-import { buildModel } from './model.js';
+import { buildModel, APP_VERSION } from './model.js';
 import { homeView, methodView, stepView, checkView, extraView, resultView, itemList, visibleQuestions, isAnswered } from './views.js';
 import { renderReport } from './print.js';
 import { toCsv } from './csv.js';
-import { PRODUCT } from './site.js';
+import { PRODUCT, SCOPE } from './site.js';
 import { reportFileBase } from './model.js';
 
 const STORE_KEY = 'beconic-l4-draft-v1';
-const STORE_DAYS = 30;
+const STORE_DAYS = SCOPE.draftDays;
 const app = document.getElementById('app');
 const live = document.getElementById('live');
 
@@ -242,6 +242,7 @@ window.addEventListener('beforeprint', () => { if (!document.getElementById('pri
     loadDraft();
     document.querySelectorAll('[data-law-date]').forEach((el) => { el.textContent = state.data.excerpts.generatedAt; });
     document.querySelectorAll('[data-rules-ver]').forEach((el) => { el.textContent = state.data.rulesetVersion; });
+    document.querySelectorAll('[data-app-ver]').forEach((el) => { el.textContent = APP_VERSION; });
     route();
   } catch (err) {
     clear(app).append(h('div', { class: 'wrap narrow section' }, h('h1', { class: 'h2', id: 'page-title' }, '진단 데이터를 불러오지 못했어요'),
