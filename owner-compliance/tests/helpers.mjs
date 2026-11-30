@@ -2,7 +2,23 @@
 import { chromium } from 'playwright';
 
 export const STORE_KEY = 'beconic-l4-draft-v1';
-export const launch = () => chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
+/** Netlify PR 미리보기(deploy-preview-*)는 협업 툴바 <div style=…>를 HTML에 끼워 넣어 CSP(style-src 'self') 오류를 낸다.
+ *  운영 주소에는 없으므로, 미리보기 검증 때만 그 블록을 걷어 내고 앱 자체를 검사한다. */
+const DRAWER = /<div data-netlify-deploy-id[\s\S]*?<\/div>\s*/;
+export async function launch() {
+  const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
+  const orig = browser.newContext.bind(browser);
+  browser.newContext = async (opts) => {
+    const ctx = await orig(opts);
+    await ctx.route(/deploy-preview-\d+--/, async (route) => {
+      if (route.request().resourceType() !== 'document') return route.continue();
+      const res = await route.fetch(); const body = await res.text();
+      return route.fulfill({ response: res, body: body.replace(DRAWER, '') });
+    });
+    return ctx;
+  };
+  return browser;
+}
 
 export const PROFILES = {
   // 단계·인원을 모름으로 둔 경우 — 적용 확정 0건(A=0), 모두 확인 필요
