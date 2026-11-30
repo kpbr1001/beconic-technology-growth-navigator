@@ -167,6 +167,7 @@ button, input, select { font: inherit; color: inherit; }
 .kpi-deep { border-top-color: var(--deep); } .kpi-deep .st-ico { color: var(--deep); }
 .s-deep { background: var(--deep-fill); } .donut-seg.s-deep { stroke: var(--deep-fill); } .bar-seg.s-deep { fill: var(--deep-fill); }
 .item-deep { border-left-color: var(--deep); } .st-deep { color: var(--deep); }
+.answer-card.is-answered { border-color: color-mix(in srgb, var(--success) 35%, var(--border)); }
 .tier-note { border-left-color: var(--deep); background: var(--deep-soft); font-size: 14px; }
 .deep-banner { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin: var(--space-5) 0; padding: var(--space-5); border: 1px solid var(--border); border-left: 4px solid var(--deep); border-radius: var(--radius-md); background: var(--deep-soft); }
 .deep-banner b { font-size: 17px; } .deep-banner p { margin: 4px 0 0; color: var(--text-muted); }
@@ -261,6 +262,7 @@ button, input, select { font: inherit; color: inherit; }
 .road-d7 { border-top-color: var(--danger); } .road-d30 { border-top-color: var(--warning); } .road-d90 { border-top-color: var(--action); } .road-m12 { border-top-color: var(--brand-gold); }
 .road-col ul { padding-left: 1.1em; margin: 0; font-size: 14px; } .road-col li { margin: 6px 0; }
 .road-col a { color: var(--text); }
+.road-extra { margin: 0 0 8px; padding: 6px 8px; border-radius: 8px; background: var(--deep-soft); } .road-col .road-extra a { color: var(--deep); font-weight: 600; }
 .legal-due { display: block; color: var(--text-secondary); font-size: 12px; }
 .growth { list-style: none; padding: 0; margin: 0; border-left: 3px solid var(--border); }
 .growth > li { position: relative; padding: 0 0 var(--space-4) var(--space-5); }

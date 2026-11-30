@@ -53,6 +53,8 @@ for (const s of SCEN) {
   check(r, '면책 문구', flat.includes('법률자문이아닙니다'));
   check(r, '법령 기준일 표기', flat.includes(`법령기준일${excerpts.generatedAt}`));
   check(r, '먼저 할 일 장', flat.includes('먼저할일'));
+  check(r, '의무별 상세 장', flat.includes('의무별상세'));
+  check(r, '실행 로드맵 상세 장', flat.includes('실행로드맵(상세)'));
   check(r, '부록 근거 표', flat.includes('부록—법령근거') || flat.includes('부록-법령근거'));
   check(r, '화면 버튼 미노출', !/PDF보고서저장|체크리스트CSV|처음부터다시/.test(flat));
   check(r, '금칙어 없음', !/무료/.test(flat) && !/\bfree\b/i.test(text));
@@ -66,6 +68,13 @@ for (const s of SCEN) {
   const legalIds = m.items.filter((x) => x.legal && x.outcome !== 'not_applicable' && x.group !== 'upcoming').map((x) => x.id);
   const missing = legalIds.filter((id) => !flat.includes(id));
   check(r, '체크리스트에 모든 규칙ID', !missing.length, missing.join(','));
+  const guide = [...m.groups.urgent, ...m.groups.next, ...m.groups.check];
+  const cards = guide.slice(0, 8);
+  check(r, '상세 카드 = 우선순위 상위(할 일 포함)', cards.every((x) => flat.includes(x.rule.todo[0].replace(/\s+/g, ''))), cards.map((x) => x.id).join(','));
+  const roadItems = m.roadmap.flatMap((col) => col.items);
+  const roadTxt = flat.slice(flat.indexOf('실행로드맵(상세)'));
+  const roadMiss = roadItems.filter((x) => !roadTxt.includes(x.id)).map((x) => x.id);
+  check(r, '로드맵 상세에 모든 과제(규칙ID)', !roadMiss.length, roadMiss.join(','));
   if (s.id === 'P7-over300') check(r, '300명 초과 안내', flat.includes('300명초과'));
   if (s.id === 'P1-zero') check(r, 'A=0 → N/A', flat.includes('N/A'));
   const pageNo = new RegExp(`(^|\\s)1\\s*/\\s*${r.pages}(\\s|$)`, 'm').test(text) && new RegExp(`(^|\\s)${r.pages}\\s*/\\s*${r.pages}(\\s|$)`, 'm').test(text);

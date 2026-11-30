@@ -85,7 +85,24 @@
   .report td.ids { white-space: normal; word-break: keep-all; overflow-wrap: anywhere; font-size: 7.5pt; }
   /* 보완 가이드 표 */
   .report .p-guide-t { table-layout: fixed; font-size: 8.5pt; }
-  .report .p-guide-t th:nth-child(1) { width: 38mm; } .report .p-guide-t th:nth-child(3) { width: 34mm; } .report .p-guide-t th:nth-child(4) { width: 42mm; } .report .p-guide-t th:nth-child(5) { width: 20mm; }
+  .report .p-guide-t th:nth-child(1) { width: 46mm; } .report .p-guide-t th:nth-child(2) { width: 15mm; } .report .p-guide-t th:nth-child(4) { width: 30mm; } .report .p-guide-t th:nth-child(5) { width: 30mm; }
+  /* 의무별 상세 카드 */
+  .report .p-card { border: 0.5pt solid #B0B8C1; border-left: 3pt solid #1A2C55; border-radius: 2pt; padding: 4pt 6pt 2pt; margin: 0 0 5pt; break-inside: avoid; }
+  .report .p-card-h { margin: 0 0 2pt; font-size: 10pt; line-height: 1.35; }
+  .report .p-card-h .p-n { display: inline-block; min-width: 12pt; height: 12pt; line-height: 12pt; margin-right: 4pt; border-radius: 6pt; background: #1A2C55; color: #fff; font-size: 7.5pt; font-weight: 700; text-align: center; vertical-align: 1pt; }
+  .report .p-card-st { font-size: 8pt; color: #4E5968; }
+  .report .p-card-plain { margin: 0 0 3pt; font-size: 8.5pt; color: #333D4B; }
+  .report .p-card-t { margin: 0 0 3pt; font-size: 8.5pt; table-layout: fixed; }
+  .report .p-card-t th, .report .p-card-t td { border: 0; border-top: 0.5pt solid #E5E8EB; padding: 2pt 4pt; text-align: left; }
+  .report .p-card-t th { width: 24mm; background: transparent; color: #4E5968; font-weight: 600; }
+  .report .p-todo { margin: 0; padding-left: 12pt; } .report .p-todo li { margin: 0 0 1pt; }
+  .report .p-good { border-top: 0.5pt solid #E5E8EB; padding-top: 4pt; }
+  /* 실행 로드맵 상세 */
+  .report .p-road { margin: 0 0 4pt; }
+  .report .p-road h3 small { font-weight: 400; color: #4E5968; font-size: 8pt; }
+  .report .p-road-t { table-layout: fixed; font-size: 8.5pt; }
+  .report .p-road-t th:nth-child(1) { width: 38mm; } .report .p-road-t th:nth-child(2) { width: 14mm; } .report .p-road-t th:nth-child(4) { width: 26mm; } .report .p-road-t th:nth-child(5) { width: 32mm; } .report .p-road-t th:nth-child(6) { width: 24mm; }
+  .report .p-road-t small { font-size: 7.5pt; color: #687582; }
   .report .p-guide-t small { font-size: 7.5pt; color: #4E5968; }
   .report .p-guide-t .url { word-break: break-all; }
   /* 마지막 장의 한계·개인정보 안내는 함께 */

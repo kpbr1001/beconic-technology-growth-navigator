@@ -2,7 +2,7 @@
 import { judgeAll, evaluate, fieldsOf, isLegal, OUTCOME, EMPLOYEE_BANDS, T } from './engine.js';
 import { SCOPE } from './site.js';
 
-export const APP_VERSION = '0.3.0';
+export const APP_VERSION = '0.3.1';
 /** 업종별 이행 질문 문구 — 업종에 맞는 변형이 있으면 그 문장, 없으면 기본 문장(판정에는 영향 없음) */
 export function questionFor(rule, profile = {}) {
   const v = rule.question?.variants || {};
@@ -156,7 +156,8 @@ export function buildModel({ rules, rulesetVersion = null, questions, excerpts, 
   // 실행 로드맵 — 권장 실행 시기(법정기한과 다름). 검증된 법정기한은 항목에 따로 표시.
   const roadmap = [
     { key: 'd7', label: '긴급 · 7일 안에', note: '영업·임금·보험처럼 바로 문제가 되는 항목', items: groups.urgent.filter((x) => x.rule.priority === 'P0') },
-    { key: 'd30', label: '30일 안에', note: '기한이 있는 법정 의무와 중요한 확인 사항', items: [...groups.urgent.filter((x) => x.rule.priority === 'P1'), ...groups.check.filter((x) => ['P0', 'P1'].includes(x.rule.priority))] },
+    { key: 'd30', label: '30일 안에', note: '기한이 있는 법정 의무와 중요한 확인 사항', items: [...groups.urgent.filter((x) => x.rule.priority === 'P1'), ...groups.check.filter((x) => ['P0', 'P1'].includes(x.rule.priority))],
+      extra: groups.deep.length ? `심화 점검: 남은 법정의무 ${groups.deep.length}개 답하기` : null },
     { key: 'd90', label: '90일 안에', note: '나머지 법정 보완과 확인 사항', items: [...groups.next, ...groups.check.filter((x) => ['P2', 'P3'].includes(x.rule.priority))] },
     { key: 'm12', label: '12개월 안에', note: '경영 권장 과제와 연 1회 재점검', items: groups.recommended.filter((x) => x.status !== 'done') }
   ];
