@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 2026-11-30 — 자동 배포 전환(문서)
+- Netlify 프로젝트를 GitHub 저장소와 연결(Base directory `owner-compliance`, 운영 브랜치 `main`). 첫 자동 배포 커밋 `19263f0` 확인(리다이렉트 5·헤더 6 규칙 적용, 비밀값 검사 0건).
+- DEPLOY·README·PLAN·RELEASE_GATES를 자동 배포 상태로 갱신.
+
 ## v0.2.0 — 2026-11-30 (운영 배포)
 - 운영 배포: https://beconic-diagnosis-owner-compliance.netlify.app (Netlify 프로젝트 생성, 수동 배포).
 - 주소에서 `#` 제거: History API 경로(`/step/1`, `/result` 등) + Netlify SPA 리다이렉트, 로컬 서버 `scripts/serve.mjs`. 예전 `#/` 주소는 자동 전환.
