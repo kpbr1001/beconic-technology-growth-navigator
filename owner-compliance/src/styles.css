@@ -283,6 +283,8 @@ button, input, select { font: inherit; color: inherit; }
   .cmp-table th[scope="row"] { font-size: 16px; }
   .cmp-table td::before { content: attr(data-label); display: block; font-size: 12px; color: var(--text-muted); font-weight: 600; }
 }
+.disclaimer { margin-top: var(--space-5); padding: var(--space-5); border: 1px solid var(--border); border-left: 4px solid var(--text-muted); border-radius: var(--radius-md); background: var(--surface); }
+.disclaimer h2 { margin: 0 0 8px; } .disclaimer ol { margin: 0; padding-left: 1.3em; font-size: 14px; color: var(--text-muted); line-height: 1.6; } .disclaimer li { margin: 4px 0; }
 .q-count { margin: var(--space-5) 0 0; padding: 10px 12px; border-radius: 10px; background: var(--deep-soft); font-size: 14px; color: var(--text); }
 .road-extra { margin: 0 0 8px; padding: 6px 8px; border-radius: 8px; background: var(--deep-soft); } .road-col .road-extra a { color: var(--deep); font-weight: 600; }
 .legal-due { display: block; color: var(--text-secondary); font-size: 12px; }

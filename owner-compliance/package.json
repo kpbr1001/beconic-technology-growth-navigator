@@ -1,6 +1,6 @@
 {
   "name": "beconic-owner-compliance",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
   "description": "BECONIC L4 대표님 필수의무 체크 — 정적 웹앱(브라우저 내 계산, 서버 전송 없음)",

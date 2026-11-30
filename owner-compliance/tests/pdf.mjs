@@ -50,11 +50,12 @@ for (const s of SCEN) {
   const fonts = sh('pdffonts', [file]);
   check(r, '페이지 1장 이상', r.pages >= 1);
   check(r, '한글 글꼴 임베드(Pretendard)', /Pretendard/i.test(fonts), fonts.split('\n').slice(2, 5).join(' | '));
-  check(r, '면책 문구', flat.includes('법률자문이아닙니다'));
+  check(r, '면책 문구', flat.includes('자문이나행정기관의판단을대신하지않습니다'));
   check(r, '법령 기준일 표기', flat.includes(`법령기준일${excerpts.generatedAt}`));
   check(r, '먼저 할 일 장', flat.includes('먼저할일'));
   check(r, '의무별 상세 장', flat.includes('의무별상세'));
   check(r, '실행 로드맵 상세 장', flat.includes('실행로드맵(상세)'));
+  check(r, '면책 안내(1쪽 요약·부록 전문)', flat.includes('면책안내본보고서는') && flat.includes('책임은이용자에게있으며') && flat.includes(`법령기준일(${excerpts.generatedAt})`));
   check(r, '부록 근거 표', flat.includes('부록—법령근거') || flat.includes('부록-법령근거'));
   check(r, '화면 버튼 미노출', !/PDF보고서저장|체크리스트CSV|처음부터다시/.test(flat));
   check(r, '금칙어 없음', !/무료/.test(flat) && !/\bfree\b/i.test(text));

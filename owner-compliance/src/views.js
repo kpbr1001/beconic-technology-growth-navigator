@@ -3,7 +3,7 @@ import { h, statusIcon, statusKind } from './dom.js';
 import { evaluate, fieldsOf, T } from './engine.js';
 import { DOMAINS, TYPE_LABEL, ACTION_LABEL, PRIORITY_LABEL, statusLabel, complianceQueue, missingQuestions, questionFor } from './model.js';
 import { donut, donutLegend, domainBars, domainTable, legendRow, growthBars, domainLegend } from './charts.js';
-import { CONTACT, SCOPE } from './site.js';
+import { CONTACT, SCOPE, DISCLAIMER, disclaimerItems } from './site.js';
 import { COMPARE, TOOLS, LINKS_CHECKED, matchUrl } from './beconic31.js';
 import { REDIAGNOSE_DAYS, HISTORY_MAX } from './history.js';
 
@@ -128,14 +128,22 @@ export function methodView(state) {
     h('p', null, `${state.data.excerpts.generatedAt} 기준 국가법령정보센터 현행 법령 ${Object.keys(state.data.excerpts.laws).length}개, 조문 ${Object.keys(state.data.excerpts.excerpts).length}개의 원문을 저장해 대조했어요. 각 항목의 "근거 보기"에서 조문 원문과 시행일·확인일을 볼 수 있어요.`),
     h('h2', { class: 'h2' }, '5. 답변 저장'),
     h('p', null, '진단 계산은 이 화면 안에서 바로 이뤄져요. "이 기기에 답변 임시저장"을 켜면 이 브라우저에 답변을 남겨 두었다가 이어서 진단할 수 있고, 30일 뒤 자동으로 지워져요. 결과 화면에서 "진단 결과 기록 남기기"를 켜면 다음 진단 때 비교할 수 있도록 진단일·집계·의무별 상태만(회사명·답변 원문 제외) 이 브라우저에 최근 6회·1년까지 남기고, 끄면 바로 지워요.'),
+    disclaimerBox(state.data.excerpts.generatedAt),
     h('div', { class: 'cta-row' }, h('a', { class: 'btn btn-primary', href: '/step/1' }, '기본진단 시작')));
+}
+
+function disclaimerBox(date) {
+  return h('div', { class: 'disclaimer', id: 'disclaimer', role: 'note', 'aria-labelledby': 'disclaimer-title' },
+    h('h2', { class: 'h3', id: 'disclaimer-title' }, DISCLAIMER.title),
+    h('ol', null, disclaimerItems(date).map((t) => h('li', null, t))));
 }
 
 // ── 질문(1~3단계, 추가 확인) ─────────────────────────────
 function optionGroup(q, state) {
   const name = `q-${q.id}`;
   if (q.type === 'multi') {
-    const picked = (v) => (v === 'unknown' ? state.profile[Object.values(q.fields)[0]] === 'unknown' : state.profile[q.fields[v]] === 'yes');
+    const fv = Object.values(q.fields).map((f) => state.profile[f]);
+    const picked = (v) => (v === 'unknown' ? fv[0] === 'unknown' : q.fields[v] ? state.profile[q.fields[v]] === 'yes' : fv.length > 0 && fv.every((x) => x === 'no')); // '해당 없음' = 모두 아니요
     return h('fieldset', { class: 'q', id: `fs-${q.id}` },
       h('legend', { class: 'q-label' }, q.label),
       q.help ? h('p', { class: 'q-help', id: `${name}-help` }, q.help) : null,
@@ -267,7 +275,7 @@ export function resultView(state, model, extras = {}) {
       model.meta.stale ? h('p', { class: 'notice warn' }, model.meta.staleNote) : null,
       model.licenseGap ? h('p', { class: 'notice' }, model.limits.find((t) => t.startsWith('선택하신 업종'))) : null,
       model.outOfScope ? h('p', { class: 'notice warn' }, `${SCOPE.maxEmployees}명을 넘는 사업장이에요. 이 진단은 ${SCOPE.maxEmployees}명 이하 기준이라 그보다 큰 사업장에만 적용되는 의무는 확인하지 않았어요.`) : null,
-      h('p', { class: 'self-note' }, statusIcon('unknown'), '대표님 자가응답 기준이에요. 서류 내용의 적법성까지 확인한 것은 아니에요.'),
+      h('p', { class: 'self-note' }, statusIcon('unknown'), DISCLAIMER.short, ' ', h('a', { href: '#disclaimer', dataset: { act: 'to-disclaimer' } }, '면책 안내 보기')),
       deepBanner(model),
       kpiGrid(model),
       h('div', { class: 'summary-grid' },
@@ -340,6 +348,7 @@ export function resultView(state, model, extras = {}) {
           h('a', { class: 'btn btn-ghost', href: 'https://labor.moel.go.kr/jido/self-check.do', target: '_blank', rel: 'noopener' }, '노동포털 자가진단(공공)')))),
     h('section', { class: 'wrap section' },
       h('h2', { class: 'h3' }, '판단의 한계'), h('ul', { class: 'plain-list small' }, model.limits.map((t) => h('li', null, t))),
+      disclaimerBox(model.meta.lawBaseDate),
       h('div', { class: 'cta-row' },
         h('button', { class: 'btn btn-primary', type: 'button', dataset: { act: 'print' } }, 'PDF 보고서 저장'),
         h('button', { class: 'btn btn-ghost', type: 'button', dataset: { act: 'csv' } }, '체크리스트 CSV'),
