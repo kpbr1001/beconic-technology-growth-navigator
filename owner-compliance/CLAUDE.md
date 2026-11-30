@@ -1,4 +1,4 @@
-# CLAUDE.md — BECONIC L4 사장님 필수의무 체크 (owner-compliance/)
+# CLAUDE.md — BECONIC L4 대표님 필수의무 체크 (owner-compliance/)
 
 이 폴더에서 작업할 때 반드시 지킬 불변 규칙. 기준 요구사항: `BECONIC_L4_Claude_Code_Master_Prompt_v2.0`(사용자 첨부) · Gate A 승인 2026-11-30.
 

@@ -2,51 +2,89 @@
 import { h, statusIcon, statusKind } from './dom.js';
 import { evaluate, T } from './engine.js';
 import { DOMAINS, TYPE_LABEL, ACTION_LABEL, PRIORITY_LABEL, statusLabel, complianceQueue, missingQuestions } from './model.js';
-import { donut, donutLegend, domainBars, domainTable, legendRow } from './charts.js';
+import { donut, donutLegend, domainBars, domainTable, legendRow, growthBars, domainLegend } from './charts.js';
 import { CONTACT } from './site.js';
 
 const STEP_NAMES = ['회사 정보', '함께 일하는 사람', '영업·정보 관리', '이행 점검', '결과'];
 
 export function stepper(active) {
   return h('nav', { class: 'stepper', 'aria-label': '진단 단계' },
+    h('p', { class: 'stepper-count', 'aria-hidden': 'true' }, h('b', null, `${active}`), ` / ${STEP_NAMES.length}단계 · ${STEP_NAMES[active - 1]}`),
     h('ol', null, STEP_NAMES.map((n, i) => h('li', { class: i + 1 < active ? 'is-done' : i + 1 === active ? 'is-active' : null, 'aria-current': i + 1 === active ? 'step' : null },
       h('span', { class: 'stepper-n', 'aria-hidden': 'true' }, String(i + 1)), h('span', { class: 'stepper-t' }, n),
       i + 1 < active ? h('span', { class: 'sr-only' }, ' (완료)') : null))));
 }
 
 // ── 메인 ─────────────────────────────────────────────
+const ICONS = {
+  check: 'M9 11l2 2 4-4M5 4h14v16H5z',
+  chart: 'M5 19V11M10 19V6M15 19v-9M20 19V4',
+  doc: 'M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5',
+  bank: 'M3 9l9-5 9 5M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18',
+  cal: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4'
+};
+export const shortUrl = (u) => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
+const icon = (k) => h('svg', { class: 'ico', viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false' }, h('path', { d: ICONS[k], fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+
 export function homeView(state) {
-  const legalCount = state.data.rules.filter((r) => r.obligationType !== 'RECOMMENDED').length;
+  const legal = state.data.rules.filter((r) => r.obligationType !== 'RECOMMENDED');
+  const areas = DOMAINS.filter((d) => legal.some((r) => r.domain === d.id)).length;
   return h('div', { class: 'home' },
     h('section', { class: 'hero wrap' },
-      h('p', { class: 'eyebrow' }, 'BECONIC L4 · 사장님 필수의무 체크'),
-      h('h1', { class: 'h1', id: 'page-title', tabindex: '-1' }, '우리 회사에 적용되는 법적 의무를 확인하세요.'),
-      h('p', { class: 'lead' }, '사업 형태와 운영 상황에 맞춰 필요한 서류와 이행 과제를 안내합니다.'),
-      h('div', { class: 'cta-row' },
-        h('a', { class: 'btn btn-primary btn-lg', href: '#/step/1', 'data-act': 'start' }, '10분 기본진단 시작'),
-        h('a', { class: 'btn btn-ghost btn-lg', href: '#/method' }, '진단 방법 보기')),
-      h('ul', { class: 'meta-line' },
-        h('li', null, '예상 소요 10분(실측 전 예상)'), h('li', null, '회원가입 없이'), h('li', null, '입력값은 서버로 보내지 않아요'),
-        h('li', null, `법령 기준일 ${state.data.excerpts.generatedAt}`), h('li', null, '상시근로자 300명 이하 사업장 기준'))),
+      h('div', { class: 'hero-text' },
+        h('p', { class: 'eyebrow' }, 'BECONIC L4 · 대표님 필수의무 체크'),
+        h('h1', { class: 'h1', id: 'page-title', tabindex: '-1' }, '우리 회사에 적용되는 법적 의무를 확인하세요.'),
+        h('p', { class: 'lead' }, '사업 형태와 운영 상황에 맞춰 필요한 서류와 이행 과제를 안내합니다.'),
+        h('div', { class: 'cta-row' },
+          h('a', { class: 'btn btn-primary btn-lg', href: '/step/1', 'data-act': 'start' }, '10분 기본진단 시작'),
+          h('a', { class: 'btn btn-ghost btn-lg', href: '/method' }, '진단 방법 보기')),
+        h('ul', { class: 'meta-line' },
+          h('li', null, '예상 소요 10분'), h('li', null, `${areas}개 영역 · 법정의무 ${legal.length}개 점검`),
+          h('li', null, '조문 근거·공식 기관 안내'), h('li', null, `법령 기준일 ${state.data.excerpts.generatedAt}`), h('li', null, '상시근로자 300명 이하'))),
+      h('aside', { class: 'hero-card', 'aria-label': '진단 결과 화면 예시' },
+        h('p', { class: 'hc-title' }, icon('check'), '결과는 이렇게 받아요', h('small', null, ' 예시')),
+        h('ul', { class: 'hc-status' }, [['done', '했어요'], ['partial', '일부만'], ['no', '안 했어요'], ['unknown', '잘 몰라요'], ['review', '적용 확인 필요']]
+          .map(([k, t]) => h('li', { class: `st-${k}` }, statusIcon(k), t))),
+        h('p', { class: 'hc-sub' }, '먼저 할 일'),
+        h('ol', { class: 'hc-list' }, ['근로계약서 작성·교부', '고용·산재보험 성립신고', '사업자등록 신청'].map((t) => h('li', null, t))),
+        h('p', { class: 'hc-sub' }, '실행 로드맵'),
+        h('ol', { class: 'hc-road' }, ['7일', '30일', '90일', '12개월'].map((t) => h('li', null, t))))),
+    h('section', { class: 'wrap section' },
+      h('h2', { class: 'h2' }, '진단으로 받는 것'),
+      h('ul', { class: 'features' }, [
+        ['check', '필수의무 점검', '업종·인원·판매 방식에 해당하는 법정의무만 골라요'],
+        ['chart', '준비 상태 진단', '했어요·일부·안 했어요·모름과 확인 필요를 나눠 보여 줘요'],
+        ['doc', '확인 서류·기한', '준비할 서류와 법에 정해진 기한을 조문과 함께 알려 줘요'],
+        ['bank', '공식 기관 안내', '홈택스·4대보험·정부24 등 신청 경로를 바로 연결해요'],
+        ['cal', '실행 계획', '7일·30일·90일·12개월 순서로 할 일을 정리해요']
+      ].map(([k, t, d]) => h('li', null, h('span', { class: 'f-ico' }, icon(k)), h('b', null, t), h('p', null, d))))),
+    h('section', { class: 'wrap section' },
+      h('h2', { class: 'h2' }, '이럴 때 진단해 보세요'),
+      h('ul', { class: 'moments' }, [
+        ['개업을 앞두고 있어요', '사업자등록·영업신고·위생교육처럼 문 열기 전에 끝낼 일'],
+        ['첫 직원을 뽑아요', '근로계약서·임금명세서·4대보험처럼 1명부터 생기는 의무'],
+        ['직원이 늘어나요', '5·10·30·50·100명을 넘을 때 생기는 연차·취업규칙·노사협의회·장애인 고용 의무'],
+        ['온라인 판매를 시작해요', '통신판매업 신고·판매자 표시·청약철회·개인정보 처리방침']
+      ].map(([t, d]) => h('li', null, h('a', { href: '/step/1' }, h('b', null, t), h('span', null, d)))))),
     h('section', { class: 'wrap section' },
       h('h2', { class: 'h2' }, '이렇게 진행돼요'),
       h('ol', { class: 'flow' },
-        [['회사 정보 입력', '단계·업종·직원 수·판매 방식을 버튼으로 골라요'], ['적용 의무 찾기', `법령 원문과 대조한 ${legalCount}개 법정의무 중 우리 회사 해당 항목을 골라요`],
-          ['이행 점검', '해당 의무마다 했어요 / 일부만 / 안 했어요 / 잘 몰라요 중 하나를 골라요'], ['할 일 정리', '지금 꼭 할 일·확인할 일·근거 조문·공식 사이트를 보고서로 받아요']]
+        [['회사 정보', '단계·업종·직원 수·판매 방식을 버튼으로 골라요'], ['적용 의무 찾기', `법령 원문과 대조한 ${legal.length}개 법정의무 중 해당 항목을 골라요`],
+          ['이행 점검', '의무마다 했어요 / 일부만 / 안 했어요 / 잘 몰라요 중 하나를 골라요'], ['결과·보고서', '먼저 할 일·근거 조문·공식 기관을 PDF 보고서로 받아요']]
           .map(([t, d], i) => h('li', null, h('span', { class: 'flow-n', 'aria-hidden': 'true' }, String(i + 1)), h('div', null, h('b', null, t), h('p', null, d)))))),
     h('section', { class: 'wrap section' },
       h('h2', { class: 'h2' }, '살펴보는 영역'),
-      h('p', { class: 'muted' }, '이번 버전은 아래 영역 중 표시된 곳을 판정해요. 나머지는 결과에 "판정 범위 밖"으로 알려 드려요.'),
+      h('p', { class: 'muted' }, '표시된 영역의 법정의무를 판정해요. "범위 밖" 영역은 결과에도 따로 알려 드려요.'),
       h('ul', { class: 'domain-chips' }, DOMAINS.map((d) => {
-        const n = state.data.rules.filter((r) => r.domain === d.id && r.obligationType !== 'RECOMMENDED').length;
+        const n = legal.filter((r) => r.domain === d.id).length;
         const rec = state.data.rules.some((r) => r.domain === d.id && r.obligationType === 'RECOMMENDED');
         return h('li', { class: n ? 'is-on' : rec ? 'is-rec' : 'is-off' }, d.label, h('small', null, n ? ` 법정 ${n}` : rec ? ' 권장만' : ' 범위 밖'));
       }))),
     h('section', { class: 'wrap section' },
       h('div', { class: 'notice' },
-        h('h2', { class: 'h3' }, '시작하기 전에 알아 두세요'),
+        h('h2', { class: 'h3' }, '진단 결과를 볼 때 알아 두세요'),
         h('ul', null,
-          h('li', null, '법률 자문이 아닌 자가진단이에요. 결과가 좋아도 법적으로 문제가 없다는 보증은 아니에요.'),
+          h('li', null, '대표님 자가응답을 바탕으로 한 참고용 진단이에요. 법률 자문이 아니고, 결과가 좋아도 법적 문제가 없다는 보증은 아니에요.'),
           h('li', null, '규칙은 국가법령정보센터 현행 원문과 대조했고, 전문가(노무사·세무사·변호사) 검토는 아직 받지 않았어요.'),
           h('li', null, '모르는 질문은 "잘 모르겠어요"를 고르세요. 감점이 아니라 "확인 필요"로 따로 모아 보여 드려요.')))));
 }
@@ -77,9 +115,9 @@ export function methodView(state) {
     h('p', { class: 'muted' }, '7일·30일·90일·12개월은 권장 실행 시기예요. 법에 정해진 기한이 있으면 항목에 "법정 기한"으로 따로 적어요.'),
     h('h2', { class: 'h2' }, '4. 근거와 기준일'),
     h('p', null, `${state.data.excerpts.generatedAt} 기준 국가법령정보센터 현행 법령 ${Object.keys(state.data.excerpts.laws).length}개, 조문 ${Object.keys(state.data.excerpts.excerpts).length}개의 원문을 저장해 대조했어요. 각 항목의 "근거 보기"에서 조문 원문과 시행일·확인일을 볼 수 있어요.`),
-    h('h2', { class: 'h2' }, '5. 정보 처리'),
-    h('p', null, '모든 계산은 이 브라우저 안에서 해요. 입력값을 서버로 보내지 않고, 분석 도구도 쓰지 않아요. "이 기기에 임시저장"을 켠 경우에만 이 브라우저에 저장되고 30일 뒤 자동으로 지워져요.'),
-    h('div', { class: 'cta-row' }, h('a', { class: 'btn btn-primary', href: '#/step/1' }, '기본진단 시작')));
+    h('h2', { class: 'h2' }, '5. 답변 저장'),
+    h('p', null, '진단 계산은 이 화면 안에서 바로 이뤄져요. "이 기기에 답변 임시저장"을 켜면 이 브라우저에 답변을 남겨 두었다가 이어서 진단할 수 있고, 30일 뒤 자동으로 지워져요.'),
+    h('div', { class: 'cta-row' }, h('a', { class: 'btn btn-primary', href: '/step/1' }, '기본진단 시작')));
 }
 
 // ── 질문(1~3단계, 추가 확인) ─────────────────────────────
@@ -131,8 +169,8 @@ export function stepView(state, step) {
     h('p', { class: `unanswered${unanswered ? '' : ' is-hidden'}`, id: 'unanswered', 'aria-live': 'polite' }, unanswered ? `답하지 않은 질문 ${unanswered}개 — 그대로 넘어가면 관련 의무는 "적용 확인 필요"로 표시돼요.` : ''),
     saveToggle(state),
     h('div', { class: 'nav-row' },
-      step > 1 ? h('a', { class: 'btn btn-ghost', href: `#/step/${step - 1}` }, '이전') : h('a', { class: 'btn btn-ghost', href: '#/' }, '처음으로'),
-      h('a', { class: 'btn btn-primary', href: step < 3 ? `#/step/${step + 1}` : '#/check', 'data-act': 'next' }, '다음')));
+      step > 1 ? h('a', { class: 'btn btn-ghost', href: `/step/${step - 1}` }, '이전') : h('a', { class: 'btn btn-ghost', href: '/' }, '처음으로'),
+      h('a', { class: 'btn btn-primary', href: step < 3 ? `/step/${step + 1}` : '/check', 'data-act': 'next' }, '다음')));
 }
 
 export function checkView(state) {
@@ -154,8 +192,8 @@ export function checkView(state) {
       list.map((r) => answerCard(r, state, pre)))),
     saveToggle(state),
     h('div', { class: 'nav-row' },
-      h('a', { class: 'btn btn-ghost', href: '#/step/3' }, '이전'),
-      h('a', { class: 'btn btn-primary', href: missingQuestions(state.data.rules, state.profile, state.data.questions).length ? '#/extra' : '#/result', 'data-act': 'to-result' }, '결과 보기')));
+      h('a', { class: 'btn btn-ghost', href: '/step/3' }, '이전'),
+      h('a', { class: 'btn btn-primary', href: missingQuestions(state.data.rules, state.profile, state.data.questions).length ? '/extra' : '/result', 'data-act': 'to-result' }, '결과 보기')));
 }
 
 function answerCard(r, state, pre) {
@@ -182,8 +220,8 @@ export function extraView(state) {
     qs.length ? h('form', { class: 'q-form', dataset: { form: 'extra' }, novalidate: true }, qs.map((q) => optionGroup(q, state)))
       : h('p', { class: 'notice' }, '추가로 물어볼 질문이 없어요.'),
     h('div', { class: 'nav-row' },
-      h('a', { class: 'btn btn-ghost', href: '#/check' }, '이전'),
-      h('a', { class: 'btn btn-primary', href: '#/result' }, '결과 보기')));
+      h('a', { class: 'btn btn-ghost', href: '/check' }, '이전'),
+      h('a', { class: 'btn btn-primary', href: '/result' }, '결과 보기')));
 }
 
 // ── 결과 ─────────────────────────────────────────────
@@ -217,7 +255,7 @@ export function resultView(state, model) {
           h('h2', { class: 'h3' }, '먼저 할 일'),
           model.highlights.length ? h('ol', { class: 'top-list' }, model.highlights.map((x) => h('li', null,
             h('a', { href: `#item-${x.id}`, dataset: { act: 'jump', id: x.id } }, h('span', { class: `pri pri-${x.rule.priority}` }, PRIORITY_LABEL[x.rule.priority]), ' ', x.rule.title),
-            h('small', null, ` · ${x.statusText}`))))
+            h('small', null, ` · ${x.statusText}`), x.rule.deadline?.statutory ? h('small', { class: 'legal-due' }, `⚖ ${x.rule.deadline.text}`) : null)))
             : h('p', { class: 'muted' }, c.A ? '급하게 보완할 항목이 보이지 않아요. "모름·미응답"과 "확인 필요" 항목을 먼저 확인해 보세요.' : '적용이 확정된 항목이 없어요.'),
           h('div', { class: 'cta-row' },
             h('button', { class: 'btn btn-primary', type: 'button', dataset: { act: 'print' } }, 'PDF 보고서 저장'),
@@ -246,12 +284,26 @@ export function resultView(state, model) {
           x.rule.deadline?.statutory ? h('small', { class: 'legal-due' }, `⚖ ${x.rule.deadline.text}`) : null))) : h('p', { class: 'muted small' }, '해당 없음'))))),
     model.upcoming.length ? h('section', { class: 'wrap section' },
       h('h2', { class: 'h2' }, '회사가 커지면 생기는 의무'),
-      h('p', { class: 'muted small' }, '지금 집계에는 넣지 않았어요. 개업·채용·인원 증가 때 미리 준비하세요.'),
-      h('ol', { class: 'growth' }, model.upcoming.map((s) => h('li', null, h('b', null, s.label), h('ul', null, s.items.map((x) => h('li', null, x.rule.title))))))) : null,
+      h('p', { class: 'muted small' }, '지금 집계에는 넣지 않았어요. 개업·첫 채용·인원 증가 시점마다 새로 생기는 의무를 미리 준비하세요.'),
+      h('div', { class: 'card growth-card' }, growthBars(model), domainLegend(model.upcoming)),
+      h('ol', { class: 'growth-map' }, model.upcoming.map((s, i) => h('li', { class: 'gm-stage' },
+        h('div', { class: 'gm-head' },
+          h('span', { class: 'gm-step', 'aria-hidden': 'true' }, String(i + 1)),
+          h('b', null, s.label),
+          h('span', { class: 'gm-n' }, `+${s.items.length}`, h('small', null, '개'))),
+        h('ul', { class: 'gm-chips' }, s.items.map((x) => h('li', { class: `dm dm-${x.rule.domain}` }, h('span', { class: 'sr-only' }, `${x.domainLabel}: `), x.rule.title))))))) : null,
+    model.agencies.length ? h('section', { class: 'wrap section', 'aria-labelledby': 'agency-title' },
+      h('h2', { class: 'h2', id: 'agency-title' }, '공식 기관·신청 경로'),
+      h('p', { class: 'muted small' }, '결과에 나온 의무를 신청·신고·확인하는 공공기관 사이트예요. 새 창으로 열려요.'),
+      h('ul', { class: 'agency-grid' }, model.agencies.map((a) => h('li', null,
+        h('a', { href: a.url, target: '_blank', rel: 'noopener' },
+          h('span', { class: 'ag-ico' }, icon(a.kind === 'form' ? 'doc' : a.kind === 'self_check' ? 'check' : 'bank')),
+          h('span', { class: 'ag-body' }, h('b', null, a.label), h('span', { class: 'ag-url' }, shortUrl(a.url)),
+            h('small', null, `${a.rules.length}개 의무 · ${a.rules.slice(0, 3).join(', ')}${a.rules.length > 3 ? ' 외' : ''}`))))))) : null,
     h('section', { class: 'wrap section' },
       h('div', { class: 'card cta-card' },
         h('h2', { class: 'h3' }, '어디서부터 손대야 할지 막막하다면'),
-        h('p', null, '결과를 들고 분야별 전문가와 상의하세요. 그로스벤처스는 이 결과를 바탕으로 우선순위 정리와 실행 계획 수립을 도와드려요. 상담 신청 전에는 어떤 정보도 전송되지 않아요.'),
+        h('p', null, '결과를 들고 분야별 전문가와 상의하세요. 그로스벤처스는 이 진단 결과를 바탕으로 미비 의무의 우선순위를 정리하고, 서류 정비와 신고 일정을 함께 세워 드려요. PDF 보고서를 준비해 오시면 상담이 빨라져요.'),
         h('p', { class: 'muted small' }, `분야별 검토 권장: ${[...new Set(model.items.filter((x) => x.group === 'urgent' || x.group === 'check').map((x) => x.rule.expert))].join(' · ') || '해당 없음'}`),
         h('div', { class: 'cta-row' },
           h('a', { class: 'btn btn-primary', href: `tel:${CONTACT.telHref}` }, `상담 전화 ${CONTACT.tel}`),
@@ -260,7 +312,9 @@ export function resultView(state, model) {
     h('section', { class: 'wrap section' },
       h('h2', { class: 'h3' }, '판단의 한계'), h('ul', { class: 'plain-list small' }, model.limits.map((t) => h('li', null, t))),
       h('div', { class: 'cta-row' },
-        h('a', { class: 'btn btn-ghost', href: '#/step/1' }, '답변 수정하기'),
+        h('button', { class: 'btn btn-primary', type: 'button', dataset: { act: 'print' } }, 'PDF 보고서 저장'),
+        h('button', { class: 'btn btn-ghost', type: 'button', dataset: { act: 'csv' } }, '체크리스트 CSV'),
+        h('a', { class: 'btn btn-ghost', href: '/step/1' }, '답변 수정하기'),
         h('button', { class: 'btn btn-ghost', type: 'button', dataset: { act: 'share' } }, '진단 링크 공유'),
         h('button', { class: 'btn btn-ghost', type: 'button', dataset: { act: 'reset' } }, '처음부터 다시'))));
 }
@@ -320,7 +374,7 @@ function itemCard(x, model) {
           r.evidence.length ? [h('dt', null, '확인할 서류'), h('dd', null, r.evidence.join(', '))] : null,
           r.deadline ? [h('dt', null, r.deadline.statutory ? '⚖ 법정 기한' : '기한'), h('dd', null, r.deadline.text)] : null,
           r.retention ? [h('dt', null, r.retention.statutory ? '⚖ 보존 기간' : '보존 기간'), h('dd', null, r.retention.text)] : null,
-          h('dt', null, '관할·공식 경로'), h('dd', null, r.agency, r.links.length ? h('span', { class: 'links' }, r.links.map((l) => h('a', { href: l.url, target: '_blank', rel: 'noopener' }, l.label))) : null)),
+          h('dt', null, '관할·공식 경로'), h('dd', null, r.agency, r.links.length ? h('ul', { class: 'links' }, r.links.map((l) => h('li', null, h('a', { href: l.url, target: '_blank', rel: 'noopener' }, l.label), h('span', { class: 'link-url' }, ` ${shortUrl(l.url)}`)))) : null)),
         x.outcome === 'applies' ? h('div', { class: 'answer-inline' },
           h('p', { class: 'small', id: `ai-${x.id}` }, '응답 바꾸기'),
           h('div', { class: 'chips chips-4', role: 'radiogroup', 'aria-labelledby': `ai-${x.id}` }, ['done', 'partial', 'no', 'unknown'].map((s) => h('label', { class: `chip chip-sm chip-${s}` },

@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { launch, openWith, PROFILES, answersFor, STORE_KEY } from './helpers.mjs';
-import { buildModel, complianceQueue } from '../src/model.js';
+import { buildModel, complianceQueue, reportFileBase } from '../src/model.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BASE = process.argv[2] || 'http://127.0.0.1:8798/';
@@ -23,7 +23,7 @@ const assert = (c, m) => { if (!c) throw new Error(m); };
 const noHScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 const browser = await launch();
 
-async function fresh(width = 390, hash = '#/') {
+async function fresh(width = 390, hash = '') {
   const ctx = await browser.newContext({ viewport: { width, height: 860 } });
   const page = await ctx.newPage(); const errors = [];
   page.on('pageerror', (e) => errors.push(String(e))); page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
@@ -68,8 +68,9 @@ for (const w of [320, 360, 390, 768, 1024, 1440]) {
     assert(await noHScroll(page), '이행 점검 가로 스크롤');
     if (w === 390) await page.screenshot({ path: join(SHOTS, 'check-390.png'), fullPage: true });
     await page.click('a[data-act="to-result"]');
-    if (page.url().includes('#/extra')) await page.click('a[href="#/result"]');
+    if (page.url().includes('/extra')) await page.click('a[href="/result"]');
     await page.waitForSelector('#item-list');
+    assert(!page.url().includes('#') && page.url().endsWith('/result'), `주소에 # 없음: ${page.url()}`);
     assert(await noHScroll(page), '결과 가로 스크롤');
     const btns = await page.$$eval('.btn, .tab, .chip-body', (els) => els.filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect().height));
     assert(btns.every((hh) => hh >= 43.5), `터치 영역 44px 미만 ${Math.min(...btns)}`);
@@ -114,14 +115,19 @@ await step('결과 카드에서 응답 수정 → KPI 재계산', async () => {
 await step('CSV 다운로드: 규칙ID·건수 = 화면', async () => {
   const answers = answersFor(ids);
   const { page, ctx } = await openWith(browser, BASE, { profile: PROFILES.max, answers });
+  await page.evaluate(() => { const orig = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function c() { if (this.dataset.csv) window.__dlName = this.download; return orig.call(this); }; });
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act="csv"]')]);
+  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
+  const name = await page.evaluate(() => window.__dlName);
+  assert(name === `${reportFileBase(PROFILES.max.companyName, today)}.csv`, `CSV 파일명 ${name}`);
+  assert(name.startsWith('대표님필수의무체크_주식회사_아주긴') && name.endsWith(`_${today}.csv`), `진단명_기업명_일자 ${name}`);
   const text = readFileSync(await dl.path(), 'utf8');
   const m = buildModel({ rules: rulesFile.rules, rulesetVersion: rulesFile.rulesetVersion, questions, excerpts, profile: PROFILES.max, answers, today: '2026-11-30' });
   const expected = m.items.filter((x) => x.group !== 'notApplicable');
   const lines = text.trim().split('\r\n').slice(2);
   assert(lines.length === expected.length, `CSV 행 ${lines.length} vs ${expected.length}`);
   for (const x of expected) assert(text.includes(x.id), x.id);
-  assert(text.startsWith('\uFEFF'), 'BOM'); assert(dl.suggestedFilename().endsWith('.csv'), `파일명 ${dl.suggestedFilename()}`);
+  assert(text.startsWith('\uFEFF'), 'BOM');
   await ctx.close();
 });
 
@@ -129,14 +135,18 @@ await step('CSV 다운로드: 규칙ID·건수 = 화면', async () => {
 await step('PDF 버튼 → print 호출·보고서 DOM 생성 / 공유 → 링크 복사 / 초기화', async () => {
   const { page, ctx } = await openWith(browser, BASE, { profile: PROFILES.rest3, answers: answersFor(ids) });
   await ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.evaluate(() => { window.__printed = 0; window.print = () => { window.__printed += 1; }; Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); });
-  await page.click('[data-act="print"]'); await page.waitForFunction(() => window.__printed === 1);
+  await page.evaluate(() => { window.__printed = 0; window.print = () => { window.__printed += 1; window.__printTitle = document.title; }; Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); });
+  assert(await page.locator('[data-act="print"]').count() === 2, 'PDF 버튼 상단·하단 2개');
+  await page.locator('[data-act="print"]').last().click(); await page.waitForFunction(() => window.__printed === 1);
+  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
+  const pt = await page.evaluate(() => window.__printTitle);
+  assert(pt === reportFileBase(PROFILES.rest3.companyName, today), `PDF 파일명(문서 제목) ${pt}`);
   assert(await page.locator('#print-root .report .p-sec').count() >= 6, '보고서 섹션');
   await page.click('[data-act="share"]'); await page.waitForTimeout(200);
   const clip = await page.evaluate(() => navigator.clipboard.readText());
   assert(clip.startsWith('http') && !clip.includes('result') && !clip.includes('식당'), `공유 링크 ${clip}`);
   page.once('dialog', (d) => d.accept());
-  await page.click('[data-act="reset"]'); await page.waitForFunction(() => location.hash === '#/');
+  await page.click('[data-act="reset"]'); await page.waitForFunction(() => location.hash === '');
   assert(await page.evaluate((k) => localStorage.getItem(k), STORE_KEY) === null, '저장 삭제');
   await ctx.close();
 });
@@ -159,20 +169,20 @@ await step('키보드: CTA 진입·라디오 선택·탭 화살표 이동·포�
 
 // 8. 새로고침·뒤로가기·저장
 await step('저장 끔: 새로고침하면 답변 없음 / 저장 켬: 유지 / 30일 지난 저장은 삭제', async () => {
-  const { page, ctx } = await fresh(390, '#/step/1');
+  const { page, ctx } = await fresh(390, 'step/1');
   await pick(page, 'stage', 'operating'); await page.reload(); await page.waitForSelector('form[data-form="step-1"]');
   assert(!(await page.locator('input[name="q-stage"][value="operating"]').isChecked()), '저장 끔인데 유지됨');
   await page.check('#save-local'); await pick(page, 'stage', 'operating'); await page.reload(); await page.waitForSelector('form[data-form="step-1"]');
   assert(await page.locator('input[name="q-stage"][value="operating"]').isChecked(), '저장 켬인데 사라짐');
   await page.goBack(); await page.waitForTimeout(200); await ctx.close();
   const ctx2 = await browser.newContext(); await ctx2.addInitScript(([k]) => localStorage.setItem(k, JSON.stringify({ savedAt: Date.now() - 31 * 864e5, profile: { stage: 'operating' }, answers: {} })), [STORE_KEY]);
-  const p2 = await ctx2.newPage(); await p2.goto(`${BASE}#/step/1`); await p2.waitForSelector('form[data-form="step-1"]');
+  const p2 = await ctx2.newPage(); await p2.goto(`${BASE}step/1`); await p2.waitForSelector('form[data-form="step-1"]');
   assert(!(await p2.locator('input[name="q-stage"][value="operating"]').isChecked()) && (await p2.evaluate((k) => localStorage.getItem(k), STORE_KEY)) === null, '만료 저장 삭제');
   await ctx2.close();
 });
 
 await step('답 없이 결과 주소로 들어오면 1단계로 안내', async () => {
-  const { page, ctx } = await fresh(390, '#/result');
+  const { page, ctx } = await fresh(390, 'result');
   await page.waitForSelector('form[data-form="step-1"]'); await ctx.close();
 });
 
@@ -195,8 +205,8 @@ await step('규칙 데이터 로드 실패 → 결과를 만들지 않고 안내
 await step('외부 전송 없음: 진단 중 다른 출처 요청 0건', async () => {
   const ctx = await browser.newContext(); const page = await ctx.newPage(); const ext = [];
   page.on('request', (r) => { if (!r.url().startsWith(BASE.replace(/\/$/, '')) && !r.url().startsWith('data:') && !r.url().startsWith('blob:')) ext.push(r.url()); });
-  await page.goto(`${BASE}#/step/1`); await page.waitForSelector('form[data-form="step-1"]'); await pick(page, 'stage', 'operating');
-  await page.goto(`${BASE}#/result`); await page.waitForTimeout(300);
+  await page.goto(`${BASE}step/1`); await page.waitForSelector('form[data-form="step-1"]'); await pick(page, 'stage', 'operating');
+  await page.goto(`${BASE}result`); await page.waitForTimeout(300);
   assert(!ext.length, ext.join(', ')); await ctx.close();
 });
 
@@ -210,7 +220,7 @@ await step('렌더된 화면 문구 금칙어 없음(NFKC·공백 제거)', asyn
 });
 
 await step('접근성 기본: 모든 입력에 이름, 이미지 alt, 단일 h1, lang', async () => {
-  for (const hash of ['#/', '#/step/1', '#/step/2', '#/step/3', '#/check', '#/result', '#/method']) {
+  for (const hash of ['', 'step/1', 'step/2', 'step/3', 'check', 'result', 'method']) {
     const { page, ctx } = await openWith(browser, BASE, { profile: PROFILES.rest3, answers: answersFor(ids), hash });
     const r = await page.evaluate(() => ({
       h1: document.querySelectorAll('#app h1').length,
@@ -227,8 +237,33 @@ await step('접근성 기본: 모든 입력에 이름, 이미지 alt, 단일 h1,
 });
 
 await step('이행 질문 수 = 적용 항목 수(엔진과 동일)', async () => {
-  const { page, ctx } = await openWith(browser, BASE, { profile: PROFILES.saas, answers: {}, hash: '#/check' });
+  const { page, ctx } = await openWith(browser, BASE, { profile: PROFILES.saas, answers: {}, hash: 'check' });
   assert(await page.locator('.answer-card').count() === complianceQueue(rulesFile.rules, PROFILES.saas).length, '이행 질문 수'); await ctx.close();
+});
+
+await step('Pretendard 글꼴 실제 로드·적용(화면)', async () => {
+  const { page, ctx } = await fresh(1280);
+  await page.evaluate(() => document.fonts.ready);
+  const r = await page.evaluate(() => ({ check: document.fonts.check('700 16px "Pretendard Variable"', '가나다'), loaded: [...document.fonts].filter((f) => f.family.includes('Pretendard') && f.status === 'loaded').length, family: getComputedStyle(document.body).fontFamily }));
+  assert(r.check && r.loaded > 0 && r.family.startsWith('"Pretendard Variable"'), JSON.stringify(r)); await ctx.close();
+});
+
+await step('헤더 진단명·주소 # 없음·딥링크 새로고침', async () => {
+  const { page, ctx } = await openWith(browser, BASE, { profile: PROFILES.rest3, answers: answersFor(ids), hash: 'result' });
+  assert((await page.locator('.brand-t b').innerText()) === '대표님 필수의무 체크', '헤더 진단명');
+  await page.reload(); await page.waitForSelector('#item-list');
+  assert(page.url().endsWith('/result'), '새로고침 후 결과 유지');
+  await page.goBack(); await page.waitForTimeout(200); await ctx.close();
+  const c2 = await browser.newContext(); const p2 = await c2.newPage(); await p2.goto(`${BASE}#/method`); await p2.waitForFunction(() => document.getElementById('app').getAttribute('aria-busy') === 'false');
+  assert(!p2.url().includes('#') && p2.url().endsWith('/method'), `예전 #/ 주소 전환: ${p2.url()}`); await c2.close();
+});
+
+await step('결과: 공식 기관 URL 표기·성장 단계 인포그래픽', async () => {
+  const { page, ctx } = await openWith(browser, BASE, { profile: PROFILES.rest3, answers: answersFor(ids) });
+  const ag = await page.$$eval('.agency-grid a', (els) => els.map((a) => ({ href: a.href, url: a.querySelector('.ag-url').textContent })));
+  assert(ag.length >= 3 && ag.every((a) => a.href.startsWith('https://') && a.href.includes(a.url.split('/')[0])), JSON.stringify(ag.slice(0, 2)));
+  assert(await page.locator('.gb .gb-col').count() >= 3 && await page.locator('.gm-stage').count() >= 3 && (await page.locator('.gb').getAttribute('aria-label')).includes('누적'), '성장 단계 시각화');
+  await ctx.close();
 });
 
 await browser.close();

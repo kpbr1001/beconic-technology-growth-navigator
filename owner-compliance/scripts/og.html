@@ -1,26 +1,23 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
+<!-- OG 이미지 v2 — 대표 제공 시안(og-base.webp)을 바탕으로, 상단 제품명 호칭(대표님)과 손글씨 문구 오탈자(면정의무→법정의무)를 Pretendard로 다시 쓴다. -->
 <link rel="stylesheet" href="../fonts/pretendard/pretendard.css">
 <style>
   html, body { margin: 0; }
-  body { width: 1200px; height: 630px; font-family: 'Pretendard Variable', Pretendard, sans-serif; background: #F7F9FC; color: #191F28; position: relative; overflow: hidden; word-break: keep-all; }
-  .frame { position: absolute; inset: 0; padding: 72px 80px; display: flex; flex-direction: column; justify-content: space-between; }
-  .brand { display: flex; align-items: center; gap: 18px; }
-  .brand img { width: 76px; height: 76px; }
-  .brand b { display: block; font-size: 30px; color: #1A2C55; letter-spacing: -0.01em; }
-  .brand small { font-size: 22px; color: #4E5968; }
-  h1 { font-size: 84px; line-height: 1.15; margin: 0 0 18px; letter-spacing: -0.03em; color: #1A2C55; }
-  p { font-size: 38px; margin: 0; color: #333D4B; font-weight: 600; letter-spacing: -0.01em; }
-  .tags { display: flex; gap: 12px; }
-  .tags span { font-size: 24px; font-weight: 700; color: #1A2C55; background: #fff; border: 2px solid #D5DEEC; border-radius: 999px; padding: 8px 20px; }
-  .bar { position: absolute; left: 0; top: 0; bottom: 0; width: 14px; background: #1A2C55; }
-  .gold { position: absolute; left: 0; top: 0; width: 14px; height: 120px; background: #E08E0B; }
+  body { width: 1200px; height: 630px; position: relative; overflow: hidden; font-family: 'Pretendard Variable', Pretendard, sans-serif; word-break: keep-all; }
+  .bg { position: absolute; inset: 0; width: 1200px; height: 630px; object-fit: cover; }
+  .patch { position: absolute; -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 70px), transparent 100%), linear-gradient(180deg, transparent 0, #000 10px, #000 calc(100% - 10px), transparent 100%); -webkit-mask-composite: source-in; mask-composite: intersect; }
+  /* 상단: 시안의 제품명 영역(호칭 수정) */
+  .p1 { left: 268px; top: 10px; width: 340px; height: 56px; background: linear-gradient(90deg, #F8FAFE 0%, #F4F7FD 70%, #F1F6FE 100%); }
+  .t1 { position: absolute; left: 270px; top: 18px; font-size: 27px; font-weight: 700; color: #1A2C55; letter-spacing: -0.02em; }
+  /* 손글씨 문구 + 밑줄 영역 */
+  .p2 { left: 30px; top: 62px; width: 660px; height: 98px; background: linear-gradient(90deg, #FDFCFF 0%, #FAFBFE 40%, #F2F6FD 75%, #E6EFFB 100%); }
+  .t2 { position: absolute; left: 50px; top: 78px; font-size: 33px; font-weight: 700; color: #1F5FD6; letter-spacing: -0.02em; }
+  .t2 em { font-style: normal; color: #1A2C55; }
+  .line { position: absolute; left: 320px; top: 128px; width: 300px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, rgba(31,95,214,0) 0%, #1F5FD6 35%, #1F5FD6 100%); opacity: .85; }
 </style></head>
 <body>
-  <div class="bar"></div><div class="gold"></div>
-  <div class="frame">
-    <div class="brand"><img src="../assets/growth-ventures-shield.png" alt=""><div><b>BECONIC L4</b><small>그로스벤처스 주식회사</small></div></div>
-    <div><h1>사장님 필수의무 체크</h1><p>우리 회사에 필요한 법적 의무를 확인하세요</p></div>
-    <div class="tags"><span>세금</span><span>노무</span><span>사회보험</span><span>인허가</span><span>안전</span><span>개인정보</span></div>
-  </div>
+  <img class="bg" src="og-base.webp" alt="">
+  <div class="patch p1"></div><div class="t1">· 대표님 필수의무 체크</div>
+  <div class="patch p2"></div><div class="t2">우리 회사, 놓치고 있는 <em>법정의무</em>는 없을까요?</div><div class="line"></div>
 </body></html>

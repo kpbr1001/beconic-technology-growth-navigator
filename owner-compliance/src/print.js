@@ -1,7 +1,7 @@
 // 인쇄 보고서 렌더러 — 화면과 같은 뷰모델로 A4 세로 보고서 DOM을 만든다(화면 카드 CSS와 분리).
 import { h } from './dom.js';
 import { TYPE_LABEL, PRIORITY_LABEL } from './model.js';
-import { donut, donutLegend, domainBars, legendRow } from './charts.js';
+import { donut, donutLegend, domainBars, legendRow, growthBars } from './charts.js';
 import { CONTACT, PRODUCT } from './site.js';
 
 const td = (v, cls) => h('td', { class: cls || null }, v);
@@ -16,7 +16,7 @@ export function renderReport(model) {
   // 1. Executive Summary
   doc.append(h('section', { class: 'p-sec p-exec' },
     h('header', { class: 'p-head' },
-      h('img', { src: 'assets/growth-ventures-shield.png', alt: '', width: 34, height: 34 }),
+      h('img', { src: '/assets/growth-ventures-shield.png', alt: '', width: 34, height: 34 }),
       h('div', null, h('p', { class: 'p-kicker' }, `BECONIC ${PRODUCT.code} · ${PRODUCT.name} 보고서`),
         h('h1', null, model.meta.companyName ? `${model.meta.companyName} 필수의무 진단 결과` : '우리 회사 필수의무 진단 결과'),
         h('p', { class: 'p-meta' }, `진단일 ${model.meta.today} · 법령 기준일 ${model.meta.lawBaseDate} · 규칙 v${model.meta.rulesetVersion} · 앱 v${model.meta.appVersion}`))),
@@ -32,10 +32,28 @@ export function renderReport(model) {
     h('table', { class: 'p-table p-kpi' },
       h('thead', null, h('tr', null, [pre ? '개업 전 법정 항목(A)' : '적용 법정의무(A)', pre ? '준비 완료(C)' : '했어요(C)', '일부(P)', pre ? '아직' : '안 했어요', '모름·미응답(U)', '적용 확인 필요', '경영 권장', '앞으로 생길 의무'].map((t) => th(t, 'numeric')))),
       h('tbody', null, h('tr', null, [c.A, c.C, c.P, c.N, c.U, c.review, c.recommended, c.upcoming].map((v) => td(`${v}건`, 'numeric'))))),
-    h('h2', { class: 'p-h3' }, '우선 보완 과제'),
+    h('h2', { class: 'p-h3' }, '먼저 할 일'),
     model.highlights.length ? h('ol', { class: 'p-list' }, model.highlights.map((x) => h('li', null, h('b', null, `[${PRIORITY_LABEL[x.rule.priority]}] ${x.rule.title}`), ` — ${x.statusText}. ${x.rule.todo[0]}`, h('span', { class: 'p-ref' }, ` (${x.id})`))))
       : h('p', null, '긴급·우선 보완으로 분류된 항목이 없습니다.'),
+    model.firstTasks.length ? h('p', { class: 'p-small' }, '기관·신청 경로와 기한은 다음 쪽 "먼저 할 일" 표에 정리했습니다.') : null,
     h('p', { class: 'p-disclaimer' }, '본 보고서는 대표자 자가응답에 기반한 참고용 진단이며 법률 자문이 아닙니다. 법적 적합성을 보증하지 않으며, 규칙은 법령 원문과 대조했으나 전문가 검토는 수행하지 않았습니다.')));
+
+  // 1-2. 먼저 할 일 + 공식 기관·신청 경로
+  doc.append(h('section', { class: 'p-sec long-section' },
+    h('h2', { class: 'p-h2' }, '먼저 할 일'),
+    h('p', { class: 'p-small' }, '긴급·우선 순위에서 "안 했어요·일부만"이거나 적용 확인이 필요한 항목입니다. 법정 기한이 있으면 그 기한이 우선합니다.'),
+    model.firstTasks.length ? h('table', { class: 'p-table p-first' },
+      h('thead', null, h('tr', null, th('순위'), th('할 일'), th('상태'), th('법정 기한'), th('관할 기관'), th('공식 경로'))),
+      h('tbody', null, model.firstTasks.map((x, i) => h('tr', null,
+        td(`${i + 1}`, 'numeric'), td(h('span', null, h('b', null, `[${PRIORITY_LABEL[x.rule.priority]}] ${x.rule.title}`), h('br'), h('small', null, x.rule.todo[0]))),
+        td(x.statusText), td(x.rule.deadline?.statutory ? x.rule.deadline.text : '—'), td(x.rule.agency),
+        td(x.rule.links.length ? x.rule.links.map((l) => `${l.label} ${l.url}`).join(' / ') : '—', 'url')))))
+      : h('p', null, '긴급·우선 보완으로 분류된 항목이 없습니다.'),
+    h('h2', { class: 'p-h3' }, '공식 기관·신청 경로'),
+    model.agencies.length ? h('table', { class: 'p-table p-agency' },
+      h('thead', null, h('tr', null, th('기관·서비스'), th('주소'), th('관련 의무'))),
+      h('tbody', null, model.agencies.map((a) => h('tr', { class: 'short-row' }, td(h('b', null, a.label)), td(a.url, 'url'), td(a.rules.join(', '))))))
+      : h('p', null, '해당 항목이 없습니다.')));
 
   // 2. Scorecard
   doc.append(h('section', { class: 'p-sec' },
@@ -78,6 +96,7 @@ export function renderReport(model) {
       h('tbody', null, model.groups.recommended.map((x) => h('tr', { class: 'short-row' }, td(x.id, 'mono'), td(x.rule.title), td(x.rule.basis), td(x.statusText), td(x.rule.expert)))))
       : h('p', null, '해당 항목이 없습니다.'),
     model.upcoming.length ? [h('h2', { class: 'p-h3' }, '회사가 커지면 생기는 의무(현재 집계 제외)'),
+      h('div', { class: 'chart' }, growthBars(model)),
       h('table', { class: 'p-table' }, h('thead', null, h('tr', null, th('시점'), th('새로 생기는 의무'))),
         h('tbody', null, model.upcoming.map((s) => h('tr', { class: 'short-row' }, td(s.label), td(s.items.map((x) => x.rule.title).join(', '))))))] : null));
 

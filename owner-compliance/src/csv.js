@@ -23,6 +23,6 @@ export function toCsvRows(model) {
 }
 
 export function toCsv(model) {
-  const meta = [['BECONIC L4 사장님 필수의무 체크', `진단일 ${model.meta.today}`, `법령 기준일 ${model.meta.lawBaseDate}`, `규칙 v${model.meta.rulesetVersion}`, '자가응답 기준 · 법률 자문 아님']];
+  const meta = [['BECONIC L4 대표님 필수의무 체크', `진단일 ${model.meta.today}`, `법령 기준일 ${model.meta.lawBaseDate}`, `규칙 v${model.meta.rulesetVersion}`, '자가응답 기준 · 법률 자문 아님']];
   return `\uFEFF${[...meta, CSV_HEADER, ...toCsvRows(model)].map((r) => r.map(safeCell).join(',')).join('\r\n')}\r\n`;
 }

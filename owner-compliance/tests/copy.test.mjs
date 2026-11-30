@@ -15,7 +15,9 @@ const BANNED = [
   { re: /0원/u, why: '0원 강조' },
   { re: /(최초|유일|독점|국내1위|업계1위)/u, why: '미검증 최상급 표현' },
   { re: /(과태료예방보장|완벽보장|100%보장|법적으로안전|합법인증)/u, why: '보장·인증 오인 표현' },
-  { re: /전문가검증완료/u, why: '전문가 검토 미수행인데 완료 표시' }
+  { re: /전문가검증완료/u, why: '전문가 검토 미수행인데 완료 표시' },
+  { re: /사장님/u, why: '호칭은 대표님으로 통일' },
+  { re: /(회원가입없이|서버로보내지않)/u, why: '진단과 무관한 안내 문구(2026-11-30 대표 요청으로 제거)' }
 ];
 const norm = (s) => s.normalize('NFKC').replace(/\s+/g, '');
 
@@ -34,9 +36,9 @@ for (const f of files) {
 test('필수 메타(title·og) 정적 삽입', () => {
   const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
   assert.match(html, /<title>BECONIC L4 \| 기업운영 필수의무 진단<\/title>/);
-  assert.match(html, /property="og:title" content="사장님 필수의무 체크 \| BECONIC"/);
+  assert.match(html, /property="og:title" content="대표님 필수의무 체크 \| BECONIC"/);
   assert.match(html, /property="og:description" content="세금·노무·인허가·안전 등 우리 기업에 적용되는 의무를 확인하고 준비하세요\."/);
-  assert.match(html, /property="og:image" content="https:\/\/[^"]+\/assets\/og-owner-compliance\.png"/);
+  assert.match(html, /property="og:image" content="https:\/\/[^"]+\/assets\/og-owner-compliance(-v\d+)?\.png"/);
   assert.match(html, /property="og:image:width" content="1200"/);
   assert.match(html, /property="og:locale" content="ko_KR"/);
   assert.match(html, /name="twitter:card" content="summary_large_image"/);

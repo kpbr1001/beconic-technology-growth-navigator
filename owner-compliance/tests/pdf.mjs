@@ -52,12 +52,14 @@ for (const s of SCEN) {
   check(r, '한글 글꼴 임베드(Pretendard)', /Pretendard/i.test(fonts), fonts.split('\n').slice(2, 5).join(' | '));
   check(r, '면책 문구', flat.includes('법률자문이아닙니다'));
   check(r, '법령 기준일 표기', flat.includes(`법령기준일${excerpts.generatedAt}`));
+  check(r, '먼저 할 일 장', flat.includes('먼저할일'));
   check(r, '부록 근거 표', flat.includes('부록—법령근거') || flat.includes('부록-법령근거'));
   check(r, '화면 버튼 미노출', !/PDF보고서저장|체크리스트CSV|처음부터다시/.test(flat));
   check(r, '금칙어 없음', !/무료/.test(flat) && !/\bfree\b/i.test(text));
   check(r, '한 글자씩 세로 붕괴 없음', !/(^\s*\S\s*$\n){6,}/m.test(text));
   // 화면·PDF 수치 정합: 같은 뷰모델 계산과 PDF KPI 일치
   const m = buildModel({ rules: rulesFile.rules, rulesetVersion: rulesFile.rulesetVersion, questions, excerpts, profile: s.profile, answers: s.answers, today: '2026-11-30' });
+  if (m.agencies.length) check(r, '공식 기관 URL 표기', m.agencies.every((a) => flat.includes(a.url.replace(/\s+/g, '').slice(0, 24))));
   const c = m.counts;
   const kpiStr = [c.A, c.C, c.P, c.N, c.U, c.review, c.recommended, c.upcoming].map((v) => `${v}건`).join('');
   check(r, 'KPI 수치 = 뷰모델', flat.includes(kpiStr), kpiStr);

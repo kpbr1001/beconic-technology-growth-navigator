@@ -101,3 +101,32 @@ export function legendRow() {
   return h('ul', { class: 'legend-row', 'aria-label': '차트 범례' },
     [...SERIES, { key: 'review', label: '적용 확인 필요', cls: 's-review' }].map((s) => h('li', null, h('span', { class: `swatch ${s.cls}`, 'aria-hidden': 'true' }), s.label)));
 }
+
+export const GROWTH_SHORT = { open: '개업', hire: '첫 채용', 5: '5명 이상', 10: '10명 이상', 30: '30명 이상', 50: '50명 이상', 100: '100명 이상' };
+
+/** 성장 단계 인포그래픽 — 지금 적용 의무에서 시작해, 단계마다 새로 생기는 법정의무(+n)와 누적 수를 막대로 보여 준다.
+ *  HTML/CSS(화면·인쇄 공용). 막대 높이 = 그 단계에서 새로 생기는 의무 수(최댓값 기준). */
+export function growthBars(model) {
+  const base = model.counts.A;
+  let cum = base;
+  const steps = model.upcoming.map((s) => { cum += s.items.length; return { key: s.key, label: GROWTH_SHORT[s.key] || s.label, full: s.label, add: s.items.length, total: cum }; });
+  const max = Math.max(1, ...steps.map((s) => s.add));
+  return h('div', { class: 'gb', role: 'img', 'aria-label': `지금 적용 법정의무 ${base}개. ${steps.map((s) => `${s.full} ${s.add}개 추가, 누적 ${s.total}개`).join('. ')}` },
+    h('div', { class: 'gb-now', 'aria-hidden': 'true' }, h('small', null, '지금 적용'), h('b', null, `${base}`, h('span', null, '개'))),
+    h('ol', { class: 'gb-cols', 'aria-hidden': 'true' }, steps.map((s, i) => h('li', { class: 'gb-col' },
+      h('span', { class: 'gb-add' }, `+${s.add}`),
+      h('span', { class: 'gb-track' }, h('span', { class: 'gb-bar', style: `--h:${Math.max(8, Math.round((s.add / max) * 100))}%`, dataset: { step: String(i + 1) } })),
+      h('span', { class: 'gb-label' }, s.label),
+      h('span', { class: 'gb-total' }, `누적 ${s.total}개`)))));
+}
+
+const DOMAIN_GROUPS = [
+  ['dm-tax', '세무·등록'], ['dm-labor', '노무·근로환경'], ['dm-payroll', '급여·사회보험'], ['dm-safety', '산업안전'],
+  ['dm-privacy', '개인정보·전자상거래'], ['dm-food', '위생·인허가'], ['dm-corporate', '법인·계약']
+];
+const GROUP_OF = { tax: 'dm-tax', registration: 'dm-tax', labor: 'dm-labor', welfare: 'dm-labor', payroll: 'dm-payroll', safety: 'dm-safety', privacy: 'dm-privacy', ecommerce: 'dm-privacy', food: 'dm-food', license: 'dm-food', corporate: 'dm-corporate', contract: 'dm-corporate', ip: 'dm-corporate', investment: 'dm-corporate' };
+/** 단계 카드 칩 색 범례(실제로 나온 영역만) */
+export function domainLegend(upcoming) {
+  const used = new Set(upcoming.flatMap((s) => s.items.map((x) => GROUP_OF[x.rule.domain])));
+  return h('ul', { class: 'dm-legend', 'aria-label': '영역 색 범례' }, DOMAIN_GROUPS.filter(([k]) => used.has(k)).map(([k, t]) => h('li', { class: `dm ${k}` }, t)));
+}
