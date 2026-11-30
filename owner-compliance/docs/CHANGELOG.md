@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2026-11-30 — 카카오 OG 캐시 초기화(문서)
+- 대표가 카카오 공유 디버거에서 캐시 초기화 완료. 크롤러 요청 시 제목·OG 이미지 v2 응답 재확인. DEPLOY·RELEASE_GATES·QA 체크 항목 갱신.
+
 ## 2026-11-30 — 자동 배포 전환(문서)
 - Netlify 프로젝트를 GitHub 저장소와 연결(Base directory `owner-compliance`, 운영 브랜치 `main`). 첫 자동 배포 커밋 `19263f0` 확인(리다이렉트 5·헤더 6 규칙 적용, 비밀값 검사 0건).
 - DEPLOY·README·PLAN·RELEASE_GATES를 자동 배포 상태로 갱신.
