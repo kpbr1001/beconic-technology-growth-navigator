@@ -254,7 +254,7 @@ await step('헤더 진단명·주소 # 없음·딥링크 새로고침', async ()
   await page.reload(); await page.waitForSelector('#item-list');
   assert(page.url().endsWith('/result'), '새로고침 후 결과 유지');
   await page.goBack(); await page.waitForTimeout(200); await ctx.close();
-  const c2 = await browser.newContext(); const p2 = await c2.newPage(); await p2.goto(`${BASE}#/method`); await p2.waitForSelector('h1');
+  const c2 = await browser.newContext(); const p2 = await c2.newPage(); await p2.goto(`${BASE}#/method`); await p2.waitForFunction(() => document.getElementById('app').getAttribute('aria-busy') === 'false');
   assert(!p2.url().includes('#') && p2.url().endsWith('/method'), `예전 #/ 주소 전환: ${p2.url()}`); await c2.close();
 });
 

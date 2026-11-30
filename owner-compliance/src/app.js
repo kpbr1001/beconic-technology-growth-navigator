@@ -236,10 +236,10 @@ window.addEventListener('beforeprint', () => { if (!document.getElementById('pri
 
 (async function boot() {
   try {
+    // 예전 주소(#/result 등)로 들어오면 # 없는 주소로 바로 바꿔 준다(데이터를 받기 전)
+    if (/^#\//.test(location.hash)) history.replaceState(null, '', `/${location.hash.replace(/^#\/?/, '')}`);
     state.data = await loadData();
     loadDraft();
-    // 예전 주소(#/result 등)로 들어오면 # 없는 주소로 바꿔 준다
-    if (/^#\//.test(location.hash)) history.replaceState(null, '', `/${location.hash.replace(/^#\/?/, '')}`);
     document.querySelectorAll('[data-law-date]').forEach((el) => { el.textContent = state.data.excerpts.generatedAt; });
     document.querySelectorAll('[data-rules-ver]').forEach((el) => { el.textContent = state.data.rulesetVersion; });
     route();

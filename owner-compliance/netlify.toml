@@ -45,6 +45,27 @@
   [headers.values]
     Cache-Control = "public, max-age=86400"
 
+# 정적 파일 폴더에서 없는 파일은 화면 HTML 대신 404로 응답한다(예: 지난 OG 이미지 주소).
+[[redirects]]
+  from = "/assets/*"
+  to = "/index.html"
+  status = 404
+
+[[redirects]]
+  from = "/src/*"
+  to = "/index.html"
+  status = 404
+
+[[redirects]]
+  from = "/data/*"
+  to = "/index.html"
+  status = 404
+
+[[redirects]]
+  from = "/fonts/*"
+  to = "/index.html"
+  status = 404
+
 # 주소에 # 없이 /step/1, /result 같은 경로를 쓰므로, 파일이 없는 경로는 index.html로 돌려준다(실제 파일 우선).
 [[redirects]]
   from = "/*"
