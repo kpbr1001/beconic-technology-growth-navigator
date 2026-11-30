@@ -6,6 +6,24 @@ import { CONTACT, PRODUCT, SCOPE } from './site.js';
 
 const td = (v, cls) => h('td', { class: cls || null }, v);
 const th = (v, cls) => h('th', { scope: 'col', class: cls || null }, v);
+/** PDF 상세 카드 최대 개수 — 넘는 항목은 제목만 적고 6장 로드맵(할 일·기한·기관)으로 안내(인쇄 쪽수 관리) */
+export const DETAIL_MAX = 8;
+
+function detailCard(x, n) {
+  const r = x.rule;
+  const row = (k, v) => (v ? h('tr', null, h('th', { scope: 'row' }, k), td(v)) : null);
+  return h('div', { class: 'p-card' },
+    h('p', { class: 'p-card-h' }, h('span', { class: 'p-n' }, `${n}`), h('b', null, `[${PRIORITY_LABEL[r.priority]}] ${r.title}`), h('span', { class: 'p-card-st' }, ` ${x.statusText} · ${x.domainLabel} · ${x.id}`)),
+    h('p', { class: 'p-card-plain' }, r.plain),
+    h('table', { class: 'p-kv p-card-t' }, h('tbody', null,
+      x.outcome === 'review' ? row('확인이 필요한 이유', x.why.join(' ')) : row('적용 이유', x.reasons.join(' / ')),
+      row('해야 할 일', h('ol', { class: 'p-todo' }, r.todo.map((t) => h('li', null, t)))),
+      row('확인할 서류', r.evidence.join(', ')),
+      row(r.deadline?.statutory ? '⚖ 법정 기한' : '기한', r.deadline?.text),
+      row(r.retention?.statutory ? '⚖ 보존 기간' : '보존 기간', r.retention?.text),
+      row('관할·공식 경로', h('span', null, r.agency, r.links.map((l) => [h('br'), h('small', { class: 'url' }, `${l.label} ${l.url}`)]))),
+      row('근거', x.sources.map((src) => `${src.law} ${src.article}`).join(', ')))));
+}
 
 export function renderReport(model) {
   const c = model.counts; const pre = model.mode === 'pre';
@@ -77,19 +95,15 @@ export function renderReport(model) {
         td(x.outcome === 'review' ? x.why.join(' ') : x.reasons.join(' / ')),
         td(x.statusText), td(x.sources.map((s) => `${s.law} ${s.article}`).join(', ')), td(x.rule.todo[0])))))) : h('p', null, '해당 항목이 없습니다.')));
 
-  // 4. 보완 가이드
+  // 4. 의무별 상세 — 보완이 필요한 의무만(핵심 위주). 상세 카드는 우선순위 순 DETAIL_MAX개, 나머지는 요약 표.
+  const detail = guide.slice(0, DETAIL_MAX); const rest = guide.slice(DETAIL_MAX);
   doc.append(h('section', { class: 'p-sec long-section' },
-    h('h2', { class: 'p-h2' }, '4. 미비사항 보완 가이드'),
-    h('p', { class: 'p-small' }, '방향과 공식 경로까지 안내합니다. 회사별 세부 작성·신고는 분야별 전문가 상담을 권장합니다.'),
-    guide.length ? h('table', { class: 'p-table p-guide-t' },
-      h('thead', null, h('tr', null, th('과제'), th('해야 할 일'), th('확인할 서류·기한'), th('관할·공식 경로'), th('권장 검토'))),
-      h('tbody', null, guide.map((x) => h('tr', null,
-        td(h('span', null, h('b', null, `[${PRIORITY_LABEL[x.rule.priority]}] ${x.rule.title}`), h('br'), h('small', null, `${x.id} · ${x.statusText}`))),
-        td(x.rule.todo.join(' → ')),
-        td(h('span', null, x.rule.evidence.join(', ') || '—', x.rule.deadline ? [h('br'), h('small', null, `${x.rule.deadline.statutory ? '⚖ 법정 기한: ' : '기한: '}${x.rule.deadline.text}`)] : null)),
-        td(h('span', null, x.rule.agency, x.rule.links.map((l) => [h('br'), h('small', { class: 'url' }, `${l.label} ${l.url}`)]))),
-        td(x.rule.expert)))))
-      : h('p', null, '보완이 필요한 항목이 없습니다.')));
+    h('h2', { class: 'p-h2' }, '4. 의무별 상세(보완이 필요한 의무)'),
+    h('p', { class: 'p-small' }, `"안 했어요·일부만·모름"이거나 적용 확인이 필요한 법정의무 ${guide.length}건입니다.${rest.length ? ` 쪽수를 줄이려고 우선순위가 높은 ${detail.length}건만 상세로 싣고, 나머지 ${rest.length}건의 할 일·기한·기관은 6장 실행 로드맵에 정리했습니다.` : ''} 회사별 세부 작성·신고는 분야별 전문가 상담을 권장합니다.`),
+    guide.length ? detail.map((x, i) => detailCard(x, i + 1)) : h('p', null, '보완이 필요한 항목이 없습니다.'),
+    rest.length ? h('p', { class: 'p-small' }, h('b', null, `상세 생략 ${rest.length}건(6장 참조): `), rest.map((x) => x.rule.title).join(', ')) : null,
+    model.groups.good.length ? h('p', { class: 'p-small p-good' }, h('b', null, `이행 확인 ${model.groups.good.length}건: `), model.groups.good.map((x) => x.rule.title).join(', ')) : null,
+    model.groups.deep.length ? h('p', { class: 'p-small' }, h('b', null, `심화 미점검 ${model.groups.deep.length}건: `), model.groups.deep.map((x) => x.rule.title).join(', '), ' — 결과 화면의 "심화 점검"에서 답하면 이 보고서에 반영됩니다.') : null));
 
   // 5. 경영 권장 + 앞으로 생길 의무
   doc.append(h('section', { class: 'p-sec p-flow' },
@@ -103,15 +117,20 @@ export function renderReport(model) {
       h('table', { class: 'p-table' }, h('thead', null, h('tr', null, th('시점'), th('새로 생기는 의무'))),
         h('tbody', null, model.upcoming.map((s) => h('tr', { class: 'short-row' }, td(s.label), td(s.items.map((x) => x.rule.title).join(', '))))))] : null));
 
-  // 6. Action Plan
+  // 6. 실행 로드맵(상세)
   doc.append(h('section', { class: 'p-sec p-flow long-section' },
-    h('h2', { class: 'p-h2' }, '6. 실행 계획(Action Plan)'),
-    h('p', { class: 'p-small' }, '시기는 권장 실행 시점입니다. 법정 기한이 있으면 별도 열에 적었으며 법정 기한이 우선합니다.'),
-    h('table', { class: 'p-table' },
-      h('thead', null, h('tr', null, th('시기'), th('과제'), th('담당 역할(제안)'), th('완료 조건'), th('법정 기한'), th('근거 ID'))),
-      h('tbody', null, model.roadmap.flatMap((col) => (col.items.length ? col.items : [null]).map((x) => (x
-        ? h('tr', null, td(col.label), td(x.rule.title), td(`대표·담당자${x.rule.expert ? ` / 필요시 ${x.rule.expert}` : ''}`), td(x.rule.evidence[0] || x.rule.todo[0]), td(x.rule.deadline?.statutory ? x.rule.deadline.text : '—'), td(x.id, 'mono'))
-        : h('tr', { class: 'short-row' }, td(col.label), h('td', { colspan: 5 }, '해당 없음')))))))));
+    h('h2', { class: 'p-h2' }, '6. 실행 로드맵(상세)'),
+    h('p', { class: 'p-small' }, '시기는 권장 실행 시점입니다. ⚖ 표시는 법에 정해진 기한이며 권장 시기보다 우선합니다.'),
+    model.roadmap.map((col) => h('div', { class: 'p-road' },
+      h('h3', { class: 'p-h3' }, `${col.label} · ${col.items.length}건`, h('small', null, ` — ${col.note}`)),
+      col.extra ? h('p', { class: 'p-small' }, `+ ${col.extra} — 결과 화면의 "심화 점검 이어서 하기"에서 답하면 반영됩니다.`) : null,
+      col.items.length ? h('table', { class: 'p-table p-road-t' },
+        h('thead', null, h('tr', null, th('과제'), th('현재 상태'), th('이번에 할 일'), th('완료 조건'), th('기한'), th('관할 기관'))),
+        h('tbody', null, col.items.map((x) => h('tr', { class: 'short-row' },
+          td(h('span', null, h('b', null, `[${PRIORITY_LABEL[x.rule.priority]}] ${x.rule.title}`), h('br'), h('small', null, x.id))),
+          td(x.statusText), td(x.rule.todo.slice(0, 2).join(' → ')), td(x.rule.evidence[0] || '—'),
+          td(x.rule.deadline?.statutory ? `⚖ ${x.rule.deadline.text}` : '—'), td(x.rule.agency)))))
+        : h('p', { class: 'p-small' }, '해당 없음')))));
 
   // 7. Appendix
   doc.append(h('section', { class: 'p-sec long-section' },

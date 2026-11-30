@@ -246,6 +246,33 @@ await step('이행 질문 수 = 적용 항목 수(기본 + 심화 = 전체, 엔�
   assert(await page.locator('.answer-card').count() === deepN, '심화 질문 수'); await ctx.close();
 });
 
+await step('이행 점검: 클릭하면 다음 미응답 문항으로 이동, 키보드 화살표는 이동 안 함', async () => {
+  const { page, ctx, errors } = await openWith(browser, BASE, { profile: PROFILES.rest3, answers: {}, hash: 'check', width: 390 });
+  const ids = await page.$$eval('.answer-card', (els) => els.map((e) => e.id));
+  await page.locator(`#${ids[0]} label.chip-done`).click();
+  await page.waitForFunction((id) => document.activeElement?.closest('.answer-card')?.id === id, ids[1], { timeout: 3000 });
+  await page.waitForFunction((id) => { const t = document.getElementById(id).getBoundingClientRect().top; return t >= 0 && t < 500; }, ids[1], { timeout: 3000 }).catch(() => {});
+  const box = await page.locator(`#${ids[1]}`).boundingBox();
+  assert(box.y >= 0 && box.y < 500, `다음 문항이 화면 안에 보임 y=${box.y}`);
+  assert(await page.locator(`#${ids[0]}.is-answered`).count() === 1, '응답 표시');
+  // 키보드: 화살표로 답을 바꿔도 포커스는 그 문항에 머문다
+  await page.locator(`#${ids[1]} input[value="done"]`).focus(); await page.keyboard.press('ArrowRight'); await page.waitForTimeout(500);
+  const kbAt = await page.evaluate(() => document.activeElement?.closest('.answer-card')?.id || document.activeElement?.tagName);
+  assert(kbAt === ids[1], `키보드 선택 시 이동하지 않음: ${kbAt} vs ${ids[1]}`);
+  // 마지막 문항까지 답하면 결과 보기 버튼으로
+  for (const id of ids.slice(2)) await page.locator(`#${id} label.chip-done`).click();
+  await page.waitForFunction(() => document.activeElement?.dataset?.act === 'to-result', null, { timeout: 3000 });
+  assert(!errors.length, errors.join('|')); await ctx.close();
+});
+
+await step('질문 문구: 일반 직원 질문은 긍정형, 부정형 의무 질문 없음', async () => {
+  const fam = questions.find((q) => q.id === 'familyOnly');
+  assert(fam.label === '가족이 아닌 일반 직원이 있나요?' && fam.options[0].value === 'no' && fam.options[0].label === '있어요', '일반 직원 질문');
+  const texts = rulesFile.rules.flatMap((r) => [r.question.text, ...Object.values(r.question.variants || {}).map((v) => (typeof v === 'string' ? v : v.text))]);
+  const bad = texts.filter((t) => /(않나요|안 하나요|없나요)\??$/.test(t) || /인가요\?$/.test(t));
+  assert(!bad.length, `"했어요/안 했어요"와 맞지 않는 질문형: ${bad.join(' | ')}`);
+});
+
 await step('기본진단만 답한 결과 → 심화 배너 → 심화 점검 → 결과 갱신', async () => {
   const basicIds = complianceQueue(rulesFile.rules, PROFILES.rest3, 'basic').map((r) => r.id);
   const answers = Object.fromEntries(basicIds.map((id) => [id, 'done']));

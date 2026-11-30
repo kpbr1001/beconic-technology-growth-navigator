@@ -198,8 +198,8 @@ function queueView(state, tier) {
     h('h1', { class: 'h2', id: 'page-title', tabindex: '-1' }, basic ? (pre ? '4. 개업 전 준비 점검(기본)' : '4. 이행 점검(기본)') : '심화 점검(선택)'),
     h('p', { class: 'muted' }, queue.length
       ? (basic
-        ? `먼저 놓치면 안 되는 법정의무 ${queue.length}개만 물어볼게요. 잘 모르면 "잘 몰라요"를 고르면 돼요.`
-        : `나머지 법정의무와 경영 권장 ${queue.length}개예요. 답한 만큼 결과가 더 정확해져요. 중간에 결과로 가도 돼요.`)
+        ? `먼저 놓치면 안 되는 법정의무 ${queue.length}개만 물어볼게요. 답을 고르면 다음 문항으로 넘어가요. 잘 모르면 "잘 몰라요"를 고르면 돼요.`
+        : `나머지 법정의무와 경영 권장 ${queue.length}개예요. 답을 고르면 다음 문항으로 넘어가요. 중간에 결과로 가도 돼요.`)
       : (basic ? '지금 입력하신 조건에서 기본진단으로 물어볼 항목이 없어요.' : '심화 점검으로 물어볼 항목이 없어요.')),
     basic && deepN ? h('p', { class: 'notice tier-note' }, `나머지 ${deepN}개(법정 일반·경영 권장)는 결과 화면에서 "심화 점검"으로 이어서 할 수 있어요.`) : null,
     h('div', { class: 'progress-sticky', role: 'status', 'aria-live': 'polite' },
@@ -217,7 +217,7 @@ function queueView(state, tier) {
 function answerCard(r, state, pre) {
   const name = `a-${r.id}`;
   const q = questionFor(r, state.profile);
-  return h('fieldset', { class: 'answer-card', id: `card-${r.id}` },
+  return h('fieldset', { class: `answer-card${state.answers[r.id] ? ' is-answered' : ''}`, id: `card-${r.id}` },
     h('legend', { class: 'sr-only' }, `${r.title}: ${q.text}`),
     h('div', { class: 'answer-head' },
       h('span', { class: `badge ${r.obligationType === 'RECOMMENDED' ? 'b-rec' : 'b-legal'}` }, TYPE_LABEL[r.obligationType]),
@@ -301,6 +301,7 @@ export function resultView(state, model) {
       h('p', { class: 'muted small' }, '7일·30일·90일·12개월은 권장 실행 시기예요. ⚖ 표시는 법에 정해진 기한이에요.'),
       h('div', { class: 'roadmap' }, model.roadmap.map((col) => h('div', { class: `road-col road-${col.key}` },
         h('h3', { class: 'h3' }, col.label, h('small', null, ` ${col.items.length}건`)), h('p', { class: 'muted small' }, col.note),
+        col.extra ? h('p', { class: 'road-extra small' }, h('a', { href: '/deep' }, col.extra)) : null,
         col.items.length ? h('ul', null, col.items.map((x) => h('li', null, h('a', { href: `#item-${x.id}`, dataset: { act: 'jump', id: x.id } }, x.rule.title),
           x.rule.deadline?.statutory ? h('small', { class: 'legal-due' }, `⚖ ${x.rule.deadline.text}`) : null))) : h('p', { class: 'muted small' }, '해당 없음'))))),
     model.upcoming.length ? h('section', { class: 'wrap section' },

@@ -125,6 +125,9 @@ app.addEventListener('change', (e) => {
       const total = app.querySelectorAll('.answer-card').length;
       const c = document.getElementById('check-count'); if (c) c.textContent = `응답 ${n} / ${total}`;
       const fill = app.querySelector('.bar-fill'); if (fill) fill.style.width = `${total ? Math.round((n / total) * 100) : 0}%`;
+      const card = t.closest('.answer-card'); if (card) card.classList.add('is-answered');
+      // 마우스·터치로 고른 경우에만 다음 미응답 문항으로 이동(키보드 화살표 선택은 그대로 둔다 — 접근성)
+      if (card && lastPointer.card === card && Date.now() - lastPointer.at < 800) { lastPointer.card = null; advanceFrom(card); }
     }
   } else if (t.dataset.act === 'toggle-save') {
     state.save = t.checked; persist();
@@ -137,6 +140,30 @@ app.addEventListener('input', (e) => {
   if (t.dataset.act === 'company') { state.profile.companyName = t.value.slice(0, 40); persist(); }
   if (t.dataset.act === 'search') { state.ui.q = t.value; refreshResultList(); }
 });
+
+// ── 이행 점검 자동 넘김 ─────────────────────────────
+let lastPointer = { at: 0, card: null };
+app.addEventListener('pointerdown', (e) => { const chip = e.target.closest('.answer-card .chip'); if (chip) lastPointer = { at: Date.now(), card: chip.closest('.answer-card') }; });
+const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+let advanceTimer = 0;
+function advanceFrom(card) {
+  clearTimeout(advanceTimer);
+  const cards = [...app.querySelectorAll('.answer-card')];
+  const i = cards.indexOf(card);
+  const unanswered = (c) => !c.querySelector('input:checked');
+  const next = cards.slice(i + 1).find(unanswered) || cards.slice(0, i).find(unanswered);
+  advanceTimer = setTimeout(() => {
+    const behavior = reduceMotion() ? 'auto' : 'smooth';
+    if (next) {
+      const top = next.getBoundingClientRect().top + window.scrollY - (document.querySelector('header.top')?.offsetHeight || 0) - (app.querySelector('.progress-sticky')?.offsetHeight || 0) - 12;
+      window.scrollTo({ top, behavior });
+      next.querySelector('input')?.focus({ preventScroll: true });
+    } else {
+      const btn = app.querySelector('a[data-act="to-result"]');
+      if (btn) { btn.scrollIntoView({ block: 'center', behavior }); btn.focus({ preventScroll: true }); announce('모든 문항에 답했어요. 결과를 확인하세요.'); }
+    }
+  }, 280);
+}
 
 function updateUnanswered() {
   const m = (currentPath().match(/^step\/(\d)$/) || [])[1];
