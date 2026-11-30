@@ -307,6 +307,19 @@ await step('면책 안내: 결과 상단 요약·하단 전문(기준일 표기)
   assert(!errors.length, errors.join('|')); await ctx.close();
 });
 
+await step('PDF 샘플 보기: 홈 버튼·예시 카드 링크(새 창), 파일 응답 PDF', async () => {
+  const { page, ctx, errors } = await fresh(390);
+  const links = await page.$$eval('a[href="/assets/sample-report.pdf"]', (els) => els.map((e) => [e.target, e.rel, e.textContent.trim()]));
+  assert(links.length >= 2 && links.every(([t, r]) => t === '_blank' && r.includes('noopener')), `링크 ${JSON.stringify(links)}`);
+  assert(links.some(([, , t]) => t === 'PDF 샘플 보기'), '히어로 버튼');
+  assert(await page.locator('.hero a.hero-link[href="/method"]').isVisible(), '휴대폰에서도 진단 방법 링크 보임');
+  const res = await page.request.get(`${BASE}assets/sample-report.pdf`);
+  assert(res.status() === 200 && (res.headers()['content-type'] || '').includes('pdf') && (await res.body()).length > 100000, `응답 ${res.status()} ${res.headers()['content-type']}`);
+  const btn = await page.locator('.hero .cta-row').boundingBox();
+  assert(await noHScroll(page) && btn.width <= 390, '히어로 버튼 줄 넘침');
+  assert(!errors.length, errors.join('|')); await ctx.close();
+});
+
 await step('홈: 다른 도구 비교표(창업 준비 가이드 새 창 링크), 모바일 카드형', async () => {
   const { page, ctx } = await fresh(390);
   assert(await page.locator('#cmp-title').count() === 1, '비교 섹션');

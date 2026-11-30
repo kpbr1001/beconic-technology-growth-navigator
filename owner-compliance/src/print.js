@@ -35,6 +35,7 @@ export function renderReport(model, extras = {}) {
 
   // 1. Executive Summary
   doc.append(h('section', { class: 'p-sec p-exec' },
+    extras.sample ? h('p', { class: 'p-sample' }, h('b', null, '샘플 보고서 '), '가상의 회사와 가상의 응답으로 만든 예시예요. 실제 회사·실제 진단 결과와 관계없어요. 내 회사 결과는 진단을 마치면 같은 형식으로 받을 수 있어요.') : null,
     h('header', { class: 'p-head' },
       h('img', { src: '/assets/growth-ventures-shield.png', alt: '', width: 34, height: 34 }),
       h('div', null, h('p', { class: 'p-kicker' }, `BECONIC ${PRODUCT.code} · ${PRODUCT.name} 보고서`),
