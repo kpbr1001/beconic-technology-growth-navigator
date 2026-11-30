@@ -47,5 +47,9 @@ case "$app" in
     (cd certification && npm test && npm run build); serve certification/dist 8797
     node certification/tests/qa.mjs http://127.0.0.1:8797/
     node certification/tests/pdf.mjs http://127.0.0.1:8797/ ;;
+  owner-compliance)
+    (cd owner-compliance && npm test && npm run build); serve owner-compliance/dist 8798
+    node owner-compliance/tests/qa.mjs http://127.0.0.1:8798/
+    node owner-compliance/tests/pdf.mjs http://127.0.0.1:8798/ ;;
   *) echo "알 수 없는 앱: $app" >&2; exit 2 ;;
 esac

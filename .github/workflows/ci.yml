@@ -143,7 +143,7 @@ jobs:
         run: |
           case "${{ matrix.app }}" in
             tech|growth|psf) pip install pymupdf ;;
-            ir|finance|certification) sudo apt-get install -y --no-install-recommends -o Acquire::Retries=3 poppler-utils ;;
+            ir|finance|certification|owner-compliance) sudo apt-get install -y --no-install-recommends -o Acquire::Retries=3 poppler-utils ;;
           esac
       - name: QA
         run: bash scripts/ci/app-qa.sh ${{ matrix.app }}

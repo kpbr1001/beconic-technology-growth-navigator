@@ -1,0 +1,65 @@
+/* 인쇄 전용 — 화면 DOM은 숨기고 #print-root(보고서 렌더러)만 출력. 화면 카드 CSS가 표에 침투하지 않게 .report 범위로 한정. */
+@page { size: A4 portrait; margin: 14mm 14mm 16mm; @bottom-right { content: counter(page) " / " counter(pages); font-family: 'Pretendard Variable', Pretendard, sans-serif; font-size: 8pt; color: #687582; } @bottom-left { content: "BECONIC L4 사장님 필수의무 체크 · 자가응답 기반 참고용 · 그로스벤처스 주식회사"; font-family: 'Pretendard Variable', Pretendard, sans-serif; font-size: 7.5pt; color: #687582; } }
+@media print {
+  html, body { width: auto; min-width: 0; margin: 0; background: #fff !important; color: #191F28; font-size: 10.5pt; line-height: 1.5; }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .top, .foot, #app, .skip, .toast, #live, .no-print { display: none !important; }
+  .print-root { display: block !important; }
+  .report { width: auto; max-width: none; margin: 0; padding: 0; overflow: visible; font-family: 'Pretendard Variable', Pretendard, 'Noto Sans KR', sans-serif; }
+  .report .p-sec + .p-sec { break-before: page; }
+  .report .p-sec.p-flow { break-before: auto; margin-top: 12pt; }
+  .report .p-src { table-layout: fixed; } .report .p-src th:nth-child(1) { width: 40mm; } .report .p-src th:nth-child(2) { width: 20mm; } .report .p-src th:nth-child(3), .report .p-src th:nth-child(4) { width: 19mm; } .report .p-src th:nth-child(5) { width: 22mm; }
+  .report .p-src td:nth-child(2) { white-space: nowrap; }
+  .report .p-profile { font-size: 8.5pt; } .report .p-profile th, .report .p-profile td { padding: 2pt 4pt; }
+  .report .p-check { table-layout: fixed; } .report .p-check th:nth-child(1) { width: 15mm; } .report .p-check th:nth-child(2) { width: 33mm; } .report .p-check th:nth-child(4) { width: 17mm; } .report .p-check th:nth-child(5) { width: 32mm; } .report .p-check th:nth-child(6) { width: 34mm; }
+  .report h1 { font-size: 20pt; margin: 2pt 0 2pt; line-height: 1.3; }
+  .report .p-h2 { font-size: 15pt; margin: 0 0 6pt; color: #1A2C55; border-bottom: 1.5pt solid #1A2C55; padding-bottom: 3pt; }
+  .report .p-h3, .report h3 { font-size: 11.5pt; margin: 10pt 0 4pt; color: #1A2C55; }
+  .report h1, .report h2, .report h3 { break-after: avoid; }
+  .report .p-head { display: flex; gap: 10pt; align-items: center; border-bottom: 2pt solid #1A2C55; padding-bottom: 6pt; margin-bottom: 8pt; }
+  .report .p-head img { width: 30pt; height: 30pt; }
+  .report .p-kicker { margin: 0; font-size: 9pt; color: #1859B8; font-weight: 700; }
+  .report .p-meta { margin: 0; font-size: 8.5pt; color: #4E5968; }
+  .report .p-key { font-size: 12pt; font-weight: 700; background: #F2F4F6; border-left: 3pt solid #E08E0B; padding: 6pt 8pt; margin: 6pt 0 8pt; }
+  .report .p-warn { border: 1pt solid #C73636; padding: 4pt 6pt; font-size: 9.5pt; }
+  .report .p-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; }
+  .report .p-donut { display: flex; gap: 8pt; align-items: center; }
+  .report .p-donut .donut { width: 34mm; height: 34mm; flex: 0 0 34mm; }
+  .report .p-donut .legend-table { font-size: 8.5pt; min-width: 0; }
+  .report .p-donut .legend-table th, .report .p-donut .legend-table td { padding: 2pt 4pt; }
+  .report .p-small { font-size: 8.5pt; color: #4E5968; margin: 3pt 0; }
+  .report .p-list { margin: 2pt 0; padding-left: 14pt; } .report .p-list li { margin: 2pt 0; }
+  .report .p-ref { color: #687582; font-size: 8pt; font-weight: 400; }
+  .report .p-disclaimer { font-size: 8.5pt; color: #4E5968; border-top: 0.5pt solid #B0B8C1; padding-top: 4pt; margin-top: 8pt; }
+  .report table { display: table; width: 100%; border-collapse: collapse; table-layout: auto; margin: 4pt 0 6pt; }
+  .report thead { display: table-header-group; }
+  .report tbody { display: table-row-group; }
+  .report tfoot { display: table-footer-group; }
+  .report tr { display: table-row; break-inside: avoid; }
+  .report th, .report td { display: table-cell; vertical-align: top; word-break: keep-all; overflow-wrap: anywhere; }
+  .report .p-table { font-size: 9pt; }
+  .report .p-table th, .report .p-table td { border: 0.5pt solid #B0B8C1; padding: 3pt 4pt; text-align: left; }
+  .report .p-table thead th { background: #E8EDF7; color: #1A2C55; font-weight: 700; }
+  .report .p-kv th { width: 34%; background: #F7F8FA; font-weight: 600; }
+  .report .p-kpi td { font-size: 11pt; font-weight: 800; }
+  .report .mono { font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; font-size: 8pt; white-space: nowrap; }
+  .report .url { font-size: 7.5pt; overflow-wrap: anywhere; word-break: break-all; }
+  .report .numeric { white-space: nowrap; font-variant-numeric: tabular-nums; text-align: right; }
+  .report .p-guide { border: 0.5pt solid #B0B8C1; border-left: 3pt solid #1A2C55; padding: 4pt 6pt; margin: 0 0 6pt; }
+  .report .p-guide h3 { margin: 0 0 3pt; font-size: 10.5pt; }
+  .report .p-guide table { margin: 0; }
+  .report .compact-card, .report .short-row, .report .chart { break-inside: avoid; }
+  .report .long-section { break-inside: auto; overflow: visible; height: auto; }
+  .report .print-table-wrap { overflow: visible; }
+  .report .chart .bars { width: 100%; height: auto; max-height: 120mm; }
+  .report .legend-row { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 3pt 10pt; font-size: 8pt; margin: 2pt 0 4pt; }
+  .report .s-done { background: #16835D; } .report .s-no { background: #C73636; }
+  .report .s-partial { background: repeating-linear-gradient(45deg, #96600F 0 2px, #F3D9A8 2px 4px); } .report .s-unknown { background: radial-gradient(circle, #5F6B78 1px, #DDE1E6 1.2px) 0 0 / 4px 4px; } .report .s-review { background: repeating-linear-gradient(-45deg, #5B4BC4 0 1.5px, #D9D4F5 1.5px 4px); }
+  .report .swatch { display: inline-block; width: 8pt; height: 8pt; margin-right: 4pt; vertical-align: -1pt; border-radius: 1.5pt; }
+  .report .donut-seg { fill: none; } .report .donut-seg.s-done { stroke: #16835D; } .report .donut-seg.s-no { stroke: #C73636; } .report .donut-track { stroke: #EEF0F3; }
+  .report .bar-seg.s-done { fill: #16835D; } .report .bar-seg.s-no { fill: #C73636; }
+  .report .pat-bg-partial { fill: #F3D9A8; } .report .pat-bg-unknown { fill: #DDE1E6; } .report .pat-bg-review { fill: #D9D4F5; } .report .pat-line { stroke: #96600F; } .report .pat-dot { fill: #5F6B78; }
+  .report .donut-num { font-size: 28px; font-weight: 800; } .report .donut-cap { font-size: 12px; fill: #4E5968; } .report .bar-label, .report .bar-total { font-size: 12px; }
+  .report a { overflow-wrap: anywhere; color: #1859B8; }
+  .report p { orphans: 3; widows: 3; }
+}
