@@ -44,6 +44,11 @@ for (const r of rules) {
   (r.exceptions || []).forEach((ex, i) => { checkExpr(id, ex.when, `exceptions[${i}]`); if (!ex.note) err(id, `exceptions[${i}] note 없음`); });
   if (!r.todo?.length) err(id, 'todo 비어 있음');
   if (!r.question?.text) err(id, '이행 질문 없음');
+  const variantKeys = new Set([...optionValues.industry, ...optionValues.foodType]);
+  for (const [k, v] of Object.entries(r.question?.variants || {})) {
+    if (!variantKeys.has(k)) err(id, `질문 변형 키가 업종·식품형태 값이 아님: ${k}`);
+    if (!v?.text || !/\?$/.test(v.text.trim())) err(id, `질문 변형 ${k}: 문장이 비었거나 물음표로 끝나지 않음`);
+  }
   // G1: 운영 판정에 쓰는 법정의무는 공식 근거·버전·시행일·확인일 100%
   const active = ['verified', 'approved'].includes(r.status);
   if (r.obligationType === 'RECOMMENDED') {

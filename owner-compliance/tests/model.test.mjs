@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildModel } from '../src/model.js';
+import { buildModel, questionFor } from '../src/model.js';
 import { toCsv, toCsvRows, safeCell, CSV_HEADER } from '../src/csv.js';
 import { PROFILES, answersFor } from './helpers.mjs';
 
@@ -84,4 +84,20 @@ test('법령 기준일이 90일을 넘으면 최신성 경고', () => {
   const ok = buildModel({ rules, rulesetVersion, questions, excerpts, profile: PROFILES.rest3, answers: {}, today: '2026-12-30' });
   const old = buildModel({ rules, rulesetVersion, questions, excerpts, profile: PROFILES.rest3, answers: {}, today: '2027-03-15' });
   assert.equal(ok.meta.stale, false); assert.equal(old.meta.stale, true); assert.ok(old.meta.staleNote.includes('지났어요') && old.limits.includes(old.meta.staleNote));
+});
+
+test('업종별 질문 문구: 변형이 있으면 업종 문장, 없으면 기본 문장(판정 불변)', () => {
+  const hr1 = rules.find((r) => r.id === 'HR-001');
+  assert.match(questionFor(hr1, { industry: 'food_service' }).text, /알바/);
+  assert.match(questionFor(hr1, { industry: 'construction' }).text, /일용직/);
+  assert.equal(questionFor(hr1, { industry: 'other' }).text, hr1.question.text);
+  assert.equal(questionFor(hr1, {}).text, hr1.question.text);
+  const a = mk({ ...PROFILES.rest3 }); const b = mk({ ...PROFILES.rest3, industry: 'food_service' });
+  assert.deepEqual(a.counts, b.counts);
+});
+
+test('인허가 규칙이 없는 업종은 범위 밖 안내(업종 목록은 규칙에서 계산)', () => {
+  const edu = mk({ ...PROFILES.rest3, industry: 'education', foodType: undefined });
+  assert.equal(edu.licenseGap, true); assert.ok(edu.limits.some((t) => t.includes('교육') && t.includes('판정하지 않았어요')));
+  assert.equal(mk(PROFILES.rest3).licenseGap, false);
 });

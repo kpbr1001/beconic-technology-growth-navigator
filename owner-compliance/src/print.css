@@ -76,3 +76,17 @@
   .report .gb-bar { display: block; width: 100%; height: var(--h); background: #1B64DA; border-radius: 3pt 3pt 1pt 1pt; }
   .report .gb-label { font-size: 8pt; font-weight: 700; text-align: center; } .report .gb-total { font-size: 7.5pt; color: #4E5968; }
 }
+@media print {
+  /* v0.2.1 부록 표: 날짜·규칙ID 넘침 수정 */
+  .report .p-src th:nth-child(1) { width: 34mm; } .report .p-src th:nth-child(2) { width: 18mm; }
+  .report .p-src th:nth-child(3), .report .p-src th:nth-child(4) { width: 20mm; } .report .p-src th:nth-child(5) { width: 24mm; }
+  .report .p-src td.numeric { font-size: 8pt; text-align: left; }
+  .report td.ids { white-space: normal; word-break: keep-all; overflow-wrap: anywhere; font-size: 7.5pt; }
+  /* 보완 가이드 표 */
+  .report .p-guide-t { table-layout: fixed; font-size: 8.5pt; }
+  .report .p-guide-t th:nth-child(1) { width: 38mm; } .report .p-guide-t th:nth-child(3) { width: 34mm; } .report .p-guide-t th:nth-child(4) { width: 42mm; } .report .p-guide-t th:nth-child(5) { width: 20mm; }
+  .report .p-guide-t small { font-size: 7.5pt; color: #4E5968; }
+  .report .p-guide-t .url { word-break: break-all; }
+  /* 마지막 장의 한계·개인정보 안내는 함께 */
+  .report .p-tail { break-inside: avoid; }
+}

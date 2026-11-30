@@ -9,3 +9,10 @@ export const CONTACT = Object.freeze({
   registration: '중소기업상담회사 등록 제2025-684호'
 });
 export const PRODUCT = Object.freeze({ code: 'L4', name: '대표님 필수의무 체크', url: 'https://beconic-diagnosis-owner-compliance.netlify.app/' });
+/** 진단 범위·운영 기준값 — 화면·PDF·모델이 모두 여기서 가져온다(하드코딩 금지). */
+export const SCOPE = Object.freeze({
+  maxEmployees: 300, // 상시근로자 상한(포함). 초과는 범위 밖 안내 — engine.EMPLOYEE_BANDS의 '300'·'over300'과 일치
+  estMinutes: 10, // 예상 소요시간(실측 전 예상값)
+  staleDays: 90, // 법령 기준일 최신성 경고 기준
+  draftDays: 30 // 임시저장 자동 삭제
+});

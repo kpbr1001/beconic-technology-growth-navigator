@@ -266,6 +266,27 @@ await step('결과: 공식 기관 URL 표기·성장 단계 인포그래픽', as
   await ctx.close();
 });
 
+await step('모바일 헤더 한 줄(320·360·390px): 진단명·전화·진단 시작이 줄바꿈되지 않음', async () => {
+  for (const w of [320, 360, 390]) {
+    const { page, ctx } = await fresh(w);
+    const r = await page.evaluate(() => ({
+      hdr: document.querySelector('.top-in').getBoundingClientRect().height,
+      nav: [...document.querySelectorAll('.nav a')].filter((a) => a.offsetParent).map((a) => a.getBoundingClientRect().height),
+      brand: document.querySelector('.brand-t b').getBoundingClientRect().height
+    }));
+    assert(r.hdr <= 64 && r.nav.every((hh) => hh <= 48) && r.brand <= 24, `${w}px ${JSON.stringify(r)}`);
+    assert(await page.locator('.nav-call').getAttribute('aria-label') === '상담전화 02-6124-5960', '전화 버튼 이름');
+    await ctx.close();
+  }
+});
+
+await step('업종별 질문 문구: 음식점은 알바·주방, 건설은 일용직 문장', async () => {
+  const a = await openWith(browser, BASE, { profile: { ...PROFILES.rest3, industry: 'food_service' }, answers: {}, hash: 'check' });
+  assert((await a.page.locator('#card-HR-001 .answer-q').innerText()).includes('알바'), '음식점 문구'); await a.ctx.close();
+  const b = await openWith(browser, BASE, { profile: { ...PROFILES.rest3, industry: 'construction', foodType: undefined, employees: '5-9' }, answers: {}, hash: 'check' });
+  assert((await b.page.locator('#card-HR-001 .answer-q').innerText()).includes('일용직'), '건설 문구'); await b.ctx.close();
+});
+
 await browser.close();
 writeFileSync(join(OUT, 'qa-summary.json'), JSON.stringify({ date: new Date().toISOString(), base: BASE, pass: results.filter((r) => r.ok).length, fail, results }, null, 1));
 console.log(`\nE2E ${results.length}개 중 통과 ${results.length - fail}, 실패 ${fail}`);
