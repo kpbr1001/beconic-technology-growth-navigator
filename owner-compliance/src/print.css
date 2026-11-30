@@ -58,6 +58,7 @@
   .report .swatch { display: inline-block; width: 8pt; height: 8pt; margin-right: 4pt; vertical-align: -1pt; border-radius: 1.5pt; }
   .report .donut-seg { fill: none; } .report .donut-seg.s-done { stroke: #16835D; } .report .donut-seg.s-no { stroke: #C73636; } .report .donut-track { stroke: #EEF0F3; }
   .report .bar-seg.s-done { fill: #16835D; } .report .bar-seg.s-no { fill: #C73636; }
+  .report .s-deep { background: #B4C5D7; } .report .donut-seg.s-deep { stroke: #B4C5D7; } .report .bar-seg.s-deep { fill: #B4C5D7; }
   .report .pat-bg-partial { fill: #F3D9A8; } .report .pat-bg-unknown { fill: #DDE1E6; } .report .pat-bg-review { fill: #D9D4F5; } .report .pat-line { stroke: #96600F; } .report .pat-dot { fill: #5F6B78; }
   .report .donut-num { font-size: 28px; font-weight: 800; } .report .donut-cap { font-size: 12px; fill: #4E5968; } .report .bar-label, .report .bar-total { font-size: 12px; }
   .report a { overflow-wrap: anywhere; color: #1859B8; }

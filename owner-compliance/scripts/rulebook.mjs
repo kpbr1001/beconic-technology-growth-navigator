@@ -14,7 +14,7 @@ const cond = (e) => (!e ? '—' : e.all ? `(${e.all.map(cond).join(' AND ')})` :
 const L = [];
 L.push('# LEGAL_RULEBOOK — 규칙·근거 대조표', '');
 L.push(`> 자동 생성(scripts/rulebook.mjs). 규칙 v${rulesetVersion} · 법령 기준일 ${lawBaseDate} · 원문 스냅샷 ${ex.generatedAt}`, '');
-L.push('- **verified** = 개발팀이 국가법령정보센터 현행 원문과 조문을 대조함. **approved** = 전문가(또는 지정 검토자) 승인. 현재 approved 0건 → 출시 게이트 G9 미충족.');
+L.push('- **verified** = 개발팀이 국가법령정보센터 현행 원문과 조문을 대조함. **approved** = 전문가(또는 지정 검토자) 승인. 현재 approved 0건 — 전문가 검토는 대표 결정으로 범위 제외(2026-11-30).');
 L.push('- 판정 조건(DSL)은 `field op value` 형태이며, 입력이 없거나 "모름"이면 UNKNOWN → "적용 확인 필요"로 처리합니다.', '');
 L.push('## 1. 법령 스냅샷', '', '| ID | 법령 | 시행일 | 공포 | 원문 확인일 |', '|---|---|---|---|---|');
 for (const [id, l] of Object.entries(ex.laws)) L.push(`| ${id} | ${esc(l.law)} | ${l.effectiveFrom} | ${esc(l.promulgation)} | ${l.retrievedAt} |`);

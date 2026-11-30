@@ -61,7 +61,7 @@ for (const s of SCEN) {
   const m = buildModel({ rules: rulesFile.rules, rulesetVersion: rulesFile.rulesetVersion, questions, excerpts, profile: s.profile, answers: s.answers, today: '2026-11-30' });
   if (m.agencies.length) check(r, '공식 기관 URL 표기', m.agencies.every((a) => flat.includes(a.url.replace(/\s+/g, '').slice(0, 24))));
   const c = m.counts;
-  const kpiStr = [c.A, c.C, c.P, c.N, c.U, c.review, c.recommended, c.upcoming].map((v) => `${v}건`).join('');
+  const kpiStr = [c.A, c.C, c.P, c.N, c.U, c.D, c.review, c.recommended, c.upcoming].map((v) => `${v}건`).join('');
   check(r, 'KPI 수치 = 뷰모델', flat.includes(kpiStr), kpiStr);
   const legalIds = m.items.filter((x) => x.legal && x.outcome !== 'not_applicable' && x.group !== 'upcoming').map((x) => x.id);
   const missing = legalIds.filter((id) => !flat.includes(id));

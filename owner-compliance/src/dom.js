@@ -39,9 +39,10 @@ export function statusIcon(kind) {
     no: [h('circle', { cx: 12, cy: 12, r: 10, fill: 'none', stroke: 'currentColor', 'stroke-width': 2 }), h('path', { d: 'M8.5 8.5l7 7M15.5 8.5l-7 7', stroke: 'currentColor', 'stroke-width': 2.2, 'stroke-linecap': 'round' })],
     unknown: [h('circle', { cx: 12, cy: 12, r: 10, fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-dasharray': '3 2.5' }), h('path', { d: 'M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.4', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round' }), h('circle', { cx: 12, cy: 16.6, r: 1.2, fill: 'currentColor' })],
     review: [h('path', { d: 'M12 2.5l9.5 17H2.5z', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linejoin': 'round' }), h('path', { d: 'M12 9v5', stroke: 'currentColor', 'stroke-width': 2.2, 'stroke-linecap': 'round' }), h('circle', { cx: 12, cy: 16.8, r: 1.2, fill: 'currentColor' })],
+    deep: [h('circle', { cx: 12, cy: 12, r: 10, fill: 'none', stroke: 'currentColor', 'stroke-width': 2 }), h('path', { d: 'M8 10.5l4 3.5 4-3.5M8 6.5l4 3.5 4-3.5', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })],
     na: [h('circle', { cx: 12, cy: 12, r: 10, fill: 'none', stroke: 'currentColor', 'stroke-width': 2 }), h('path', { d: 'M7.5 12h9', stroke: 'currentColor', 'stroke-width': 2.2, 'stroke-linecap': 'round' })]
   };
   return h('svg', { class: 'st-ico', viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false' }, paths[kind] || paths.unknown);
 }
 
-export const statusKind = (item) => (item.outcome === 'review' ? 'review' : item.outcome === 'not_applicable' ? 'na' : (item.status || 'unknown'));
+export const statusKind = (item) => (item.outcome === 'review' ? 'review' : item.deepPending ? 'deep' : item.outcome === 'not_applicable' ? 'na' : (item.status || 'unknown'));

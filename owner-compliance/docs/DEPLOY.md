@@ -1,7 +1,7 @@
 # DEPLOY — GitHub·Netlify 배포 안내
 
 > **운영 배포 완료(2026-11-30, 대표 요청)** — https://beconic-diagnosis-owner-compliance.netlify.app
-> Netlify 프로젝트 `beconic-diagnosis-owner-compliance`(팀 kpbr1001)가 GitHub 저장소와 연결돼 **main 병합 시 자동 배포**돼요(2026-11-30 연결, 첫 자동 배포 커밋 `19263f0`). 전문가 검토 전이라 화면·PDF에 "전문가 검토 미수행"을 표시해요.
+> Netlify 프로젝트 `beconic-diagnosis-owner-compliance`(팀 kpbr1001)가 GitHub 저장소와 연결돼 **main 병합 시 자동 배포**돼요(2026-11-30 연결, 첫 자동 배포 커밋 `19263f0`). 전문가 검토는 대표 결정으로 범위에서 제외했어요(2026-11-30). 변경은 PR 미리보기(deploy-preview)에서 E2E·PDF를 검증한 뒤 병합해요.
 
 ## 1. 배포 방법(자동)
 | 항목 | 값 |

@@ -1,7 +1,7 @@
 // 앱 셸 — 상태·라우팅·저장·이벤트. 판정은 engine/model, 그리기는 views/print가 맡는다.
 import { clear, h } from './dom.js';
 import { buildModel, APP_VERSION } from './model.js';
-import { homeView, methodView, stepView, checkView, extraView, resultView, itemList, visibleQuestions, isAnswered } from './views.js';
+import { homeView, methodView, stepView, checkView, deepView, extraView, resultView, itemList, visibleQuestions, isAnswered } from './views.js';
 import { renderReport } from './print.js';
 import { toCsv } from './csv.js';
 import { PRODUCT, SCOPE } from './site.js';
@@ -63,7 +63,10 @@ function route(arg) {
   else if (path === 'method') { view = methodView(state); title = '진단 방법 | BECONIC L4'; }
   else if (m) { view = stepView(state, Number(m[1])); title = `${m[1]}단계 | BECONIC L4`; }
   else if (path === 'check') { view = checkView(state); title = '이행 점검 | BECONIC L4'; }
-  else if (path === 'extra') { view = extraView(state); title = '추가 확인 | BECONIC L4'; }
+  else if (path === 'deep') {
+    if (!state.profile.stage && !Object.keys(state.answers).length) { navigate('/step/1', { replace: true }); return; }
+    view = deepView(state); title = '심화 점검 | BECONIC L4';
+  } else if (path === 'extra') { view = extraView(state); title = '추가 확인 | BECONIC L4'; }
   else if (path === 'result') {
     if (!state.profile.stage && !Object.keys(state.answers).length) { navigate('/step/1', { replace: true }); return; }
     view = resultView(state, model()); title = '진단 결과 | BECONIC L4';
