@@ -179,6 +179,236 @@
    "short": "식품 영업 형태"
   },
   {
+   "id": "eduType",
+   "step": 1,
+   "type": "single",
+   "label": "교육 사업은 어떤 형태인가요?",
+   "help": "학원법은 30일 이상 과정을 여러 학습자에게 가르치는 곳(원격 포함)을 학원으로 봐요.",
+   "showWhen": {
+    "field": "industry",
+    "op": "eq",
+    "value": "education"
+   },
+   "options": [
+    {
+     "value": "academy",
+     "label": "학원",
+     "hint": "강의실이나 온라인으로 여러 학습자에게 30일 이상 과정을 가르쳐요"
+    },
+    {
+     "value": "tutoring_room",
+     "label": "교습소",
+     "hint": "교습자 1명이 한 과목을 유아·초중고생에게 가르쳐요"
+    },
+    {
+     "value": "private_tutor",
+     "label": "개인과외",
+     "hint": "내 집이나 학생 집에서 유아·초중고생을 가르쳐요"
+    },
+    {
+     "value": "licensed_other",
+     "label": "다른 법으로 인가·등록된 시설",
+     "hint": "평생교육시설·직업훈련시설·사내 연수 시설 등"
+    },
+    {
+     "value": "other",
+     "label": "기타"
+    },
+    {
+     "value": "unknown",
+     "label": "잘 모르겠어요"
+    }
+   ],
+   "short": "교육 사업 형태"
+  },
+  {
+   "id": "eduMinors",
+   "step": 1,
+   "type": "single",
+   "label": "유아나 초·중·고등학생도 가르치나요?",
+   "showWhen": {
+    "all": [
+     {
+      "field": "industry",
+      "op": "eq",
+      "value": "education"
+     },
+     {
+      "field": "eduType",
+      "op": "eq",
+      "value": "academy"
+     }
+    ]
+   },
+   "options": [
+    {
+     "value": "yes",
+     "label": "네"
+    },
+    {
+     "value": "no",
+     "label": "아니요, 성인만 가르쳐요"
+    },
+    {
+     "value": "unknown",
+     "label": "잘 모르겠어요"
+    }
+   ],
+   "short": "유아·초중고생 교습"
+  },
+  {
+   "id": "svcType",
+   "step": 1,
+   "type": "single",
+   "label": "생활 서비스는 어떤 일인가요?",
+   "showWhen": {
+    "field": "industry",
+    "op": "eq",
+    "value": "general_service"
+   },
+   "options": [
+    {
+     "value": "beauty",
+     "label": "미용",
+     "hint": "헤어·피부·네일·메이크업"
+    },
+    {
+     "value": "barber",
+     "label": "이용(이발)"
+    },
+    {
+     "value": "laundry",
+     "label": "세탁"
+    },
+    {
+     "value": "cleaning",
+     "label": "건물 청소·위생관리 대행"
+    },
+    {
+     "value": "bath",
+     "label": "목욕장·찜질"
+    },
+    {
+     "value": "other",
+     "label": "수리·기타 서비스"
+    },
+    {
+     "value": "unknown",
+     "label": "잘 모르겠어요"
+    }
+   ],
+   "short": "생활 서비스 종류"
+  },
+  {
+   "id": "lodgingType",
+   "step": 1,
+   "type": "single",
+   "label": "관광·숙박 사업은 어떤 형태인가요?",
+   "showWhen": {
+    "field": "industry",
+    "op": "eq",
+    "value": "tourism_lodging"
+   },
+   "options": [
+    {
+     "value": "lodging",
+     "label": "숙박업",
+     "hint": "호텔·모텔·여관 등 공중위생관리법상 숙박업"
+    },
+    {
+     "value": "tourist_hotel",
+     "label": "관광호텔·휴양 콘도미니엄",
+     "hint": "관광진흥법상 관광숙박업"
+    },
+    {
+     "value": "minbak",
+     "label": "농어촌민박·외국인관광 도시민박"
+    },
+    {
+     "value": "travel",
+     "label": "여행사(여행업)"
+    },
+    {
+     "value": "other",
+     "label": "기타 관광 서비스"
+    },
+    {
+     "value": "unknown",
+     "label": "잘 모르겠어요"
+    }
+   ],
+   "short": "관광·숙박 형태"
+  },
+  {
+   "id": "constructionType",
+   "step": 1,
+   "type": "single",
+   "label": "어느 규모의 건설공사를 하나요?",
+   "help": "공사예정금액은 재료비를 포함하고, 나눠 계약해도 합산해요. 가스·철강구조물·승강기·난방공사 등은 금액이 작아도 등록 대상이에요.",
+   "showWhen": {
+    "field": "industry",
+    "op": "eq",
+    "value": "construction"
+   },
+   "options": [
+    {
+     "value": "registered",
+     "label": "종합공사 5천만원 이상 또는 전문공사 1천5백만원 이상도 해요"
+    },
+    {
+     "value": "minor",
+     "label": "그보다 작은 경미한 공사만 해요"
+    },
+    {
+     "value": "unknown",
+     "label": "잘 모르겠어요"
+    }
+   ],
+   "short": "건설공사 규모"
+  },
+  {
+   "id": "logisticsType",
+   "step": 1,
+   "type": "single",
+   "label": "물류·운수 사업은 어떤 형태인가요?",
+   "showWhen": {
+    "field": "industry",
+    "op": "eq",
+    "value": "logistics"
+   },
+   "options": [
+    {
+     "value": "truck",
+     "label": "화물차로 남의 화물을 운송하고 운임을 받아요"
+    },
+    {
+     "value": "broker",
+     "label": "화물 운송을 주선(중개)해요"
+    },
+    {
+     "value": "warehouse_large",
+     "label": "물류창고 운영(보관시설 1,000㎡ 이상 또는 보관장소 4,500㎡ 이상)"
+    },
+    {
+     "value": "warehouse_small",
+     "label": "그보다 작은 물류창고 운영"
+    },
+    {
+     "value": "delivery",
+     "label": "택배 대리점·배송 대행"
+    },
+    {
+     "value": "other",
+     "label": "기타"
+    },
+    {
+     "value": "unknown",
+     "label": "잘 모르겠어요"
+    }
+   ],
+   "short": "물류·운수 형태"
+  },
+  {
    "id": "taxType",
    "step": 1,
    "type": "single",
@@ -309,6 +539,42 @@
     }
    ],
    "short": "1년·주15시간 이상 근로자"
+  },
+  {
+   "id": "dayLabor",
+   "step": 2,
+   "type": "single",
+   "label": "건설 현장 일용근로자를 채용하나요?",
+   "help": "건설업 기초안전보건교육 이수 확인에 써요.",
+   "showWhen": {
+    "all": [
+     {
+      "field": "industry",
+      "op": "eq",
+      "value": "construction"
+     },
+     {
+      "field": "employees",
+      "op": "gte",
+      "value": 1
+     }
+    ]
+   },
+   "options": [
+    {
+     "value": "yes",
+     "label": "네"
+    },
+    {
+     "value": "no",
+     "label": "아니요"
+    },
+    {
+     "value": "unknown",
+     "label": "잘 모르겠어요"
+    }
+   ],
+   "short": "건설 일용근로자 채용"
   },
   {
    "id": "freelancers",

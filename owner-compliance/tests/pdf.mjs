@@ -75,6 +75,7 @@ for (const s of SCEN) {
   const roadTxt = flat.slice(flat.indexOf('실행로드맵(상세)'));
   const roadMiss = roadItems.filter((x) => !roadTxt.includes(x.id)).map((x) => x.id);
   check(r, '로드맵 상세에 모든 과제(규칙ID)', !roadMiss.length, roadMiss.join(','));
+  check(r, '다음 진단·재진단 권장일', flat.includes('이어서하면좋은진단') && flat.includes('재진단권장일'));
   if (s.id === 'P7-over300') check(r, '300명 초과 안내', flat.includes('300명초과'));
   if (s.id === 'P1-zero') check(r, 'A=0 → N/A', flat.includes('N/A'));
   const pageNo = new RegExp(`(^|\\s)1\\s*/\\s*${r.pages}(\\s|$)`, 'm').test(text) && new RegExp(`(^|\\s)${r.pages}\\s*/\\s*${r.pages}(\\s|$)`, 'm').test(text);

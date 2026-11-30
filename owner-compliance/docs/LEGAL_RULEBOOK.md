@@ -1,8 +1,9 @@
 # LEGAL_RULEBOOK — 규칙·근거 대조표
 
-> 자동 생성(scripts/rulebook.mjs). 규칙 v0.1.1 · 법령 기준일 2026-11-30 · 원문 스냅샷 2026-11-30
+> 자동 생성(scripts/rulebook.mjs). 규칙 v0.2.0 · 법령 기준일 2026-11-30 · 원문 스냅샷 2026-11-30
 
 - **verified** = 개발팀이 국가법령정보센터 현행 원문과 조문을 대조함. **approved** = 전문가(또는 지정 검토자) 승인. 현재 approved 0건 — 전문가 검토는 대표 결정으로 범위 제외(2026-11-30).
+- **대표 검토** = 대표가 규칙을 읽고 확인한 날짜(`npm run review:export` → 시트 기입 → `npm run review:import`). 현재 0/63건.
 - 판정 조건(DSL)은 `field op value` 형태이며, 입력이 없거나 "모름"이면 UNKNOWN → "적용 확인 필요"로 처리합니다.
 
 ## 1. 법령 스냅샷
@@ -33,10 +34,18 @@
 | FSA | 식품위생법 | 2026-10-08 | 법률 제21525호, 2026. 4. 7., 타법개정 | 2026-11-30 |
 | FSA-D | 식품위생법 시행령 | 2026-08-18 | 대통령령 제36593호, 2026. 8. 18., 일부개정 | 2026-11-30 |
 | FSA-R | 식품위생법 시행규칙 | 2026-09-01 | 총리령 제2150호, 2026. 9. 1., 일부개정 | 2026-11-30 |
+| HAG | 학원의 설립ㆍ운영 및 과외교습에 관한 법률 | 2026-10-01 | 법률 제21501호, 2026. 3. 31., 일부개정 | 2026-11-30 |
+| PHA | 공중위생관리법 | 2026-11-12 | 법률 제21098호, 2025. 11. 11., 일부개정 | 2026-11-30 |
+| TPA | 관광진흥법 | 2026-10-29 | 법률 제21584호, 2026. 4. 28., 일부개정 | 2026-11-30 |
+| CIA | 건설산업기본법 | 2025-11-27 | 법률 제21034호, 2025. 8. 26., 일부개정 | 2026-11-30 |
+| CIA-D | 건설산업기본법 시행령 | 2026-06-23 | 대통령령 제36437호, 2026. 6. 23., 일부개정 | 2026-11-30 |
+| TRA | 화물자동차 운수사업법 | 2026-07-01 | 법률 제21711호, 2026. 5. 29., 일부개정 | 2026-11-30 |
+| LFA | 물류시설의 개발 및 운영에 관한 법률 | 2026-01-02 | 법률 제21065호, 2025. 10. 1., 타법개정 | 2026-11-30 |
+| CSP | 아동ㆍ청소년의 성보호에 관한 법률 | 2026-10-02 | 법률 제22027호, 2026. 9. 29., 일부개정 | 2026-11-30 |
 
 ## 2. 규칙 요약
 
-법정 50개 · 권장 5개
+법정 63개 · 권장 5개
 
 ### 사업자등록 (1)
 
@@ -51,11 +60,21 @@
 | CORP-001 | 정관·주주총회 의사록·주주명부 비치 | 조건부 법정의무 | 보완 | (stage in [operating,closing] AND entity eq stock) | — | — | 상법 제396조 ① `d8cc891f` | — | verified · 원문대조 2026-11-30 · 승인 미수행 |
 | CORP-002 | 등기사항 변경 시 변경등기 | 조건부 법정의무 | 우선 | (entity eq stock AND registryChange eq yes) | — | — | 상법 제317조 ④ `8bad911d`<br>상법 제183조 `a2fc090c` | 변경 사유가 생긴 날부터 본점 소재지 2주 이내 | verified · 원문대조 2026-11-30 · 승인 미수행 |
 
-### 업종 인허가 (1)
+### 업종 인허가 (11)
 
 | ID | 의무 | 성격 | 우선 | 적용 조건 | 확인 필요 조건 | 예외 | 근거(원문 해시 앞 8자리) | 법정 기한 | 상태 |
 |---|---|---|---|---|---|---|---|---|---|
 | FOOD-001 | 식품 영업신고 | 조건부 법정의무 | 긴급 | (industry in [food_service,food_mfg] AND foodType in [rest_light,rest_general,bakery,instant]) | (industry in [food_service,food_mfg] AND foodType in [factory,other,unknown]) — 식품제조·가공업은 등록, 일부 영업은 허가 대상이에요. 업종을 확인해야 해요(식품위생법 제37조). | — | 식품위생법 제37조 ④ `903a566a`<br>식품위생법 시행령 제25조 ① `817c6ffe` | — | verified · 원문대조 2026-11-30 · 승인 미수행 |
+| EDU-001 | 학원 설립·운영 등록 | 조건부 법정의무 | 긴급 | (industry eq education AND eduType eq academy) | (industry eq education AND eduType in [other,unknown]) — 학원법상 학원·교습소·개인과외 중 무엇에 해당하는지에 따라 등록·신고가 달라요(학원법 제2조). | — | 학원의 설립ㆍ운영 및 과외교습에 관한 법률 제6조 ①④ `f2225de1`<br>학원의 설립ㆍ운영 및 과외교습에 관한 법률 제2조 1호 `d4997f58` | — | verified · 원문대조 2026-11-30 · 승인 미수행 |
+| EDU-002 | 교습소 설립·운영 신고 | 조건부 법정의무 | 긴급 | (industry eq education AND eduType eq tutoring_room) | — | — | 학원의 설립ㆍ운영 및 과외교습에 관한 법률 제14조 ①⑤⑦ `f288f526` | — | verified · 원문대조 2026-11-30 · 승인 미수행 |
+| EDU-003 | 개인과외교습자 신고 | 조건부 법정의무 | 긴급 | (industry eq education AND eduType eq private_tutor) | — | — | 학원의 설립ㆍ운영 및 과외교습에 관한 법률 제14조의2 ①⑤⑩ `8ec5e247` | — | verified · 원문대조 2026-11-30 · 승인 미수행 |
+| SVC-001 | 공중위생영업 신고(미용·이용·세탁·숙박 등) | 조건부 법정의무 | 긴급 | ((industry eq general_service AND svcType in [beauty,barber,laundry,cleaning,bath]) OR (industry eq tourism_lodging AND lodgingType eq lodging)) | ((industry eq general_service AND svcType eq unknown) OR (industry eq tourism_lodging AND lodgingType in [tourist_hotel,minbak,other,unknown])) — 관광호텔·민박은 관광진흥법·농어촌정비법 등 다른 법의 등록·신고 대상일 수 있어 업종 확인이 필요해요(공중위생관리법 제2조). | — | 공중위생관리법 제3조 ①② `a5c0dfd4`<br>공중위생관리법 제2조 ① `0a000877` | — | verified · 원문대조 2026-11-30 · 승인 미수행 |
+| SVC-003 | 이용사·미용사 면허 | 조건부 법정의무 | 긴급 | (industry eq general_service AND svcType in [beauty,barber]) | — | — | 공중위생관리법 제8조 ①② `408a38ff`<br>공중위생관리법 제6조 `6eab3c33` | — | verified · 원문대조 2026-11-30 · 승인 미수행 |
+| TOUR-001 | 관광사업 등록(여행업·관광숙박업 등) | 조건부 법정의무 | 긴급 | (industry eq tourism_lodging AND lodgingType in [tourist_hotel,travel]) | (industry eq tourism_lodging AND lodgingType in [minbak,other,unknown]) — 외국인관광 도시민박업 등은 관광진흥법상 지정, 농어촌민박은 농어촌정비법상 신고 대상이라 따로 확인해야 해요. | — | 관광진흥법 제4조 ①③④ `307246a0`<br>관광진흥법 제3조 ① `326b0f0a` | — | verified · 원문대조 2026-11-30 · 승인 미수행 |
+| CON-001 | 건설업 등록 | 조건부 법정의무 | 긴급 | (industry eq construction AND constructionType eq registered) | (industry eq construction AND constructionType eq unknown) — 1건 공사예정금액과 공사 종류에 따라 등록이 필요한지 달라져요(건설산업기본법 시행령 제8조). | — | 건설산업기본법 제9조 ① `4bb841e1`<br>건설산업기본법 시행령 제8조 ① `13ae5b52` | — | verified · 원문대조 2026-11-30 · 승인 미수행 |
+| LOG-001 | 화물자동차 운송사업 허가 | 조건부 법정의무 | 긴급 | (industry eq logistics AND logisticsType eq truck) | (industry eq logistics AND logisticsType in [delivery,other,unknown]) — 자기 화물차로 운임을 받고 배송하면 운송사업 허가 대상일 수 있어요. 운송가맹사업 허가를 받았으면 별도 허가가 필요 없어요(화물자동차 운수사업법 제3조). | — | 화물자동차 운수사업법 제3조 ①⑨ `8477abe8` | — | verified · 원문대조 2026-11-30 · 승인 미수행 |
+| LOG-002 | 화물자동차 운송주선사업 허가 | 조건부 법정의무 | 긴급 | (industry eq logistics AND logisticsType eq broker) | — | — | 화물자동차 운수사업법 제24조 ①⑥ `e5449dd2` | — | verified · 원문대조 2026-11-30 · 승인 미수행 |
+| LOG-003 | 물류창고업 등록 | 조건부 법정의무 | 우선 | (industry eq logistics AND logisticsType eq warehouse_large) | — | — | 물류시설의 개발 및 운영에 관한 법률 제21조의2 ①②④ `404fb5f2` | — | verified · 원문대조 2026-11-30 · 승인 미수행 |
 
 ### 세무회계 (8)
 
@@ -70,7 +89,7 @@
 | TAX-007 | 장부 비치·기록 | 조건부 법정의무 | 보완 | stage in [operating,closing] | — | — | 소득세법 제160조 ① `e2cde68e`<br>법인세법 제112조 `2250b2ac` | — | verified · 원문대조 2026-11-30 · 승인 미수행 |
 | TAX-008 | 장부·증빙 5년 보존 | 조건부 법정의무 | 보완 | stage in [operating,closing] | — | — | 국세기본법 제85조의3 ①·② `9e97edce` | — | verified · 원문대조 2026-11-30 · 승인 미수행 |
 
-### 인사노무 (8)
+### 인사노무 (9)
 
 | ID | 의무 | 성격 | 우선 | 적용 조건 | 확인 필요 조건 | 예외 | 근거(원문 해시 앞 8자리) | 법정 기한 | 상태 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -82,6 +101,7 @@
 | HR-017 | 장애인 의무고용 | 조건부 법정의무 | 보완 | employees gte 50 | — | — | 장애인고용촉진 및 직업재활법 제28조 ① `e879eb14` | — | verified · 원문대조 2026-11-30 · 승인 미수행 |
 | HR-018 | 장애인 고용부담금 신고·납부 | 조건부 법정의무 | 보완 | employees gte 100 | — | — | 장애인고용촉진 및 직업재활법 제33조 ① `60629867` | — | verified · 원문대조 2026-11-30 · 승인 미수행 |
 | REC-005 | 기본 인사규정 마련(10명 미만) | 경영 권장 | 개선 | (employees gte 1 AND employees lt 10) | — | — | 경영 권장(상시 10명 미만은 취업규칙 작성·신고 의무 대상이 아님). | — | verified · 원문대조 — · 승인 미수행 |
+| EDU-004 | 강사·직원 성범죄 경력 조회 | 조건부 법정의무 | 우선 | (industry eq education AND ((eduType eq academy AND eduMinors eq yes) OR eduType in [tutoring_room,private_tutor]) AND (employees gte 1 OR freelancers eq yes)) | (industry eq education AND eduType eq academy AND eduMinors eq unknown) — 유아·초중고생을 가르치는 학원이면 성범죄 경력 조회 대상이에요(청소년성보호법 제56조). | — | 아동ㆍ청소년의 성보호에 관한 법률 제56조 ①⑤ `899cc4e4` | — | verified · 원문대조 2026-11-30 · 승인 미수행 |
 
 ### 급여·사회보험 (8)
 
@@ -107,7 +127,7 @@
 | HR-012 | 직장 내 성희롱 예방교육(연 1회) | 조건부 법정의무 | 보완 | employees gte 1 | — | familyOnly eq yes→not_applicable | 남녀고용평등과 일ㆍ가정 양립 지원에 관한 법률 제13조 ①·② `bbf1a095`<br>남녀고용평등과 일ㆍ가정 양립 지원에 관한 법률 시행령 제2조 ① `30eaaff9`<br>남녀고용평등과 일ㆍ가정 양립 지원에 관한 법률 시행령 제3조 `1cab443c` | — | verified · 원문대조 2026-11-30 · 승인 미수행 |
 | HR-013 | 장애인 인식개선 교육(연 1회) | 조건부 법정의무 | 보완 | employees gte 1 | — | — | 장애인고용촉진 및 직업재활법 제5조의2 ①·② `c449284a`<br>장애인고용촉진 및 직업재활법 시행령 제5조의2 ①·④ `a109f442` | — | verified · 원문대조 2026-11-30 · 승인 미수행 |
 
-### 산업안전·보건 (5)
+### 산업안전·보건 (6)
 
 | ID | 의무 | 성격 | 우선 | 적용 조건 | 확인 필요 조건 | 예외 | 근거(원문 해시 앞 8자리) | 법정 기한 | 상태 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -116,13 +136,15 @@
 | SAF-003 | 산업안전보건법 요지 게시 | 조건부 법정의무 | 개선 | (employees gte 1 AND NOT industry in [it_saas,professional_service,education]) | (employees gte 1 AND industry in [it_saas,professional_service,education]) — 업종·규모에 따라 산업안전보건법 일부 규정이 적용 제외될 수 있어요(시행령 별표 1, 이 앱에서 미대조). | — | 산업안전보건법 제34조 `5f460c33` | — | verified · 원문대조 2026-11-30 · 승인 미수행 |
 | SAF-004 | 중대재해처벌법 안전보건 확보의무 | 조건부 법정의무 | 우선 | employees gte 5 | — | — | 중대재해 처벌 등에 관한 법률 제3조 `81d2eaaf`<br>중대재해 처벌 등에 관한 법률 제4조 ① `457f6ade` | — | verified · 원문대조 2026-11-30 · 승인 미수행 |
 | SAF-005 | 안전관리자·보건관리자 선임 | 적용 확인 필요 | 보완 | employees gte 50 | employees gte 50 — 선임 대상 업종·인원 기준은 산업안전보건법 시행령 별표 3·5에서 정해져요(이 앱에서 미대조). | — | 산업안전보건법 제17조 ①·② `ea1c9342` | — | verified · 원문대조 2026-11-30 · 승인 미수행 |
+| CON-002 | 건설업 기초안전보건교육 이수 확인 | 조건부 법정의무 | 우선 | (industry eq construction AND employees gte 1 AND dayLabor eq yes) | (industry eq construction AND employees gte 1 AND dayLabor eq unknown) — 건설 일용근로자를 채용하면 기초안전보건교육 이수를 확인해야 해요(산업안전보건법 제31조). | — | 산업안전보건법 제31조 ① `5aa1742c` | — | verified · 원문대조 2026-11-30 · 승인 미수행 |
 
-### 위생·식품 (2)
+### 위생·식품 (3)
 
 | ID | 의무 | 성격 | 우선 | 적용 조건 | 확인 필요 조건 | 예외 | 근거(원문 해시 앞 8자리) | 법정 기한 | 상태 |
 |---|---|---|---|---|---|---|---|---|---|
 | FOOD-002 | 식품위생교육(신규·매년) | 조건부 법정의무 | 우선 | (industry in [food_service,food_mfg] AND foodType in [rest_light,rest_general,bakery,instant]) | (industry in [food_service,food_mfg] AND foodType in [factory,other,unknown]) — 교육 대상 영업자는 대통령령으로 정해져요 — 업종 확인 필요. | — | 식품위생법 제41조 ①·② `c4b37297` | — | verified · 원문대조 2026-11-30 · 승인 미수행 |
 | FOOD-003 | 영업자·종업원 건강진단(보건증) | 조건부 법정의무 | 긴급 | (industry in [food_service,food_mfg] AND foodType in [rest_light,rest_general,bakery,instant,factory]) | (industry in [food_service,food_mfg] AND foodType in [other,unknown]) — 건강진단 대상자는 총리령으로 정해져요 — 업무 내용 확인 필요. | — | 식품위생법 제40조 ① `4b761e30`<br>식품위생법 시행규칙 제49조 ①·② `1f264cf1` | — | verified · 원문대조 2026-11-30 · 승인 미수행 |
+| SVC-002 | 공중위생영업자 위생교육(영업 전·매년) | 조건부 법정의무 | 우선 | ((industry eq general_service AND svcType in [beauty,barber,laundry,cleaning,bath]) OR (industry eq tourism_lodging AND lodgingType eq lodging)) | — | — | 공중위생관리법 제17조 ①②③ `63f1a5ce` | — | verified · 원문대조 2026-11-30 · 승인 미수행 |
 
 ### 개인정보 (6)
 
@@ -193,3 +215,9 @@
 - **PRV-004** 제31조① 단서의 종업원 수·매출액 기준 예외는 판정하지 않음.
 - **ECOM-001** 면제 기준(고시)은 확인 필요로만 처리.
 - **FOOD-001** 건축물 용도·소방·조례 요건은 판정하지 않음.
+- **EDU-001** 시설 기준·교습비 조정 기준·시도 조례는 판정하지 않음.
+- **EDU-004** 아동학대 범죄 전력 조회 등 다른 법의 조회 의무는 판정하지 않음.
+- **SVC-001** 업종별 시설 기준·건축물 용도는 판정하지 않음.
+- **TOUR-001** 관광편의시설업 지정·농어촌민박 신고는 판정하지 않음.
+- **CON-001** 업종별 등록기준(자본금·기술인력)은 판정하지 않음.
+- **LOG-001** 공급기준 고시·위수탁(지입) 계약은 판정하지 않음.

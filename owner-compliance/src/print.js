@@ -3,6 +3,7 @@ import { h } from './dom.js';
 import { TYPE_LABEL, PRIORITY_LABEL, DOMAINS } from './model.js';
 import { donut, donutLegend, domainBars, legendRow, growthBars } from './charts.js';
 import { CONTACT, PRODUCT, SCOPE } from './site.js';
+import { REDIAGNOSE_DAYS } from './history.js';
 
 const td = (v, cls) => h('td', { class: cls || null }, v);
 const th = (v, cls) => h('th', { scope: 'col', class: cls || null }, v);
@@ -25,7 +26,8 @@ function detailCard(x, n) {
       row('근거', x.sources.map((src) => `${src.law} ${src.article}`).join(', ')))));
 }
 
-export function renderReport(model) {
+export function renderReport(model, extras = {}) {
+  const cmp = extras.cmp; const sign = (n) => (n > 0 ? `+${n}` : `${n}`);
   const c = model.counts; const pre = model.mode === 'pre';
   const legal = model.items.filter((x) => x.legal && (x.outcome === 'applies' || x.outcome === 'review'));
   const guide = [...model.groups.urgent, ...model.groups.next, ...model.groups.check];
@@ -52,6 +54,7 @@ export function renderReport(model) {
     h('table', { class: 'p-table p-kpi' },
       h('thead', null, h('tr', null, [pre ? '개업 전 법정 항목(A)' : '적용 법정의무(A)', pre ? '준비 완료(C)' : '했어요(C)', '일부(P)', pre ? '아직' : '안 했어요', '모름·미응답(U)', '심화 미점검(D)', '적용 확인 필요', '경영 권장', '앞으로 생길 의무'].map((t) => th(t, 'numeric')))),
       h('tbody', null, h('tr', null, [c.A, c.C, c.P, c.N, c.U, c.D, c.review, c.recommended, c.upcoming].map((v) => td(`${v}건`, 'numeric'))))),
+    cmp ? h('p', { class: 'p-small p-cmp' }, h('b', null, `지난 진단(${cmp.prevDate}) 대비: `), `이행확인율 ${cmp.delta.confirm === null ? 'N/A' : `${sign(cmp.delta.confirm)}%p`} · 했어요 ${sign(cmp.delta.C)}건 · 안 했어요 ${sign(cmp.delta.N)}건 · 적용 의무 ${sign(cmp.delta.A)}건`, cmp.improved.length ? ` · 새로 이행 확인 ${cmp.improved.length}건` : '', cmp.worse.length ? ` · 나빠진 항목 ${cmp.worse.length}건: ${cmp.worse.slice(0, 6).join(', ')}${cmp.worse.length > 6 ? ' 외' : ''}` : '') : null,
     h('h2', { class: 'p-h3' }, '먼저 할 일'),
     model.highlights.length ? h('ol', { class: 'p-list' }, model.highlights.map((x) => h('li', null, h('b', null, `[${PRIORITY_LABEL[x.rule.priority]}] ${x.rule.title}`), ` — ${x.statusText}. ${x.rule.todo[0]}`, h('span', { class: 'p-ref' }, ` (${x.id})`))))
       : h('p', null, '긴급·우선 보완으로 분류된 항목이 없습니다.'),
@@ -115,12 +118,16 @@ export function renderReport(model) {
     model.upcoming.length ? [h('h2', { class: 'p-h3' }, '회사가 커지면 생기는 의무(현재 집계 제외)'),
       h('div', { class: 'chart' }, growthBars(model)),
       h('table', { class: 'p-table' }, h('thead', null, h('tr', null, th('시점'), th('새로 생기는 의무'))),
-        h('tbody', null, model.upcoming.map((s) => h('tr', { class: 'short-row' }, td(s.label), td(s.items.map((x) => x.rule.title).join(', '))))))] : null));
+        h('tbody', null, model.upcoming.map((s) => h('tr', { class: 'short-row' }, td(s.label), td(s.items.map((x) => x.rule.title).join(', '))))))] : null,
+    extras.next?.length ? h('div', { class: 'p-keep' }, h('h2', { class: 'p-h3' }, '이어서 하면 좋은 진단(BECONIC 31)'),
+      h('table', { class: 'p-table p-next' }, h('thead', null, h('tr', null, th('진단'), th('추천 이유'), th('주소'))),
+        h('tbody', null, extras.next.map((n) => h('tr', { class: 'short-row' }, td(h('b', null, n.name)), td(n.why), td(n.url, 'url'))))),
+      extras.rediagnose ? h('p', { class: 'p-small' }, h('b', null, `재진단 권장일 ${extras.rediagnose}`), ` — ${REDIAGNOSE_DAYS}일 뒤 같은 조건으로 다시 진단해 변화를 확인하세요(권장 주기이며 법정 주기가 아닙니다). 직원 수·업종·판매 방식이 바뀌면 바로 다시 진단하세요.`) : null) : null));
 
   // 6. 실행 로드맵(상세)
   doc.append(h('section', { class: 'p-sec p-flow long-section' },
     h('h2', { class: 'p-h2' }, '6. 실행 로드맵(상세)'),
-    h('p', { class: 'p-small' }, '시기는 권장 실행 시점입니다. ⚖ 표시는 법에 정해진 기한이며 권장 시기보다 우선합니다.'),
+    h('p', { class: 'p-small' }, '먼저·다음·그다음은 우선순위에 따른 실행 순서이며 날짜 약속이 아닙니다. ⚖ 표시는 법에 정해진 기한이며 순서보다 우선합니다.'),
     model.roadmap.map((col) => h('div', { class: 'p-road' },
       h('h3', { class: 'p-h3' }, `${col.label} · ${col.items.length}건`, h('small', null, ` — ${col.note}`)),
       col.extra ? h('p', { class: 'p-small' }, `+ ${col.extra} — 결과 화면의 "심화 점검 이어서 하기"에서 답하면 반영됩니다.`) : null,
@@ -142,7 +149,7 @@ export function renderReport(model) {
     h('h3', { class: 'p-h3' }, '판단의 한계'),
     h('ul', { class: 'p-list' }, model.limits.map((t) => h('li', null, t))),
     h('h3', { class: 'p-h3' }, '개인정보 처리 안내'),
-    h('p', { class: 'p-small' }, '입력값은 이용자의 브라우저 안에서만 계산되며 서버로 전송되지 않습니다. 이 보고서에는 회사명(선택 입력) 외 개인 식별 정보가 포함되지 않습니다.'),
+    h('p', { class: 'p-small' }, '입력값은 이용자의 브라우저 안에서만 계산되며 서버로 전송되지 않습니다. 이 보고서에는 회사명(선택 입력) 외 개인 식별 정보가 포함되지 않습니다. 결과 기록(재진단 비교)은 대표님이 켠 경우에만 이 브라우저에 진단일·집계·의무별 상태만 남깁니다.'),
     h('p', { class: 'p-small' }, `${CONTACT.company} · ${CONTACT.address} · ${CONTACT.tel} · ${CONTACT.email} · ${CONTACT.site} · ${CONTACT.registration}`))));
   return doc;
 }

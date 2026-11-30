@@ -2,7 +2,7 @@
 import { judgeAll, evaluate, fieldsOf, isLegal, OUTCOME, EMPLOYEE_BANDS, T } from './engine.js';
 import { SCOPE } from './site.js';
 
-export const APP_VERSION = '0.3.1';
+export const APP_VERSION = '0.4.0';
 /** 업종별 이행 질문 문구 — 업종에 맞는 변형이 있으면 그 문장, 없으면 기본 문장(판정에는 영향 없음) */
 export function questionFor(rule, profile = {}) {
   const v = rule.question?.variants || {};
@@ -155,11 +155,11 @@ export function buildModel({ rules, rulesetVersion = null, questions, excerpts, 
 
   // 실행 로드맵 — 권장 실행 시기(법정기한과 다름). 검증된 법정기한은 항목에 따로 표시.
   const roadmap = [
-    { key: 'd7', label: '긴급 · 7일 안에', note: '영업·임금·보험처럼 바로 문제가 되는 항목', items: groups.urgent.filter((x) => x.rule.priority === 'P0') },
-    { key: 'd30', label: '30일 안에', note: '기한이 있는 법정 의무와 중요한 확인 사항', items: [...groups.urgent.filter((x) => x.rule.priority === 'P1'), ...groups.check.filter((x) => ['P0', 'P1'].includes(x.rule.priority))],
+    { key: 'd7', label: '먼저', note: '긴급 의무 중 안 했거나 일부만 한 항목 — 영업·임금·보험처럼 바로 문제가 되는 일', items: groups.urgent.filter((x) => x.rule.priority === 'P0') },
+    { key: 'd30', label: '다음', note: '우선 의무 보완과, 긴급·우선 의무 중 모르거나 적용 확인이 필요한 항목', items: [...groups.urgent.filter((x) => x.rule.priority === 'P1'), ...groups.check.filter((x) => ['P0', 'P1'].includes(x.rule.priority))],
       extra: groups.deep.length ? `심화 점검: 남은 법정의무 ${groups.deep.length}개 답하기` : null },
-    { key: 'd90', label: '90일 안에', note: '나머지 법정 보완과 확인 사항', items: [...groups.next, ...groups.check.filter((x) => ['P2', 'P3'].includes(x.rule.priority))] },
-    { key: 'm12', label: '12개월 안에', note: '경영 권장 과제와 연 1회 재점검', items: groups.recommended.filter((x) => x.status !== 'done') }
+    { key: 'd90', label: '그다음', note: '나머지 법정 의무 보완과 확인 사항', items: [...groups.next, ...groups.check.filter((x) => ['P2', 'P3'].includes(x.rule.priority))] },
+    { key: 'm12', label: '틈틈이', note: '경영 권장 과제(법정 의무 아님)와 연 1회 재점검', items: groups.recommended.filter((x) => x.status !== 'done') }
   ];
 
   const band = EMPLOYEE_BANDS[profile.employees];
@@ -175,7 +175,9 @@ export function buildModel({ rules, rulesetVersion = null, questions, excerpts, 
   const stale = staleDays !== null && staleDays > STALE_DAYS;
   const staleNote = stale ? `법령 기준일(${baseDate})로부터 ${staleDays}일이 지났어요. 그 사이 법령이 바뀌었을 수 있으니 공식 원문을 함께 확인하세요.` : null;
   if (stale) limits.unshift(staleNote);
-  const licenseGap = profile.industry && profile.industry !== 'unknown' && !licenseCoveredIndustries(rules).has(profile.industry);
+  // 업종 인허가 미판정 안내: 인허가 규칙이 없는 업종이거나, 세부 형태가 '기타' 등이라 이 회사에 걸린 인허가 항목(적용·확인 필요)이 하나도 없을 때
+  const licenseHit = items.some((x) => x.rule.domain === 'license' && x.rule.id !== 'REG-001' && x.outcome !== OUTCOME.NOT_APPLICABLE);
+  const licenseGap = Boolean(profile.industry && profile.industry !== 'unknown' && (!licenseCoveredIndustries(rules).has(profile.industry) || !licenseHit));
   if (licenseGap) {
     const label = questions.find((q) => q.id === 'industry')?.options.find((o) => o.value === profile.industry)?.label || profile.industry;
     limits.unshift(`선택하신 업종(${label})에만 해당하는 인허가·등록·신고 요건(취급 품목·시설별 포함)은 이번 버전에서 판정하지 않았어요. 결과에 인허가 항목이 없어도 필요 없다는 뜻이 아니니 관할 기관에 확인하세요.`);

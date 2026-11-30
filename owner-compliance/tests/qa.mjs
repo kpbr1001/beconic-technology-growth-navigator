@@ -265,6 +265,61 @@ await step('이행 점검: 클릭하면 다음 미응답 문항으로 이동, �
   assert(!errors.length, errors.join('|')); await ctx.close();
 });
 
+await step('업종 세부 질문: 교육 → 학원 형태·유아 교습 질문이 나오고 문항 수 안내가 바뀜', async () => {
+  const { page, ctx, errors } = await openWith(browser, BASE, { profile: { stage: 'operating', entity: 'individual' }, answers: {}, hash: 'step/1', width: 390 });
+  const before = await page.locator('.q-count').innerText();
+  await page.locator('input[name="q-industry"][value="education"]').check();
+  await page.waitForSelector('#fs-eduType');
+  await page.locator('input[name="q-eduType"][value="academy"]').check();
+  await page.waitForSelector('#fs-eduMinors');
+  const after = await page.locator('.q-count').innerText();
+  assert(before !== after && /이행 점검 기본 \d+개/.test(after), `문항 수 안내 갱신: ${before} → ${after}`);
+  assert(await page.locator('#fs-svcType').count() === 0, '다른 업종 질문 숨김');
+  assert(await noHScroll(page), '가로 스크롤');
+  assert(!errors.length, errors.join('|')); await ctx.close();
+});
+
+await step('홈: 다른 도구 비교표(창업 준비 가이드 새 창 링크), 모바일 카드형', async () => {
+  const { page, ctx } = await fresh(390);
+  assert(await page.locator('#cmp-title').count() === 1, '비교 섹션');
+  const a = page.locator('.cmp-table a[href^="https://beconic-diagnosis-pre-startup"]');
+  assert(await a.getAttribute('target') === '_blank' && (await a.getAttribute('rel')).includes('noopener'), '새 창·noopener');
+  assert(await page.locator('.cmp-table thead').evaluate((el) => el.getBoundingClientRect().height <= 1), '모바일에서 표 머리 숨김(카드형)');
+  assert(await noHScroll(page), '가로 스크롤'); await ctx.close();
+});
+
+await step('결과: 다음 진단 추천·MATCH 링크(입력값 미전달)·재진단 기록 비교·일정 파일', async () => {
+  const answers = answersFor(ids, ['no']);
+  const { page, ctx, errors } = await openWith(browser, BASE, { profile: PROFILES.rest3, answers });
+  const codes = await page.$$eval('.next-grid a', (els) => els.map((e) => e.dataset.next));
+  assert(JSON.stringify(codes) === JSON.stringify(['L1', 'M6', 'MATCH']), `추천 ${codes}`);
+  const hrefs = await page.$$eval('.next-grid a, a[href*="grant-matching"]', (els) => els.map((e) => [e.href, e.target, e.rel]));
+  assert(hrefs.every(([u, t, r]) => u.startsWith('https://') && t === '_blank' && r.includes('noopener')), '새 창·noopener');
+  assert(hrefs.every(([u]) => !decodeURIComponent(u).includes('가상')), '회사명 미전달');
+  // 기록 켜기 → 지난 기록과 비교
+  await page.evaluate(() => localStorage.setItem('beconic-l4-history-v1', JSON.stringify({ on: true, list: [] })));
+  await page.locator('input[data-act="toggle-history"]').check();
+  await page.waitForTimeout(150);
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('beconic-l4-history-v1')));
+  assert(stored.on && stored.list.length === 1 && !JSON.stringify(stored).includes('가상 식당'), '기록 1건·회사명 없음');
+  // 90일 전 기록을 넣고 다시 열면 비교가 보임
+  const prev = { ...stored.list[0], date: '2026-09-01', counts: { ...stored.list[0].counts, C: 0 }, confirm: 0, status: Object.fromEntries(Object.keys(stored.list[0].status).map((k) => [k, 'no'])) };
+  await page.evaluate((v) => localStorage.setItem('beconic-l4-history-v1', JSON.stringify(v)), { on: true, list: [prev] });
+  await page.reload(); await page.waitForFunction(() => document.getElementById('app').getAttribute('aria-busy') === 'false');
+  assert((await page.locator('.hist-lead').innerText()).includes('2026-09-01'), '지난 진단 날짜');
+  // 끄면 바로 삭제
+  await page.locator('input[data-act="toggle-history"]').uncheck(); await page.waitForTimeout(150);
+  assert(await page.evaluate(() => localStorage.getItem('beconic-l4-history-v1')) === null, '끄면 삭제');
+  // 재진단 일정 파일
+  await page.evaluate(() => { const o = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function c() { if (this.dataset.ics) window.__ics = this.download; return o.call(this); }; });
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act="ics"]')]);
+  const name = await page.evaluate(() => window.__ics);
+  assert(/^대표님필수의무체크_재진단_\d{4}-\d{2}-\d{2}\.ics$/.test(name), `ics 이름 ${name}`);
+  const body = readFileSync(await dl.path(), 'utf8'); assert(body.includes('BEGIN:VEVENT') && !body.includes('가상'), 'ics 내용');
+  assert(await noHScroll(page), '가로 스크롤');
+  assert(!errors.length, errors.join('|')); await ctx.close();
+});
+
 await step('질문 문구: 일반 직원 질문은 긍정형, 부정형 의무 질문 없음', async () => {
   const fam = questions.find((q) => q.id === 'familyOnly');
   assert(fam.label === '가족이 아닌 일반 직원이 있나요?' && fam.options[0].value === 'no' && fam.options[0].label === '있어요', '일반 직원 질문');

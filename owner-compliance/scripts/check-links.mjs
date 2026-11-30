@@ -3,6 +3,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { TOOLS } from '../src/beconic31.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const { rules } = JSON.parse(readFileSync(join(ROOT, 'data/rules/rules.json'), 'utf8'));
@@ -12,6 +13,7 @@ const add = (u, where) => { if (!urls.has(u)) urls.set(u, new Set()); urls.get(u
 rules.forEach((r) => r.links.forEach((l) => add(l.url, `${r.id} ${l.label}`)));
 Object.values(ex.excerpts).forEach((e) => add(e.url, `조문 ${e.sourceId}:${e.article}`));
 ['https://www.beconic.kr', 'https://labor.moel.go.kr/jido/self-check.do'].forEach((u) => add(u, '화면 고정 링크'));
+Object.values(TOOLS).forEach((t) => add(t.url, `BECONIC 31 ${t.code}`));
 
 async function probe(u) {
   for (const method of ['HEAD', 'GET']) {
