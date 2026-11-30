@@ -1,7 +1,7 @@
 # PLAN — BECONIC L4 대표님 필수의무 체크 (확정본)
 
 - 작성 2026-11-30 · Gate A 승인: 2026-11-30 대표(“권장안으로 진행. 인원은 300명까지”)
-- 상태: **운영 배포(2026-11-30, v0.2.0)** — https://beconic-diagnosis-owner-compliance.netlify.app · 대표 요청으로 배포(전문가 검토 미수행 상태 표기 유지)
+- 상태: **운영 배포(2026-11-30, v0.2.0)·main 자동 배포** — https://beconic-diagnosis-owner-compliance.netlify.app · 대표 요청으로 배포(전문가 검토 미수행 상태 표기 유지)
 
 ## 1. 승인 결정
 | # | 결정 | 승인 내용 |

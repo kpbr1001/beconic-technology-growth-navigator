@@ -1,15 +1,21 @@
 # DEPLOY — GitHub·Netlify 배포 안내
 
 > **운영 배포 완료(2026-11-30, 대표 요청)** — https://beconic-diagnosis-owner-compliance.netlify.app
-> Netlify 프로젝트 `beconic-diagnosis-owner-compliance`(팀 kpbr1001). 현재는 **수동 배포**(Netlify MCP로 이 폴더를 업로드 → Netlify가 `npm run build`). 전문가 검토 전이라 화면·PDF에 "전문가 검토 미수행"을 표시해요.
+> Netlify 프로젝트 `beconic-diagnosis-owner-compliance`(팀 kpbr1001)가 GitHub 저장소와 연결돼 **main 병합 시 자동 배포**돼요(2026-11-30 연결, 첫 자동 배포 커밋 `19263f0`). 전문가 검토 전이라 화면·PDF에 "전문가 검토 미수행"을 표시해요.
 
-## 1. 배포 방법
-### 지금(수동)
-`owner-compliance/`에서 Netlify 배포 명령을 실행 → 빌드(`npm run build`) → `dist` 게시. main 병합만으로는 반영되지 않아요.
-### 자동 배포로 바꾸기(대표 작업, 권장)
-1. Netlify → `beconic-diagnosis-owner-compliance` → Site configuration → Build & deploy → **Link repository** → GitHub `kpbr1001/beconic-technology-growth-navigator`.
-2. **Base directory: `owner-compliance`**, Build command: `npm run build`, Publish directory: `owner-compliance/dist`(Base 기준 `dist`), Branch: `main`.
-3. 환경변수: **없음**(비밀값을 쓰지 않아요). 이후 PR마다 Deploy Preview, main 병합 시 운영 반영.
+## 1. 배포 방법(자동)
+| 항목 | 값 |
+|---|---|
+| 저장소 | `kpbr1001/beconic-technology-growth-navigator` |
+| Base directory | `owner-compliance` |
+| Build command | `npm run build` |
+| Publish directory | `owner-compliance/dist` (Base 기준 `dist`) |
+| 운영 브랜치 | `main` — 병합하면 운영 반영 |
+| 환경변수 | 없음(비밀값을 쓰지 않아요) |
+
+- PR을 열면 Deploy Preview가 만들어지고 CI(아래 3절)가 함께 돌아요. CI 통과 → main 병합 → 자동 운영 배포 순서예요.
+- 되돌리기: Netlify 배포 목록에서 이전 배포를 "Publish deploy"하거나, main에서 해당 커밋을 revert해요.
+- 법령 규칙을 긴급히 멈춰야 하면 해당 규칙 `status`를 `draft`로 바꿔 병합하면 다음 자동 배포부터 판정에서 빠져요.
 
 ### 주소 방식
 `/`, `/method`, `/step/1~3`, `/check`, `/extra`, `/result` — 주소에 `#` 없음. `netlify.toml`의 `/* → /index.html 200` 리다이렉트가 새로고침·직접 접속을 처리해요(실제 파일이 우선). 예전 `#/…` 주소로 들어오면 앱이 `#` 없는 주소로 바꿔 줘요.
@@ -17,6 +23,7 @@
 ## 2. 배포 후 확인(G8)
 - [x] `https://<사이트>/` 200, `/assets/og-owner-compliance-v2.png` 200 · `Content-Type: image/png` (2026-11-30)
 - [x] 응답 헤더 CSP·HSTS·nosniff·Referrer-Policy 적용 (2026-11-30)
+- [x] main 자동 배포 연결·첫 자동 배포 성공(커밋 `19263f0`, 2026-11-30)
 - [ ] 카카오 공유 디버거(https://developers.kakao.com/tool/debugger/sharing)에서 URL 입력 → 캐시 초기화 → 제목·설명·이미지 확인
 - [ ] 휴대폰 카카오톡으로 링크 전송 미리보기 실측(iOS·Android)
 - [ ] 결과 화면 공식 기관 링크(홈택스·4대보험·정부24 등) 실제 접속 확인 — 개발 환경에서는 일부 접속 불가였음

@@ -1,7 +1,7 @@
 # BECONIC L4 | 대표님 필수의무 체크
 
 우리 회사에 적용되는 법정의무(세무·노무·사회보험·인허가·안전·개인정보·전자상거래 등)를 찾고, 대표가 직접 이행 여부를 점검해 우선순위·실행 로드맵·근거 조문을 A4 보고서로 받는 자가진단 웹앱이에요.
-운영: 그로스벤처스 주식회사 · **운영 주소: https://beconic-diagnosis-owner-compliance.netlify.app** (2026-11-30 배포, v0.2.0)
+운영: 그로스벤처스 주식회사 · **운영 주소: https://beconic-diagnosis-owner-compliance.netlify.app** (v0.2.0 · main 병합 시 Netlify 자동 배포)
 
 - 계산은 모두 브라우저 안에서 해요. 서버·DB·AI·분석 도구 없음.
 - 주소에 `#`이 없는 경로(`/step/1`, `/result`)를 써요. Netlify가 모든 경로를 `index.html`로 돌려주고(netlify.toml), 로컬은 `npm run serve`(scripts/serve.mjs)가 같은 동작을 해요.
