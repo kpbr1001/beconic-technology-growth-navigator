@@ -2,7 +2,7 @@
 import { judgeAll, evaluate, fieldsOf, isLegal, OUTCOME, EMPLOYEE_BANDS, T } from './engine.js';
 import { SCOPE } from './site.js';
 
-export const APP_VERSION = '0.5.1';
+export const APP_VERSION = '0.5.2';
 /** 업종별 이행 질문 문구 — 업종에 맞는 변형이 있으면 그 문장, 없으면 기본 문장(판정에는 영향 없음) */
 export function questionFor(rule, profile = {}) {
   const v = rule.question?.variants || {};
