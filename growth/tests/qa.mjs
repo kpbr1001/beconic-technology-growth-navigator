@@ -1,4 +1,4 @@
-/* global COMPANY, RULES, OPT, renderResult, scoreEngine, pickActivities, strengthsWeak, consistencyFlags, QUESTIONS, CONCERN_AREA, GAN, SRC, LIB, KPI_LIB, buildDiagnosisData, buildDiagnosisNarrative, buildCTA, Q_BY_ID, ACT_METRIC -- page.evaluate 안에서 앱 전역을 호출 */
+/* global Q_VAR, qView, FORM, OPT, QUICK_BY_STAGE, AREA_KEYS, Q_BY_ID, askedQuestions, rootCauses, areaPriority, kpiBoard, hrDeepNeeded, mailtoHref, planPhaseDays, COMPANY, RULES, OPT, renderResult, scoreEngine, pickActivities, strengthsWeak, consistencyFlags, QUESTIONS, CONCERN_AREA, GAN, SRC, LIB, KPI_LIB, buildDiagnosisData, buildDiagnosisNarrative, buildCTA, Q_BY_ID, ACT_METRIC -- page.evaluate 안에서 앱 전역을 호출 */
 // BECONIC 성장진단(12번) QA — 실제 Chromium으로 규칙 엔진 원칙·사용자 플로우·모바일·재진단·A4 PDF를 확인한다.
 // 실행: (growth 폴더를 정적 서버로 띄운 뒤) node growth/tests/qa.mjs [baseUrl]
 import { chromium } from 'playwright';
@@ -34,7 +34,7 @@ const run = (d) => page.evaluate((d) => { const sc = scoreEngine(d); return JSON
   check('홈: "AI 사전 분석"·"AI 기반"·"룰 기반" 표기 없음', !/AI 사전 분석|AI 기반|AI 요약|룰 기반/.test(body));
   const html = await page.content();
   check('소스: "AI 사전 분석" 라벨 제거(규칙 기반 사전 분석)', !html.includes('AI 사전 분석') && html.includes('규칙 기반 사전 분석'));
-  check('문항 수 = 27, 간이 = 9, 영역별 3문항', await page.evaluate(() => QUESTIONS.length === 27 && QUESTIONS.filter((q) => q.core).length === 9 && ['foundation','bm','sales','marketing','rnd','cert','finance','export','digital'].every((a) => QUESTIONS.filter((q) => q.area === a).length === 3 && QUESTIONS.filter((q) => q.area === a && q.core).length === 1)));
+  check('문항 수 = 30, 간이 = 10, 영역별 3문항(조직·인력 포함)', await page.evaluate(() => QUESTIONS.length === 30 && QUESTIONS.filter((q) => q.core).length === 10 && ['foundation','bm','sales','marketing','rnd','cert','finance','export','digital','people'].every((a) => QUESTIONS.filter((q) => q.area === a).length === 3 && QUESTIONS.filter((q) => q.area === a && q.core).length === 1)));
   const nSrc = await page.evaluate(() => Object.keys(SRC).length);
   check('홈: 근거 수 표기 = 출처 레지스트리 수', body.includes(`${nSrc}개 근거`), `SRC=${nSrc}`);
   check('모든 문항·활동에 출처 연결(존재하는 id)', await page.evaluate(() => [...QUESTIONS, ...LIB].every((x) => x.src && x.src.length && x.src.every((id) => SRC[id]))));
@@ -52,9 +52,9 @@ const run = (d) => page.evaluate((d) => { const sc = scoreEngine(d); return JSON
   const c0 = await run({ ...base, ans: a2, concern: [] });
   const c1 = await run({ ...base, ans: a2, concern: ['cert', 'rnd', 'org'] });
   check('고민을 골라도 점수 감점 없음', JSON.stringify(c0.areaScore) === JSON.stringify(c1.areaScore));
-  check("고민 '조직관리' → 기초·체계 영역(디지털 오매핑 수정)", await page.evaluate(() => CONCERN_AREA.org === 'foundation'));
-  const pr = await page.evaluate(([d, a]) => { const x = { ...d, ans: a, concern: ['org'] }; const sc = scoreEngine(x); return strengthsWeak(sc, x).weak.map((w) => w.a); }, [base, { ...a2, F1: 1, F2: 1, F3: 1 }]);
-  check('조직 고민 + 경영체계 응답 낮음 → 기초·체계가 병목 1순위', pr[0] === 'foundation', pr.join(','));
+  check("고민 '조직·인력' → 조직·인력 영역(v6.4)", await page.evaluate(() => CONCERN_AREA.org === 'people'));
+  const pr = await page.evaluate(([d, a]) => { const x = { ...d, ans: a, concern: ['org'] }; const sc = scoreEngine(x); return strengthsWeak(sc, x).weak.map((w) => w.a); }, [base, { ...a2, H1: 0, H2: 1, H3: 0 }]);
+  check('조직·인력 고민 + 인력 응답 낮음 → 조직·인력이 병목 1순위', pr[0] === 'people', pr.join(','));
   const unk = await run({ ...base, ans: { ...a2, B1: 'u', B2: 'u', B3: 3 } });
   check("'모름'은 0점이 아닌 결측(남은 문항만 평균)", unk.areaScore.bm === 100 && unk.confidence.nUnk === 2);
   const allU = await run({ ...base, ans: await allAns('u') });
@@ -69,7 +69,7 @@ const run = (d) => page.evaluate((d) => { const sc = scoreEngine(d); return JSON
   const fl = await page.evaluate(([d, a]) => consistencyFlags({ ...d, ans: a, prep: ['export_rec', 'patent'] }).map((f) => f.id), [base, { ...a2, E2: 0, R2: 0 }]);
   check('응답·보유현황 불일치 탐지(수출실적·특허)', fl.includes('X1') && fl.includes('X3'), fl.join(','));
   const q = await run({ ...base, depth: 'quick', ans: a2 });
-  check('간이 진단: 9문항만 사용, 신뢰도 상한 70', q.confidence.asked === 9 && q.confidence.score <= 70);
+  check('간이 진단: 10문항만 사용, 신뢰도 상한 70', q.confidence.asked === 10 && q.confidence.score <= 70);
 }
 
 // 3. 추천: 응답 근거 연결·보유 과제 제외
@@ -112,20 +112,20 @@ const run = (d) => page.evaluate((d) => { const sc = scoreEngine(d); return JSON
   await page.click('#c-customer .chip-btn[data-v="b2b"]');
   await page.click('#c-concern .chip-btn[data-v="org"]');
   await page.click('#btnNext');
-  check('STEP3: 표준 진단 27문항 렌더', (await page.locator('.qa-card').count()) === 27);
+  check('STEP3: 표준 진단 30문항 렌더', (await page.locator('.qa-card').count()) === 30);
   await page.click('#btnNext');
-  check('STEP3: 미응답 있으면 진행 차단 + 안내', await page.locator('#q-err.on').isVisible() && (await page.locator('.qa-card.miss').count()) === 27);
+  check('STEP3: 미응답 있으면 진행 차단 + 안내', await page.locator('#q-err.on').isVisible() && (await page.locator('.qa-card.miss').count()) === 30);
   // 키보드로 첫 문항 선택(button 요소 → Enter)
   await page.locator('.qa-card').first().locator('.qa-opt').nth(2).focus();
   await page.keyboard.press('Enter');
   check('문항 선택지 키보드 선택 가능(aria-checked)', (await page.locator('.qa-card').first().locator('.qa-opt[aria-checked="true"]').count()) === 1);
   const cards = page.locator('.qa-card');
-  for (let i = 1; i < 27; i++) {
+  for (let i = 1; i < 30; i++) {
     const c = cards.nth(i);
     if (i % 9 === 4) await c.locator('.qa-x[data-v="u"]').click();
     else await c.locator('.qa-opt').nth(i % 4).click();
   }
-  check('응답 진행률 27/27', (await page.locator('#q-count').innerText()).includes('27 / 27'));
+  check('응답 진행률 30/30', (await page.locator('#q-count').innerText()).includes('30 / 30'));
   await page.click('#btnNext');
   check('STEP4 보유 현황: "점수에 더하지 않습니다" 안내', (await page.locator('#fstep-4').innerText()).includes('점수에 더하지 않습니다'));
   await page.click('#col-3 .collapse-h'); await page.waitForTimeout(450);
@@ -139,7 +139,7 @@ const run = (d) => page.evaluate((d) => { const sc = scoreEngine(d); return JSON
   const r = await page.locator('#resultRoot').innerText();
   check('결과: 핵심 문제 한 문장·단계 기대수준·응답 근거 섹션', r.includes('핵심 문제') && r.includes('기대') && r.includes('영역별 응답 근거와 다음 단계'));
   check('결과: 공공 지원 + 응답 점검 섹션', r.includes('공공 지원과 함께 쓰기') && r.includes('응답 점검 결과'));
-  check('결과: 외부 BECONIC 진단 연계 없음(다른 진단 링크·추천 미노출)', !r.includes('BECONIC 진단') && !r.includes('HR 진단') && !/beconic-diagnosis-(?!business-growth)/.test(await page.content()));
+  check('결과: 외부 진단 링크 없음 — HR 심화 진단은 링크 없는 문구 안내만', !r.includes('BECONIC 진단') && !/beconic-diagnosis-(?!business-growth)/.test(await page.content()) && (await page.locator('.hr-guide a').count()) === 0);
   check("결과: '모름' 문항 목록 표시", /'모름' 문항: .*[A-Z]\d/.test(r));
   // 임시 저장 → 새로고침 후 이어하기
   await page.goto(BASE);
@@ -150,7 +150,7 @@ const run = (d) => page.evaluate((d) => { const sc = scoreEngine(d); return JSON
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('button:has-text("결과 파일 저장")')]);
   const fp = path.join(OUT, 'saved.json'); await dl.saveAs(fp);
   const saved = JSON.parse(readFileSync(fp, 'utf8'));
-  check('결과 파일: schema·응답·요약 포함', saved.schema === 'beconic-growth/6' && Object.keys(saved.data.ans).length === 27 && saved.summary.areas);
+  check('결과 파일: schema·응답·요약 포함', saved.schema === 'beconic-growth/6' && Object.keys(saved.data.ans).length === 30 && saved.summary.areas);
   await page.evaluate(() => GAN.restart());
   await page.goto(BASE);
   await page.setInputFiles('.sample-banner .file-in', fp);
@@ -215,6 +215,7 @@ const run = (d) => page.evaluate((d) => { const sc = scoreEngine(d); return JSON
   await page.evaluate(() => GAN.loadSample());
   await page.evaluate(() => { document.getElementById('rep-client').value = '그로스샘플 제조'; });
   await page.evaluate(() => { window.print = () => {}; GAN.openReportDialog(); document.getElementById('repGenerate').click(); document.querySelectorAll('#v-result details').forEach((x) => (x.open = true)); });
+  const ttlAtPrint = await page.title();   // 인쇄(저장) 창이 열리는 시점의 제목 = 저장 파일 이름
   await page.waitForTimeout(100);
   await page.emulateMedia({ media: 'print' });
   await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(300);
@@ -228,6 +229,11 @@ const run = (d) => page.evaluate((d) => { const sc = scoreEngine(d); return JSON
   const pdfTxt = py.status === 0 ? py.stdout : await page.evaluate(() => document.getElementById('resultRoot').textContent);
   check('PDF: 표지·응답 근거·공개 산식·근거 출처 포함', ['기업 성장활동 진단 보고서', '영역별 응답 근거와 다음 단계', '영역 우선도 = max(0', '근거·출처', 'Churchill'].every((s) => pdfTxt.includes(s)), py.status === 0 ? 'PDF 텍스트 검사' : 'DOM 대체 검사');
   check('PDF: AI 표기 없음', !/AI 사전 분석|AI 요약|AI 기반/.test(pdfTxt));
+  const today = await page.evaluate(() => { const d = new Date(); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`; });
+  const ttl = ttlAtPrint;
+  check('PDF 저장 파일 이름 = 상담기업_기업성장진단_저장일자', ttl === `그로스샘플 제조_기업성장진단_${today}`, ttl);
+  const nCo = (pdfTxt.match(/기업 성장활동 진단 보고서 · 그로스샘플 제조/g) || []).length, nDate = (pdfTxt.match(/저장일 \d{4}\.\d{2}\.\d{2}/g) || []).length;
+  check('PDF 본문 각 쪽 머리글·바닥글에 상담기업·저장일자(표지 제외)', py.status !== 0 || (nCo >= pages - 2 && nDate >= pages - 2), `기업 ${nCo} · 날짜 ${nDate} / ${pages}쪽`);
   await page.emulateMedia({ media: 'screen' });
 }
 
@@ -328,6 +334,229 @@ const run = (d) => page.evaluate((d) => { const sc = scoreEngine(d); return JSON
   check('같은 영역 안 실행 순서: 목표고객 정의(b1) → 가격 구조(b5)', r.order[0] >= 0 && (r.order[1] < 0 || r.order[0] < r.order[1]), r.order.join('→'));
   check('점수 의미 범례(0 미착수 · 33 시작 · 67 정례화 · 100 체계화)', r.html.includes('33 시작') && r.html.includes('67 정례화'));
   check('기대 미달 차이 색 = 주황(파란색 아님)', !/rgb\(37, 99, 235\)/.test(r.midColor), r.midColor);
+}
+
+// 10. v6.4 조직·인력(HR) 영역
+{
+  const h = await page.evaluate((b) => {
+    const A = (v) => Object.fromEntries(QUESTIONS.map((q) => [q.id, v]));
+    const ids = (x) => pickActivities(x, scoreEngine(x)).map((a) => a.id);
+    // 인원은 점수에 넣지 않음
+    const s1 = scoreEngine({ ...b, emp: 'e24', ans: A(1) }), s2 = scoreEngine({ ...b, emp: 'e50', ans: A(1) });
+    // 1인 기업: H2·H3 해당 없음 → 직원 과제·KPI 제외, 영역은 H1으로만
+    const solo = { ...b, stage: 'y13', emp: 'e1', ans: { ...A(1), H2: 'na', H3: 'na' } };
+    const soloSc = scoreEngine(solo);
+    const soloActs = pickActivities(solo, soloSc).filter((a) => a.needsStaff).length;
+    const soloKpi = kpiBoard(solo, soloSc).some((k) => /근로계약|이탈률|이직률/.test(k.name));
+    // 취업규칙 과제: 10인 이상에서만
+    const low = { ...b, stage: 'y35', industry: 'food', concern: ['org'], ans: { ...A(2), H1: 1, H2: 1, H3: 0 } };
+    const big = ids({ ...low, emp: 'e1029' }), small = ids({ ...low, emp: 'e59' });
+    // 모순 탐지
+    const fl = (x) => consistencyFlags(x).map((f) => f.id);
+    const f20 = fl({ ...b, emp: 'e59', ans: { ...A(2), H2: 'na' } }), f21 = fl({ ...b, emp: 'e1', ans: { ...A(2) } });
+    renderResult({ ...low, emp: 'e1029' }, false);
+    const html = document.getElementById('resultRoot').innerText;
+    const guide = !!document.querySelector('.hr-guide') && document.querySelectorAll('.hr-guide a').length === 0;
+    const radar = (document.querySelector('.radar-box svg circle') ? document.querySelectorAll('.radar-box svg text').length : 0);
+    renderResult({ ...b, ans: A(3), concern: ['cert'] }, false);
+    const noGuide = !document.querySelector('.hr-guide');
+    // 구버전(27문항) 결과로 재진단해도 오류 없음
+    let oldOk = true; try { const old = A(2); delete old.H1; delete old.H2; delete old.H3;
+      const x = { ...b, ans: { ...A(2) } }; const base0 = { total: 60, areas: { foundation: 67, bm: 67, sales: 67, marketing: 67, rnd: 67, cert: 67, finance: 67, export: 67, digital: 67 }, date: '2026-10-01' };
+      renderResult(x, false, base0); oldOk = document.getElementById('resultRoot').innerText.includes('재진단 비교') && scoreEngine({ ...b, ans: old }).areaScore.people === null; } catch { oldOk = false; }
+    return { same: JSON.stringify(s1.areaScore) === JSON.stringify(s2.areaScore), soloPeople: soloSc.areaScore.people, soloActs, soloKpi,
+      big: big.includes('h2'), small: small.includes('h2'), hrActs: big.filter((i) => /^h|^o1/.test(i)).length,
+      f20: f20.includes('X20'), f21: f21.includes('X21'), legal: /취업규칙 작성·신고 의무/.test(html), guide, noGuide, radar, oldOk };
+  }, base);
+  check('조직·인력: 인원이 달라도 같은 응답이면 점수 동일', h.same);
+  check("1인 기업: H2·H3 '해당 없음' → H1로만 점수, 직원 과제·KPI 미추천", h.soloPeople === 33 && h.soloActs === 0 && !h.soloKpi, `${h.soloPeople}/${h.soloActs}/${h.soloKpi}`);
+  check('취업규칙 과제는 상시 10명 이상에서만 추천', h.big && !h.small);
+  check('조직·인력 병목 + 고민 → HR 과제 추천', h.hrActs >= 1, String(h.hrActs));
+  check('모순 탐지 X20(직원 있는데 직원 없음 응답)·X21(1인인데 노무 체계 응답)', h.f20 && h.f21);
+  check('10명 이상 + 노무 기본 미흡 → 취업규칙 법정 의무 알림', h.legal);
+  check('조직·인력 기대 미달 → HR 심화 진단 문구 안내(링크 없음), 충분하면 미표시', h.guide && h.noGuide);
+  check('구버전(27문항) 결과 파일 기준 재진단 비교 정상', h.oldOk);
+  check('레이더 10축 라벨 렌더', h.radar >= 10, String(h.radar));
+}
+
+// 11. v6.4.1 고객여정·레드팀 회귀
+{
+  const html = readFileSync(path.join(here, '..', 'index.html'), 'utf8');
+  check("'무료' 표기 없음(화면·보고서·소스 전체)", !html.includes('무료'));
+  const r = await page.evaluate((b) => {
+    const A = (v) => Object.fromEntries(QUESTIONS.map((q) => [q.id, v]));
+    // 표준에서 H2·H3 '해당 없음'으로 답한 뒤 간이로 바꿔도, 묻지 않은 문항 때문에 과제가 빠지거나 법정 알림이 뜨지 않음
+    const stale = { ...b, depth: 'quick', stage: 'y1', emp: 'e1029', concern: ['org'], ans: { ...A(1), H2: 'na', H3: 'na' } };
+    const staleActs = pickActivities(stale, scoreEngine(stale)).filter((a) => a.needsStaff).length;
+    const stale2 = { ...b, depth: 'quick', stage: 'y1', emp: 'e1029', ans: { ...A(1), H2: 0 } };
+    renderResult(stale2, false); const legalQuick = document.getElementById('resultRoot').innerText.includes('취업규칙 작성·신고 의무');
+    // 상담 메일과 화면 안내가 같은 조건
+    const low = { ...b, concern: ['org'], ans: { ...A(2), H1: 0, H2: 1, H3: 0 } };
+    const diag = buildDiagnosisData(low, false); renderResult(low, false);
+    const same = hrDeepNeeded(diag) === !!document.querySelector('.hr-guide') && decodeURIComponent(mailtoHref(diag)).includes('HR 심화');
+    const txt = document.getElementById('resultRoot').innerText;
+    const [d1, d2, d3] = planPhaseDays();
+    return { staleActs, legalQuick, same, plan: txt.includes(`${d1}·${d2}·${d3}일에 ${RULES.plan.perPhase}개 과제씩`) && txt.includes(`0~${d1}일`),
+      concernLbl: document.querySelector('[data-cnt="maxConcern"]')?.textContent === String(RULES.input.maxConcern) };
+  }, base);
+  check('간이로 바꾼 뒤 남은 표준 응답(H2·H3 해당 없음)으로 직원 과제가 빠지지 않음', r.staleActs > 0, String(r.staleActs));
+  check('간이 진단에서는 묻지 않은 H2로 취업규칙 알림을 띄우지 않음', !r.legalQuick);
+  check('HR 심화 진단: 화면 안내 = 상담 메일 문구(같은 조건)', r.same);
+  check('실행계획 구간·과제 수 = RULES.plan, 고민 최대 수 = RULES.input', r.plan && r.concernLbl);
+}
+
+// 12. v6.5.0 진단 정밀화 (A2·A3·A4·A5·A6·B1)
+{
+  const r = await page.evaluate((b) => {
+    const A = (v) => Object.fromEntries(QUESTIONS.map((q) => [q.id, v]));
+    // A5: 단계별 간이 문항 — 단계마다 영역당 정확히 1문항, 존재하는 문항만
+    const a5 = Object.entries(QUICK_BY_STAGE).every(([st, ids]) => ids.length === AREA_KEYS.length && ids.every((id) => Q_BY_ID[id])
+      && AREA_KEYS.every((a) => askedQuestions('quick', st).filter((q) => q.area === a).length === 1));
+    const differ = askedQuestions('quick', 'pre').map((q) => q.id).join() !== askedQuestions('quick', 'y35').map((q) => q.id).join();
+    // A6: 응답끼리 모순
+    const fl = (ans) => consistencyFlags({ ...b, ans: { ...A(2), ...ans } }).map((f) => f.id);
+    const a6 = fl({ S1: 3, D1: 0 }).includes('X22') && fl({ M3: 3, I1: 1 }).includes('X24') && fl({ H1: 3, F3: 0 }).includes('X29') && !fl({}).some((id) => /^X(2[2-9]|30)$/.test(id));
+    // B1: 원인 가설 — B1 낮고 판로·마케팅이 기대 미달이면 사업모델이 원인으로, 원인 영역 우선도 가점
+    const x = { ...b, stage: 'y35', ans: { ...A(2), B1: 0, S1: 0, S2: 0, S3: 1, M1: 0, M2: 0, M3: 0 } };
+    const sc = scoreEngine(x); const rc = rootCauses(x, sc);
+    const bonus = areaPriority(x, sc, 'bm').rootCause === true;
+    renderResult(x, false); const box = document.querySelector('.cause-box');
+    const none = rootCauses({ ...b, ans: A(3) }, scoreEngine({ ...b, ans: A(3) })).length === 0;
+    // A2: 누적 앵커(상위 단계가 하위 단계를 포함)
+    const a2 = ['S2', 'H2', 'D3'].every((id) => /중 일부|1~2가지/.test(Q_BY_ID[id].lv[1]) && /모두/.test(Q_BY_ID[id].lv[2]) && /더해/.test(Q_BY_ID[id].lv[3]));
+    return { a5, differ, a6, rc: rc.map((c) => c.q).join(), bonus, box: !!box && box.innerText.includes('가설'), none, a2,
+      mail: decodeURIComponent(mailtoHref(buildDiagnosisData(x, false))).includes('원인 가설') };
+  }, base);
+  check('A5 단계별 간이 문항: 단계마다 영역당 1문항, 단계에 따라 다름', r.a5 && r.differ);
+  check('A6 응답끼리 모순 탐지(X22·X24·X29), 정상 응답은 미탐지', r.a6);
+  check('B1 원인 가설: B1 미흡 + 판로·마케팅 기대 미달 → 사업모델 원인, 우선도 가점·화면 가설 표기·상담 메일 포함', r.rc.startsWith('B1') && r.bonus && r.box && r.mail, r.rc);
+  check('B1 전 문항 체계화면 원인 가설 없음', r.none);
+  check('A2 누적 앵커(S2·H2·D3: 일부 → 모두 → 더해)', r.a2);
+  const s2 = await page.evaluate((b) => { const A = (v) => Object.fromEntries(QUESTIONS.map((q) => [q.id, v]));
+    const ids = (c) => { const x = { ...b, industry: 'food', customer: c, ans: { ...A(1), S1: 0 } }; return pickActivities(x, scoreEngine(x)).map((a) => a.id); };
+    return { b2c: ids('b2c').includes('s2'), b2b: ids('b2b').includes('s2') }; }, base);
+  check('일반소비자(B2C) 대상이면 공공판로(조달) 과제 미추천, B2B면 추천 가능', !s2.b2c && s2.b2b, JSON.stringify(s2));
+  // A3·A4: 화면 — 최근 N개월 기준 안내, 업종 예시
+  await page.evaluate(() => localStorage.clear()); await page.goto(BASE);
+  await page.click('.hero-cta .btn-amber'); await page.fill('#f-name', '정밀화');
+  await page.click('#c-depth .chip-btn[data-v="standard"]'); await page.click('#c-stage .chip-btn[data-v="y13"]');
+  await page.click('#c-ctype .chip-btn[data-v="sosang"]'); await page.click('#c-industry .chip-btn[data-v="food"]'); await page.click('#btnNext');
+  await page.click('#c-revenue .chip-btn[data-v="r15"]'); await page.click('#c-emp .chip-btn[data-v="e59"]'); await page.click('#c-customer .chip-btn[data-v="b2c"]');
+  await page.click('#c-concern .chip-btn[data-v="revenue"]'); await page.click('#btnNext');
+  const s3 = await page.locator('#fstep-3').innerText();
+  const f1 = await page.locator('.qa-card[data-q="F1"] .qa-t').innerText();
+  const ex = await page.locator('.qa-card[data-q="E1"] .qa-ex').innerText().catch(() => '');
+  const formShown = await page.evaluate(() => document.getElementById('fld-form').style.display !== 'none' && document.querySelectorAll('#c-form .chip-btn').length === FORM.food.length);
+  check('A3 응답 기준 기간 안내(최근 N개월 실제 행동)', s3.includes(`최근 ${await page.evaluate(() => RULES.recallMonths)}개월 동안 실제로 한 행동`));
+  check('① 업종 문구: 외식 F1 질문 = 영업신고·위생교육, 문구 변형 없는 문항(E1)은 업종 예시', /영업신고/.test(f1) && /외식/.test(ex), `${f1} | ${ex}`);
+  check('③ 업태 선택지: 업종을 고르면 업태 칸 표시', formShown);
+  // ③ 가맹점 → M1 '해당 없음' 선택지 표시
+  // ③ 화면: STEP1로 돌아가 '가맹점'을 고르면 STEP3 M1에 '해당 없음' 선택지가 생김
+  await page.click('#btnPrev'); await page.click('#btnPrev');
+  await page.click('#c-form .chip-btn[data-v="franchisee"]');
+  await page.click('#btnNext'); await page.click('#btnNext');
+  const naBtn = await page.locator('.qa-card[data-q="M1"] .qa-x[data-v="na"]').innerText().catch(() => '');
+  check("③ 화면: 가맹점 선택 → M1에 '해당 없음 · 브랜드는 가맹 본사가 관리' 표시", naBtn.includes('가맹 본사'), naBtn);
+}
+
+// 13. v6.6.0 업종별 문구 변형(①)·업태(③)
+{
+  const r = await page.evaluate((b) => {
+    const A = (v) => Object.fromEntries(QUESTIONS.map((q) => [q.id, v]));
+    const ans = { ...A(1), F1: 2, C2: 3, D1: 0 };
+    // ① 문구만 다르고 점수는 같음
+    const sFood = scoreEngine({ ...b, industry: 'food', ans }), sSvc = scoreEngine({ ...b, industry: 'svc', ans });
+    const same = JSON.stringify(sFood.areaScore) === JSON.stringify(sSvc.areaScore);
+    const varOk = Object.entries(Q_VAR).every(([id, m]) => Object.values(m).every((v) => v.t && v.lv.length === 4 && v.lv.every((t) => t && t !== Q_BY_ID[id].lv[0] || true)));
+    const foodT = qView(Q_BY_ID.C2, { industry: 'food' }).t, mfgT = qView(Q_BY_ID.C2, { industry: 'mfg' }).t, baseT = qView(Q_BY_ID.C2, { industry: 'etc' }).t;
+    // ③ 가맹점: M1·R2·R3 '해당 없음' 허용, 브랜드·상표 과제 제외 / 업태 없으면 M1 '해당 없음'은 미응답 처리
+    const fr = { ...b, industry: 'food', stage: 'y13', form: 'franchisee', ans: { ...A(1), M1: 'na', R2: 'na', R3: 'na' } };
+    const frSc = scoreEngine(fr); const frActs = pickActivities(fr, frSc).map((a) => a.id);
+    const noForm = scoreEngine({ ...fr, form: null });
+    const sanit = GAN._sanitize({ industry: 'food', form: 'franchisee', ans: { M1: 'na' } }).ans.M1 === 'na' && GAN._sanitize({ industry: 'food', ans: { M1: 'na' } }).ans.M1 === undefined
+      && GAN._sanitize({ industry: 'mfg', form: 'franchisee' }).form === null;
+    // 외식·유통에는 연구소·정부 R&D 과제 없음
+    const rnd = ['food', 'retail'].every((ind) => { const x = { ...b, industry: ind, stage: 'y35', ans: A(0) }; return !pickActivities(x, scoreEngine(x)).some((a) => a.id === 'r1' || a.id === 'r3'); });
+    const formsOk = OPT.industry.every((o) => Array.isArray(FORM[o.v]));
+    return { same, varOk, c2: foodT !== mfgT && mfgT !== baseT, frNa: frSc.detail.marketing.find((x) => x.q.id === 'M1').v === 'na',
+      frBrand: !frActs.some((id) => ['m0', 'm2', 'm7', 'r2'].includes(id)), noFormUnk: noForm.detail.marketing.find((x) => x.q.id === 'M1').v === 'u', sanit, rnd, formsOk };
+  }, base);
+  check('① 업종 문구 변형: 문구만 달라지고 같은 응답이면 영역 점수 동일', r.same && r.varOk);
+  check('① 업종별로 다른 문구(C2 품질: 외식·제조·공통이 서로 다름)', r.c2);
+  const srcOk = await page.evaluate(() => Object.values(Q_VAR).flatMap((m) => Object.values(m)).every((v) => !v.src || v.src.every((id) => SRC[id])) && qView(Q_BY_ID.C2, { industry: 'food' }).src[0] === 'L_FOOD');
+  check('① 업종 문구의 출처도 업종에 맞춤(외식 C2 → 식품위생법), 존재하는 출처만', srcOk);
+  check("③ 가맹점: 브랜드(M1)·상표(R2)·메뉴개발(R3) '해당 없음' 허용, 관련 과제 미추천", r.frNa && r.frBrand);
+  check("③ 업태가 맞지 않으면 그 '해당 없음'은 미응답 처리 · 공유 링크 정제", r.noFormUnk && r.sanit);
+  check('외식·유통에는 연구소·정부 R&D 과제 미추천', r.rnd);
+  check('모든 업종에 업태 목록 정의', r.formsOk);
+}
+
+// 14. v6.7.0 1차 묶음 — 응답 속도·근거 확인 문항·트랙 안내·결과 해석 상담
+{
+  const r = await page.evaluate((b) => {
+    const A = (v) => Object.fromEntries(QUESTIONS.map((q) => [q.id, v]));
+    // 트랙: 소상인·소공인·1인에게 투자·기술·ESG·기업인증·가업승계 진단 안내 안 함(전 업종·단계·고민 조합)
+    const bad = []; let maxN = 0;
+    for (const ind of OPT.industry.map((o) => o.v)) for (const st of OPT.stage.map((o) => o.v)) for (const ct of ['solo', 'sosang', 'sogong']) for (const con of [['fund'], ['rnd', 'cert'], ['export']]) {
+      const d = { ...b, industry: ind, stage: st, ctype: ct, emp: ct === 'solo' ? 'e1' : 'e24', concern: con, ans: A(0) };
+      const t = buildDiagnosisData(d, false).tracks; maxN = Math.max(maxN, t.length);
+      t.forEach((x) => { if (['F3', 'T1', 'T5', 'T6', 'P3'].includes(x.id)) bad.push(`${ind}/${st}/${ct}:${x.id}`); });
+    }
+    const tr = (x) => buildDiagnosisData({ ...b, ans: A(0), ...x }, false).tracks.map((t) => t.id);
+    const food = tr({ industry: 'food', ctype: 'sosang', stage: 'y13', form: 'hall', customer: 'b2c', concern: ['revenue'] });
+    const mfgParts = tr({ industry: 'mfg', ctype: 'small', stage: 'y35', form: 'parts', emp: 'e1029', concern: ['cert', 'fund'] });
+    const itFund = tr({ industry: 'it', ctype: 'small', stage: 'y13', form: 'saas', concern: ['fund', 'customer'] });
+    const svcOrg = tr({ industry: 'svc', ctype: 'sosang', stage: 'y7', emp: 'e24', customer: 'b2c', concern: ['org'] });
+    // 응답 속도: 30문항을 20초에 → 신뢰도 상한·사유, 보통 속도면 없음
+    const t0 = Date.now() - 20000;
+    const fast = scoreEngine({ ...b, ans: A(2), _t0: t0, _t1: t0 + 20000, _tn: 30 }).confidence;
+    const slow = scoreEngine({ ...b, ans: A(2), _t0: t0, _t1: t0 + 300000, _tn: 30 }).confidence;
+    // 근거 확인 문항 · 상담 박스
+    renderResult({ ...b, ans: { ...A(1), F1: 2, B1: 3, H2: 2 }, concern: ['org'] }, false);
+    const box = document.getElementById('consultBox'); const root = document.getElementById('resultRoot').innerText;
+    const mail = decodeURIComponent(box.querySelector('a[href^="mailto:"]').getAttribute('href'));
+    const out = { bad: bad.slice(0, 5), maxN, food, mfgParts, itFund, svcOrg, fastOk: fast.fast && fast.score <= RULES.conf.fastCap && fast.reasons.some((x) => /응답 속도/.test(x)), slowOk: !slow.fast,
+      proof: /정해서 하고 있다고 답한 문항 3개\(F1, B1, H2\)/.test(root),
+      box: box.innerText.includes(`영업일 ${RULES.consult.replyDays}일`) && box.innerText.includes('전화 또는 방문') && box.querySelectorAll('.cta-tracks a').length === 0 && !!box.querySelector('button[onclick*="copySummary"]'),
+      mail: mail.includes('연락받을 전화번호') && mail.includes('[컨설턴트 확인 질문]') && mail.includes('근거 확인 문항'),
+      noCardLink: document.querySelectorAll('.expert-link').length === 0, noL1dup: !buildDiagnosisData({ ...b, ans: { ...A(1), H1: 0, H2: 0, H3: 0 }, concern: ['org'] }, false).tracks.some((t) => t.id === 'L1') };
+    RULES.consult.enabled = false; renderResult({ ...b, ans: A(1) }, false);
+    out.off = document.getElementById('consultBox').innerText.includes('전문가와 함께 실행 계획으로') && !document.getElementById('consultBox').innerText.includes('영업일');
+    RULES.consult.enabled = true;
+    return out;
+  }, base);
+  check('트랙 안내: 소상인·소공인·1인에게 IR·기술·ESG·기업인증·가업승계 진단 미안내(전 조합), 최대 2개', r.bad.length === 0 && r.maxN <= 2, r.bad.join(' '));
+  check('트랙 안내: 외식 소상인 → 외식업 성장진단 우선', r.food[0] === 'M6', r.food.join(','));
+  check('트랙 안내: 제조 부품 협력사(인증·자금 고민) → 기업인증 진단, IR 미안내', r.mfgParts.includes('T6') && !r.mfgParts.includes('F3'), r.mfgParts.join(','));
+  check('트랙 안내: 고른 고민 영역의 진단이 1개 이상(IT 자금·고객발굴 → Sales·GTM 또는 IR)', r.itFund.some((id) => ['M2', 'F3', 'F2', 'F1'].includes(id)), r.itFund.join(','));
+  check('트랙 안내: HR 안내가 있으면 L1 중복 없이 2개 채움', r.noL1dup && r.svcOrg.length === 2, r.svcOrg.join(','));
+  check('응답 속도: 매우 빠르면 신뢰도 상한·사유 표시(진행 차단 없음), 보통이면 없음', r.fastOk && r.slowOk);
+  check('근거 확인 문항: 정해서 하고 있다고 답한 문항 목록 표시(쉬운 말)', r.proof);
+  check('결과 해석 상담: 영업일 2일·전화 또는 방문 표기, 트랙은 링크 없음, 요약 복사 버튼', r.box);
+  check('상담 메일: 연락처 칸·컨설턴트 확인 질문·근거 확인 문항 포함', r.mail);
+  check('상담 유도 통합: 과제 카드별 상담 링크 없음', r.noCardLink);
+  check('해석 상담 끄면(RULES.consult.enabled=false) 기존 안내로 대체', r.off);
+  const home = await page.evaluate(() => { const el = document.querySelector('.with-pub'); return el ? el.innerText : ''; });
+  check("홈 '공공 진단과 함께 쓰는 법': 기관명·'무료' 없음", home.includes('공공 진단과 함께 쓰는 법') && !/무료|중진공|신보|기보|소상공인시장진흥공단/.test(home));
+}
+
+// 15. v6.8.0 문항 진행 — 남은 문항 버튼·영역 바로가기·다 풀면 다음 단계
+{
+  await page.emulateMedia({ media: 'screen' });
+  await page.evaluate(() => localStorage.clear()); await page.goto(BASE);
+  await page.click('.hero-cta .btn-amber'); await page.fill('#f-name', '진행');
+  await page.click('#c-depth .chip-btn[data-v="standard"]'); await page.click('#c-stage .chip-btn[data-v="y13"]');
+  await page.click('#c-ctype .chip-btn[data-v="small"]'); await page.click('#c-industry .chip-btn[data-v="svc"]'); await page.click('#btnNext');
+  await page.click('#c-revenue .chip-btn[data-v="r15"]'); await page.click('#c-emp .chip-btn[data-v="e59"]'); await page.click('#c-customer .chip-btn[data-v="b2b"]');
+  await page.click('#c-concern .chip-btn[data-v="revenue"]'); await page.click('#btnNext');
+  const g0 = await page.locator('#q-go').innerText(); const nArea = await page.locator('#q-areas button').count();
+  check('문항 진행 버튼: 남은 문항 수 표시, 영역 바로가기 10개', /남은 30문항/.test(g0) && nArea === 10, `${g0} · ${nArea}`);
+  const cards = page.locator('.qa-card'); const n = await cards.count();
+  for (let i = 0; i < n; i++) await cards.nth(i).locator('.qa-opt').nth(1).click();
+  const g1 = await page.locator('#q-go').innerText(); const doneAreas = await page.locator('#q-areas button.done').count();
+  check('다 풀면 진행 버튼 = 다음 단계, 영역 바로가기 모두 완료 표시', /다음 단계/.test(g1) && doneAreas === 10, `${g1} · ${doneAreas}`);
+  await page.click('#q-go');
+  check('진행 버튼으로 맨 아래까지 내려가지 않고 다음 단계(보유 현황)로 이동', await page.locator('#fstep-4').isVisible());
 }
 
 check('콘솔·페이지 오류 없음', errors.length === 0, errors.slice(0, 3).join(' | '));

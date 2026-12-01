@@ -80,7 +80,7 @@ await page.goto(BASE);
 {
   await page.goto(BASE + '#/guide/cafe'); await page.evaluate(() => localStorage.clear()); await page.reload();
   check('기본 = 읽기 모드(체크박스·진행률 없음, 순서·서류 목록 표시)', (await page.locator('.chk').count()) === 0 && (await page.locator('.prog').count()) === 0 && (await page.locator('#sec-steps .rrow').count()) === 4 && (await page.locator('#sec-docs .dgrp').count()) >= 2);
-  check('결과 요약: 업종코드·인허가·서류·세금·PDF 받기', await page.isVisible('.rsum') && (await page.locator('.rsum').innerText()).includes('552303') && (await page.locator('.rsum [data-act="print"]').count()) === 1);
+  check('결과 요약: 업종코드·인허가·서류·세금 — 중간의 PDF 받기·지원사업 찾기 버튼 없음(하단 바·저장·상담 탭에서 제공)', await page.isVisible('.rsum') && (await page.locator('.rsum').innerText()).includes('552303') && (await page.locator('.rsum [data-act="print"], .rsum a[href*="grant-matching"]').count()) === 0 && (await page.locator('.stepnav [data-act="print"]').count()) === 1);
   await page.click('[data-track]');
   check('체크하며 관리 켜기 → 체크박스·진행률·지금 할 일', (await page.locator('.chk').count()) > 5 && (await page.locator('.prog').count()) === 1);
   const first = await page.locator('.next .nt').innerText();
@@ -427,6 +427,34 @@ for (const [w, h] of [[320, 640], [375, 812], [768, 1024], [1280, 900]]) {
       assert: all.filter((a) => /비중이 커서 사업계획서|경우가 많아요/.test(a[4])).length }; });
   check('추천 이유: 예비창업패키지(기술창업)는 IT·지식서비스·제조에만 · 매장형은 소상공인 창업 지원사업', r.pkgWrong.length === 0 && r.cafe.includes('소상공인') && !r.ecom.includes('예비창업패키지') && r.ecom.includes('제외 업종') && r.sw.includes('대상이 될 수 있어') && r.mfg.includes('대상이 될 수 있어'), JSON.stringify(r));
   check('추천 이유: 근거 없는 단정 없음 · 아이템 발굴은 "아직 구체적이지 않다면" 조건', r.assert === 0 && r.sw1.includes('아직 구체적이지 않다면'));
+}
+
+// 11-12. 인허가 항목별 근거 법령(법률 이름) — 일반 항목은 비움
+{
+  const r = await page.evaluate(() => { const B = window.PS.BY_ID, all = Object.values(B).flatMap((i) => i.license);
+    const lw = (id, re) => (B[id].license.find((l) => re.test(l.name)) || {}).law;
+    return { cafe: lw('cafe', /휴게음식점/), cos: lw('cosmetic_mfg', /제조업/), beauty: lw('beauty', /미용업/), generic: all.filter((l) => /^\(품목별\)|품목별 인허가|없음|불요|업종별/.test(l.name) && l.law).length, n: all.filter((l) => l.law).length, total: all.length, bad: all.filter((l) => l.law && !/법/.test(l.law)).length }; });
+  check('인허가 근거 법령: 카페 식품위생법 · 화장품 화장품법 · 미용 공중위생관리법, 일반 항목은 비움', r.cafe === '식품위생법' && r.cos === '화장품법' && r.beauty === '공중위생관리법' && r.generic === 0 && r.bad === 0 && r.n >= 95, JSON.stringify(r));
+  await page.goto(BASE + '#/guide/cafe/prepare'); await page.waitForTimeout(100);
+  const t = await page.locator('#sec-license').innerText();
+  check('인허가 화면: "근거 법령" 표기 · 세부 조문은 관할 기관 확인 안내', t.includes('근거 법령') && t.includes('식품위생법') && t.includes('관할 기관 확인'));
+}
+
+// 11-13. 하단 버튼 바 — 체크리스트 PDF(박스) : 주 버튼, 마지막 탭 주 버튼은 예비/기창업에 따라
+{
+  await page.goto(BASE); await page.evaluate(() => localStorage.removeItem('beconic_prestartup_v1'));
+  await page.goto(BASE + '#/guide/cafe/finish'); await page.waitForTimeout(120);
+  const a = await page.evaluate(() => { const b = [...document.querySelectorAll('.stepnav .btn')]; return { t: b.map((x) => x.innerText.trim()), href: b[1].getAttribute('href'), w: b.map((x) => Math.round(x.getBoundingClientRect().width)), clip: b.some((x) => x.scrollWidth > x.clientWidth + 1) }; });
+  check('하단 바: "체크리스트 PDF" 박스 버튼 + 예비창업자 마지막 탭은 지원사업 찾기(1:2)', a.t[0] === '체크리스트 PDF' && a.t[1].startsWith('지원사업 찾기') && a.href.includes('grant-matching') && a.w[1] > a.w[0] * 1.8 && !a.clip, JSON.stringify(a));
+  await page.click('[data-biz="own"]'); await page.waitForTimeout(80);
+  const o = await page.evaluate(() => { const b = document.querySelector('#finalCta'); return { t: b.innerText.trim(), href: b.getAttribute('href') }; });
+  check('기창업자로 바꾸면 마지막 탭 주 버튼 = 기업성장 종합진단', o.t.startsWith('기업성장 종합진단') && o.href.includes('business-growth'), JSON.stringify(o));
+  const m = await newPage({ viewport: { width: 360, height: 740 } });
+  for (const biz of ['pre', 'own']) { await m.goto(BASE); await m.evaluate((b) => localStorage.setItem('beconic_prestartup_v1', JSON.stringify({ me: { biz: b } })), biz); await m.goto('about:blank'); await m.goto(BASE + '#/guide/cafe/finish'); await m.waitForTimeout(150);
+    const r = await m.evaluate(() => [...document.querySelectorAll('.stepnav .btn')].map((x) => [x.innerText.trim(), x.scrollWidth <= x.clientWidth + 1]));
+    check(`360px 하단 바 글자 잘림 없음(${biz})`, r.length === 2 && r.every((x) => x[1]) && r[1][0].startsWith(biz === 'own' ? '기업성장' : '지원사업'), JSON.stringify(r)); }
+  await m.context().close();
+  await page.evaluate(() => localStorage.removeItem('beconic_prestartup_v1'));
 }
 
 // 12. 앱(PWA) 구성

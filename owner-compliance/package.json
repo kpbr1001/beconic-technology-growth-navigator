@@ -1,0 +1,23 @@
+{
+  "name": "beconic-owner-compliance",
+  "version": "0.5.2",
+  "private": true,
+  "type": "module",
+  "description": "BECONIC L4 대표님 필수의무 체크 — 정적 웹앱(브라우저 내 계산, 서버 전송 없음)",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "validate": "node scripts/validate-rules.mjs",
+    "test": "node scripts/validate-rules.mjs && node --test tests/*.test.mjs",
+    "qa": "node tests/qa.mjs",
+    "pdf": "node tests/pdf.mjs",
+    "og": "node scripts/build-og.mjs",
+    "sources:snapshot": "node scripts/snapshot-sources.mjs",
+    "sources:check": "node scripts/snapshot-sources.mjs --check",
+    "rules:csv": "node scripts/rules-csv.mjs export",
+    "links": "node scripts/check-links.mjs",
+    "sample:pdf": "node scripts/sample-pdf.mjs",
+    "review:export": "node scripts/owner-review.mjs export",
+    "review:import": "node scripts/owner-review.mjs import",
+    "serve": "node scripts/serve.mjs 8798"
+  }
+}
