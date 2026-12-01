@@ -1,5 +1,5 @@
 {
-  "version": "2026.11.23-5",
+  "version": "2026.12.01-1",
   "schemes": [
     {
       "scheme_id": "VEN",
@@ -3764,6 +3764,59 @@
       "official_link": "https://www.iso.org/standard/71670.html",
       "last_verified_at": "2026-11-23",
       "review_due_at": "2027-05-23",
+      "readiness_items": [],
+      "disclaimer": "정보 안내만 제공해요(자동 판정 없음). 요건·수수료·기간은 공식 기관에서 확인하세요. 공식 링크는 개발 환경에서 접속을 확인하지 못했어요.",
+      "industry_major": [
+        "all"
+      ],
+      "prep_check": "info_basic"
+    },
+    {
+      "scheme_id": "ISO42001",
+      "name_ko": "ISO/IEC 42001 인공지능 경영시스템",
+      "official_name": "ISO/IEC 42001 Information technology — Artificial intelligence — Management system",
+      "aliases": [
+        "ISO42001",
+        "ISO 42001",
+        "AIMS",
+        "AI 경영시스템",
+        "인공지능 경영시스템",
+        "AI 인증"
+      ],
+      "display_group": "international",
+      "jurisdiction_country": null,
+      "applicable_markets": [
+        "GLOBAL"
+      ],
+      "standard_origin": "ISO",
+      "scheme_type": "management_system_certification",
+      "mandatory_status": "voluntary",
+      "industries": [
+        "all"
+      ],
+      "product_scopes": [],
+      "purpose_tags": [
+        "customer",
+        "brand",
+        "security"
+      ],
+      "target": "company",
+      "field": "경영시스템",
+      "issuing_authority": "인정받은 인증기관",
+      "assessment_body": null,
+      "scope_note": "정보 안내 인증이에요. 신청 요건·수수료·처리기간은 공식 기관 안내로 확인하세요.",
+      "what": "인공지능(AI)을 책임 있게 개발·제공·사용하기 위한 경영시스템 국제표준이에요.",
+      "when": "AI 제품·서비스를 제공하거나 고객사·해외 거래처가 AI 관리 체계를 요구할 때 확인해요.",
+      "who_decides": "인정받은 인증기관이(가) 공식 기준에 따라 판단해요.",
+      "first_check": "AI를 개발·제공·사용하는 범위를 정하고, 인정받은 인증기관이 이 표준의 인증을 하는지 확인하세요.",
+      "diagnosable": false,
+      "verified_status": "UNVERIFIED",
+      "sources": [
+        "S-ISO42001"
+      ],
+      "official_link": "https://www.iso.org/standard/81230.html",
+      "last_verified_at": "2026-12-01",
+      "review_due_at": "2027-06-01",
       "readiness_items": [],
       "disclaimer": "정보 안내만 제공해요(자동 판정 없음). 요건·수수료·기간은 공식 기관에서 확인하세요. 공식 링크는 개발 환경에서 접속을 확인하지 못했어요.",
       "industry_major": [
