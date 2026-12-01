@@ -1,6 +1,6 @@
 # 규칙–공식 근거 대조표 (RULE_SOURCE_MATRIX)
 
-> 자동 생성: `node scripts/matrix.mjs` · 데이터 2026.11.23-5 · 출처 2026.11.23-5
+> 자동 생성: `node scripts/matrix.mjs` · 데이터 2026.12.01-1 · 출처 2026.12.01-1
 
 검토 방법: 각 행의 **근거 문구**가 **출처 원문**에 있는지, 판정 함수·기준이 원문과 같은지 확인합니다. 숫자 기준 문구는 `tests/data.test.mjs` DATA-05가 출처 발췌와 자동 대조합니다(숫자 변조 시 실패).
 
@@ -206,3 +206,4 @@
 | S-CA-HC-MD | [캐나다 의료기기 허가(Health Canada)](https://www.canada.ca/en/health-canada.html) | 캐나다 보건부 | - | 미기재 | 2026-11-23 | UNREACHABLE | - |
 | S-HALAL-MY | [할랄 인증(말레이시아 JAKIM 등)](https://www.halal.gov.my) | 국가별 할랄 인증기관 | - | 미기재 | 2026-11-23 | OK | - |
 | S-HACCP-SMART | [스마트HACCP 지원포털 — 인증절차 안내(스마트HACCP 등록)](https://www.haccp.or.kr/shp/shp/guest/main/mainIndex.do) | 식품의약품안전처 · 한국식품안전관리인증원 | 식품 및 축산물 안전관리인증기준(식약처 고시) 제11조의2 | 미기재 | 2026-11-23 | USER_OK | - |
+| S-ISO42001 | [ISO/IEC 42001 인공지능 경영시스템](https://www.iso.org/standard/81230.html) | 인정받은 인증기관 | - | 미기재 | 2026-12-01 | BLOCKED | - |
