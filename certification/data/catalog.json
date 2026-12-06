@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.01-1",
+  "version": "2026.12.06-1",
   "schemes": [
     {
       "scheme_id": "VEN",
@@ -3802,27 +3802,187 @@
       ],
       "target": "company",
       "field": "경영시스템",
-      "issuing_authority": "인정받은 인증기관",
+      "issuing_authority": "KAB 인정 인증기관(한국경영인증원·한국표준협회·케이에스알인증원 등) 또는 해외 인증기관",
       "assessment_body": null,
-      "scope_note": "정보 안내 인증이에요. 신청 요건·수수료·처리기간은 공식 기관 안내로 확인하세요.",
-      "what": "인공지능(AI)을 책임 있게 개발·제공·사용하기 위한 경영시스템 국제표준이에요.",
-      "when": "AI 제품·서비스를 제공하거나 고객사·해외 거래처가 AI 관리 체계를 요구할 때 확인해요.",
-      "who_decides": "인정받은 인증기관이(가) 공식 기준에 따라 판단해요.",
-      "first_check": "AI를 개발·제공·사용하는 범위를 정하고, 인정받은 인증기관이 이 표준의 인증을 하는지 확인하세요.",
+      "scope_note": "요건 체크 인증이에요(자동 판정 없음). ISO 표준 원문은 확인하지 못해, 민간 인증기관 공개 안내와 언론 보도를 근거로 정리했어요. 비용·기간은 조직 규모·인증 범위에 따라 인증기관 견적으로 정해져요.",
+      "what": "AI를 개발·제공·활용하는 조직이 AI 리스크·영향을 관리하는 체계(AIMS)를 갖췄는지 인증기관이 심사하는 국제표준 경영시스템 인증이에요. 국내에서는 2025년 한국인정지원센터(KAB)가 인정·인증제도를 정식 도입했어요.",
+      "when": "AI 제품·서비스를 개발·제공하거나 업무에 AI를 쓰고 있고, 고객사·공공 발주처·해외 거래처가 AI 거버넌스 증빙을 요구할 때 확인해요.",
+      "who_decides": "인정받은 인증기관이 1단계(문서)·2단계(현장) 심사로 판단해요.",
+      "first_check": "우리 회사의 AI 역할(개발·제공·활용)과 인증 범위를 정하고, KAB 인정을 받은 인증기관인지 확인하세요.",
       "diagnosable": false,
       "verified_status": "UNVERIFIED",
       "sources": [
-        "S-ISO42001"
+        "S-ISO42001",
+        "S-ISO42001-KAB",
+        "S-ISO42001-KMR",
+        "S-ISO42001-LRQA-KO",
+        "S-ISO42001-LRQA-CIN",
+        "S-ISO42001-DNV"
       ],
       "official_link": "https://www.iso.org/standard/81230.html",
-      "last_verified_at": "2026-12-01",
-      "review_due_at": "2027-06-01",
-      "readiness_items": [],
-      "disclaimer": "정보 안내만 제공해요(자동 판정 없음). 요건·수수료·기간은 공식 기관에서 확인하세요. 공식 링크는 개발 환경에서 접속을 확인하지 못했어요.",
+      "last_verified_at": "2026-12-06",
+      "review_due_at": "2027-06-06",
+      "readiness_items": [
+        {
+          "item_id": "AIMS-CTX",
+          "label": "조직 상황·전략 방향(AI 역할 포함)",
+          "why": "심사원이 사업 상황과 AI 경영시스템이 맞물리는지 확인해요.",
+          "where": "회사 내부 작성",
+          "required": true,
+          "applies_when": "always",
+          "source_refs": [
+            "S-ISO42001-LRQA-CIN"
+          ]
+        },
+        {
+          "item_id": "AIMS-POL",
+          "label": "AI 정책·목표",
+          "why": "AIMS policy and objectives — 경영진이 정한 AI 운영 방향이에요.",
+          "where": "회사 내부 작성",
+          "required": true,
+          "applies_when": "always",
+          "source_refs": [
+            "S-ISO42001-LRQA-CIN"
+          ]
+        },
+        {
+          "item_id": "AIMS-SCOPE",
+          "label": "AIMS 적용 범위",
+          "why": "어떤 팀·AI 시스템·지역을 인증받을지 정한 문서예요.",
+          "where": "회사 내부 작성",
+          "required": true,
+          "applies_when": "always",
+          "source_refs": [
+            "S-ISO42001-LRQA-CIN"
+          ]
+        },
+        {
+          "item_id": "AIMS-RISK",
+          "label": "AI 리스크 평가·통제 선택(적용성 보고서 SoA)",
+          "why": "risk audit and selection of controls, review SOA — 1단계 심사의 핵심 검토 대상이에요.",
+          "where": "회사 내부 작성",
+          "required": true,
+          "applies_when": "always",
+          "source_refs": [
+            "S-ISO42001-LRQA-CIN"
+          ]
+        },
+        {
+          "item_id": "AIMS-TREAT",
+          "label": "AI 리스크 처리 계획·조치",
+          "why": "risk treatment plans and actions",
+          "where": "회사 내부 작성",
+          "required": true,
+          "applies_when": "always",
+          "source_refs": [
+            "S-ISO42001-LRQA-CIN"
+          ]
+        },
+        {
+          "item_id": "AIMS-ROLE",
+          "label": "역할·책임·의사소통 계획",
+          "why": "key roles and responsibilities · communications plans",
+          "where": "회사 내부 작성",
+          "required": true,
+          "applies_when": "always",
+          "source_refs": [
+            "S-ISO42001-LRQA-CIN"
+          ]
+        },
+        {
+          "item_id": "AIMS-LAW",
+          "label": "준수해야 할 법규·의무 목록",
+          "why": "compliance and statutory requirements",
+          "where": "회사 내부 작성",
+          "required": true,
+          "applies_when": "always",
+          "source_refs": [
+            "S-ISO42001-LRQA-CIN"
+          ]
+        },
+        {
+          "item_id": "AIMS-AUDIT",
+          "label": "내부심사·경영검토 기록",
+          "why": "2단계 심사 전 인증 범위의 경영검토·내부심사를 최소 1회 해야 해요.",
+          "where": "회사 내부 작성",
+          "required": true,
+          "applies_when": "always",
+          "source_refs": [
+            "S-ISO42001-LRQA-CIN"
+          ]
+        }
+      ],
+      "disclaimer": "자동 판정 없이 준비 상태만 점검해요. ISO 표준 원문(iso.org)은 자동 접속 차단으로 확인하지 못했고, 절차·심사 문서·점검 항목은 민간 인증기관(LRQA·DNV) 공개 안내와 언론 보도(2025년 KAB 제도 도입, 국내 1호 인증)를 바탕으로 정리했어요. 인증기관마다 절차·서류가 다를 수 있으니 신청 전 인증기관에 확인하세요.",
       "industry_major": [
         "all"
       ],
-      "prep_check": "info_basic"
+      "self_check": "aims",
+      "apply_site": {
+        "name": "KAB 인정 인증기관(견적·신청)",
+        "url": "https://www.kab.or.kr"
+      },
+      "docs_note": "인증기관이 1단계(문서) 심사에서 확인하는 자료예요(LRQA 공개 안내 기준). 공식 서식은 없고 회사가 직접 작성해요. 인증기관마다 다를 수 있어요.",
+      "ongoing": {
+        "text": "인증 후 정기 사후심사(LRQA 안내 기준 6개월마다)를 받고, 인증서는 3년마다 갱신심사를 받아요. 주기는 인증기관마다 다를 수 있어요.",
+        "source_refs": [
+          "S-ISO42001-LRQA-CIN"
+        ],
+        "quote": "We conduct certificate renewals on a three-yearly basis"
+      },
+      "procedure": {
+        "title": "ISO/IEC 42001 인증 절차(민간 인증기관 안내 기준)",
+        "source_refs": [
+          "S-ISO42001-DNV",
+          "S-ISO42001-LRQA-KO",
+          "S-ISO42001-LRQA-CIN"
+        ],
+        "note": "LRQA·DNV 공개 안내를 정리한 일반 흐름이에요. 인증기관마다 다를 수 있어요.",
+        "steps": [
+          {
+            "label": "인증기관 선정·신청",
+            "sub": "KAB 인정 여부 확인·견적",
+            "quote": "Select your certification body/registrar"
+          },
+          {
+            "label": "차이점 분석",
+            "sub": "선택 · 사전 점검",
+            "quote": "6 차이점 분석 수행"
+          },
+          {
+            "label": "1단계 심사",
+            "sub": "문서 검토·계획",
+            "quote": "Stage 1 (document review and planning visit)"
+          },
+          {
+            "label": "2단계 심사",
+            "sub": "현장 심사·Annex A 통제",
+            "quote": "Stage 2 (initial audit)"
+          },
+          {
+            "label": "인증 승인·인증서 발급",
+            "sub": "부적합 시정 후",
+            "quote": "recommend approval"
+          },
+          {
+            "label": "사후심사",
+            "sub": "정기(LRQA 6개월마다)",
+            "quote": "surveillance visits (which normally take place every six months)"
+          },
+          {
+            "label": "갱신심사",
+            "sub": "3년마다",
+            "quote": "certificate renewals on a three-yearly basis"
+          }
+        ]
+      },
+      "fees": {
+        "unverified": true,
+        "text": "공개된 공식 수수료 기준이 없어 인증기관 견적으로 정해져요. 조직 규모·인증 범위(AI 시스템 수·사업장)·심사 일수에 따라 달라지니 KAB 인정 인증기관 여러 곳에 견적을 받아 비교하세요."
+      },
+      "processing": {
+        "unverified": true,
+        "text": "1단계(문서) 심사 → 2단계(현장) 심사 → 부적합 시정 → 인증 승인 순서예요. 기간은 준비 상태와 인증기관 일정 협의로 정해져요."
+      }
     },
     {
       "scheme_id": "ISO22301",
@@ -5337,6 +5497,61 @@
           "why": "기관마다 요구가 다를 수 있어요.",
           "where": "인증기관 문의",
           "required": false
+        }
+      ]
+    },
+    "aims": {
+      "title": "AI 경영시스템(ISO/IEC 42001) 준비상태 자가점검",
+      "note": "ISO 표준 원문이 아니라, 민간 인증기관(LRQA) 공개 안내의 준비 단계와 1단계 심사 확인 항목을 바탕으로 정리한 점검표예요. 인증기관 요구사항은 별도로 확인하세요.",
+      "items": [
+        {
+          "item_id": "AIMS-LEAD",
+          "label": "경영진이 AI 경영시스템 도입을 결정하고 자원(인력·예산)을 배정했다",
+          "why": "AIMS는 최고 경영진의 리더십 아래 운영돼야 해요(LRQA 1단계: 리더십의 의지 확보).",
+          "where": "경영진 결정",
+          "required": true
+        },
+        {
+          "item_id": "AIMS-MAP",
+          "label": "회사에서 AI를 어디에·어떻게 개발·도입·활용하는지 목록으로 정리했다",
+          "why": "외부 도입 툴(생성형 AI 등)까지 포함해야 해요(LRQA 2단계: AI 활용 현황 파악).",
+          "where": "내부 조사",
+          "required": true
+        },
+        {
+          "item_id": "AIMS-ROLE",
+          "label": "우리 회사의 AI 역할(개발자·제공자·사용자)과 인증 범위를 정했다",
+          "why": "역할과 범위에 따라 적용할 통제가 달라져요(DNV Step 4·LRQA 4단계).",
+          "where": "내부 결정",
+          "required": true
+        },
+        {
+          "item_id": "AIMS-POL",
+          "label": "AI 정책과 측정 가능한 목표를 문서로 정했다",
+          "why": "1단계 심사에서 AI 정책·목표를 확인해요.",
+          "where": "내부 문서",
+          "required": true
+        },
+        {
+          "item_id": "AIMS-RISK",
+          "label": "AI 리스크·영향 평가를 하고, 적용할 통제(Annex A)를 골라 적용성 보고서(SoA)로 정리했다",
+          "why": "인증 심사는 Annex A 통제 항목에 중점을 두고 평가해요.",
+          "where": "내부 문서",
+          "required": true
+        },
+        {
+          "item_id": "AIMS-INC",
+          "label": "AI 오류·편향·시스템 실패에 대응하는 계획이 있다",
+          "why": "AI 특화 인시던트 대응 계획을 갖추는 게 중요해요(LRQA 8단계).",
+          "where": "내부 절차",
+          "required": true
+        },
+        {
+          "item_id": "AIMS-AUD",
+          "label": "인증 범위에 대해 내부심사와 경영검토를 1회 이상 했다",
+          "why": "2단계 심사 전에 최소 1회 이뤄져야 해요(LRQA 심사 안내).",
+          "where": "내부심사 보고서·경영검토 기록",
+          "required": true
         }
       ]
     }
