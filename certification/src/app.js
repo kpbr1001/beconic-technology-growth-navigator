@@ -251,7 +251,7 @@ function onChange(e) {
 let qTimer;
 function onInput(e) {
   const t = e.target;
-  if (t.matches('[data-input="q"]')) { clearTimeout(qTimer); qTimer = setTimeout(() => { st.f.q = t.value.trim().slice(0, 60); refreshSelect(); }, 150); }
+  if (t.matches('[data-input="q"]')) { clearTimeout(qTimer); qTimer = setTimeout(() => { const nq = t.value.trim().slice(0, 60); if (nq !== st.f.q) st.f.field = 'all'; st.f.q = nq; refreshSelect(); }, 150); }
   if (t.matches('.q-text')) { const q = st.data.questionMap[t.name]; st.answers[t.name] = t.value.slice(0, (q && q.validation && q.validation.max_length) || 100); }
 }
 function onSubmit(e) { if (e.target.matches('form[data-form="answer"]')) e.preventDefault(); }

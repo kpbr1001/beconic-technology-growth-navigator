@@ -136,7 +136,7 @@ export function cardsHTML(st, data) {
     return `<p class="result-count">조건에 맞는 인증이 없어요.</p><div class="more-ask"><span>검색어를 바꾸거나 분야·업종·목적을 ‘전체’로 바꿔 보세요. 찾는 인증이 목록에 없으면 전문가에게 물어보세요.</span><a class="btn sm gh" href="${SITE.telHref}">${ICON.phone} 문의</a></div>`;
   }
   const hidden = !st.f.q && st.f.industry && st.f.industry !== 'unknown' ? data.catalog.schemes.filter((s) => s.display_group === st.f.region && !industryFits(s, st.f.industry)).length : 0;
-  return `<p class="result-count" aria-live="polite">${list.length}개 인증${st.f.q ? ` · ‘${esc(st.f.q)}’ 검색 결과(국내·해외 전체, 업종 필터 미적용)` : ''}${hidden ? ` · 다른 업종 전용 ${hidden}개 제외` : ''}</p><div class="cards">${list.map((s) => card(s, st)).join('')}</div>`;
+  return `<p class="result-count" aria-live="polite">${list.length}개 인증${st.f.q ? ` · ‘${esc(st.f.q)}’ 검색 결과 · 국내·해외 전체에서 찾았어요(업종·목적 필터 미적용)` : ''}${hidden ? ` · 다른 업종 전용 ${hidden}개 제외` : ''}</p><div class="cards">${list.map((s) => card(s, st)).join('')}</div>`;
 }
 export function trayHTML(st, data) {
   const items = st.selected.map((id) => data.schemeMap[id]).filter(Boolean);
@@ -153,7 +153,8 @@ export function mbarSelectHTML(st, data) {
 // 분야 목록(개수 포함)·모바일 필터 — 국내/해외 탭을 바꿀 때마다 다시 그린다
 export function fieldListHTML(st, data, compact = false) {
   const f = st.f;
-  const inRegion = baseList(st, data);
+  // 검색 중에는 국내·해외 구분 없이 검색 결과 기준으로 분야 개수를 센다
+  const inRegion = f.q ? searchSchemes(data.catalog.schemes, f.q, {}).map((r) => r.scheme) : baseList(st, data);
   const items = [['all', '전체', inRegion.length], ...FIELDS.map((x) => [x, x, inRegion.filter((s) => fieldOf(s) === x).length]).filter((x) => x[2])];
   return items.map(([val, l, n]) => `<button type="button" data-act="field" data-v="${esc(val)}" aria-pressed="${f.field === val}">${esc(l)}${compact ? '' : ` <em>${n}</em>`}</button>`).join('');
 }
@@ -198,7 +199,7 @@ export function selectView(st, data) {
       <div class="flist">${purposeOpts(data).map(([v, l]) => `<button type="button" data-act="purpose" data-v="${v}" aria-pressed="${f.purpose === v}">${esc(l)}</button>`).join('')}</div></div>
     </aside>
     <section aria-label="인증 목록">
-      <div class="searchbox" role="search">${ICON.search}<label class="sr-only" for="q-search">인증 이름·목적으로 검색</label><input id="q-search" type="search" value="${esc(f.q)}" placeholder="인증 이름·목적으로 검색 (예: 벤처, 연구소, ISO, 유럽 수출)" autocomplete="off" enterkeyhint="search" data-input="q"></div>
+      <div class="searchbox" role="search">${ICON.search}<label class="sr-only" for="q-search">인증 이름·약어·목적으로 국내·해외 전체 검색</label><input id="q-search" type="search" value="${esc(f.q)}" placeholder="국내·해외 전체에서 검색 (예: 벤처, 연구소, ISO, AI, 유럽 수출)" autocomplete="off" enterkeyhint="search" data-input="q"></div>
       <div class="mfilters" id="mfilters" aria-label="분류">${mfiltersHTML(st, data)}</div>
       ${mselectsHTML(st, data)}
       <div id="cards">${cardsHTML(st, data)}</div>
