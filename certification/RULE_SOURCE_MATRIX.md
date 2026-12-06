@@ -1,6 +1,6 @@
 # 규칙–공식 근거 대조표 (RULE_SOURCE_MATRIX)
 
-> 자동 생성: `node scripts/matrix.mjs` · 데이터 2026.12.01-1 · 출처 2026.12.01-1
+> 자동 생성: `node scripts/matrix.mjs` · 데이터 2026.12.06-1 · 출처 2026.12.06-1
 
 검토 방법: 각 행의 **근거 문구**가 **출처 원문**에 있는지, 판정 함수·기준이 원문과 같은지 확인합니다. 숫자 기준 문구는 `tests/data.test.mjs` DATA-05가 출처 발췌와 자동 대조합니다(숫자 변조 시 실패).
 
@@ -207,3 +207,8 @@
 | S-HALAL-MY | [할랄 인증(말레이시아 JAKIM 등)](https://www.halal.gov.my) | 국가별 할랄 인증기관 | - | 미기재 | 2026-11-23 | OK | - |
 | S-HACCP-SMART | [스마트HACCP 지원포털 — 인증절차 안내(스마트HACCP 등록)](https://www.haccp.or.kr/shp/shp/guest/main/mainIndex.do) | 식품의약품안전처 · 한국식품안전관리인증원 | 식품 및 축산물 안전관리인증기준(식약처 고시) 제11조의2 | 미기재 | 2026-11-23 | USER_OK | - |
 | S-ISO42001 | [ISO/IEC 42001 인공지능 경영시스템](https://www.iso.org/standard/81230.html) | 인정받은 인증기관 | - | 미기재 | 2026-12-01 | BLOCKED | - |
+| S-ISO42001-KAB | [KAB, 아시아 최초 인공지능(AI) 경영시스템 인정·인증제도 도입 (한국경제, 2025-06)](https://www.hankyung.com/article/202506132269i) | 한국인정지원센터(KAB) 발표 · 언론 보도(한국경제) | - | 미기재 | 2026-12-06 | OK | - |
+| S-ISO42001-KMR | [SK C&C, 국내 최초 공인기관 인정 AI경영시스템(ISO/IEC42001) 인증 획득 (보안뉴스)](https://m.boannews.com/html/detail.html?idx=133275) | 언론 보도(보안뉴스) | - | 미기재 | 2026-12-06 | OK | - |
+| S-ISO42001-LRQA-KO | [LRQA ISO 42001 빠른 시작 가이드 — 인증을 위한 효과적인 로드맵 구축 8단계(PDF)](https://assets.lrqa.com/m/56f21d26f7f15f02/original/ISO-42001-Quick-Start-Guide_Korean.pdf) | 민간 인증기관 LRQA(로이드인증원) 공개 안내 | - | 미기재 | 2026-12-06 | OK | - |
+| S-ISO42001-LRQA-CIN | [LRQA Client Information Note — ISO/IEC 42001:2023 Audit process (PDF, 영문)](https://assets.lrqa.com/m/3db72306657bd9ea/original/-ISO-42001-Client-Information-Note.pdf) | 민간 인증기관 LRQA(로이드인증원) 공개 안내 | - | 미기재 | 2026-12-06 | OK | - |
+| S-ISO42001-DNV | [DNV — ISO/IEC 42001 The 8 steps to certification (영문)](https://www.dnv.com/assurance/Management-Systems/iso-42001-ai-management/certification-steps/) | 민간 인증기관 DNV 공개 안내 | - | 미기재 | 2026-12-06 | OK | - |

@@ -496,6 +496,7 @@ function resultCard(x, data, R) {
   const accLabel = { req: '요건', docs: '서류', fee: '비용·기간', todo: '할 일', src: '근거' };
   const panels = { req: () => reqPanel(x, data), docs: () => docsPanel(x), fee: () => feePanel(x, data), todo: () => todoPanel(x, R), src: () => srcPanel(x, data) };
   let sub = x.label.sub || '';
+  if (x.selfcheck) sub = '준비상태 자가점검이에요(판정 아님). 최종 판단은 인증기관 심사로 결정돼요.';
   if (x.result && x.result.gate.active && x.result.basic === S.PASS) sub = `${t.pw.name} 기본요건 충족 · 남은 단계는 기관 평가(결과는 기관이 결정)`;
   return `<article class="rc" id="res-${esc(id)}">
     <div class="rc-h"><div>${badge(x.label.key, x.label.text)}<h2 class="tt">${esc(s.name_ko)}</h2><p class="sub">${esc(sub)}</p></div>${levelTag(s)}</div>
