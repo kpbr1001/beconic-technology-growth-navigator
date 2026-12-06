@@ -197,6 +197,22 @@ test('DATA-11 검색: 별칭·약어·목적어·부분입력·0건 제안', () 
   assert.deepEqual(suggest(D.catalog.schemes, 'zzqq없는제도'), []);
 });
 
+test('DATA-11b 검색 오검색 방지: 영문 약어는 단어 단위로만(AI·CE·IT·R&D·UL)', () => {
+  const ids = (q) => searchSchemes(D.catalog.schemes, q, {}).map((r) => r.scheme.scheme_id);
+  assert.deepEqual(ids('AI'), ['ISO42001'], 'AI가 Mainbiz 안쪽 글자에 걸리면 안 됨');
+  assert.ok(!ids('AI').includes('MAINBIZ'));
+  assert.deepEqual(ids('CE'), ['EU-CE'], 'CE가 Certification/Certified 첫머리에 걸리면 안 됨');
+  assert.ok(ids('IT').every((id) => id === 'ISO20000'), 'IT가 Institute·Health 안쪽에 걸리면 안 됨');
+  assert.ok(!ids('R&D').includes('PCI-DSS'), "R&D가 'standard' 안쪽 rd에 걸리면 안 됨");
+  assert.ok(ids('R&D').includes('RNDI'));
+  assert.ok(ids('UL').length >= 1 && ids('UL').length <= 2);
+  assert.ok(ids('ESG').length >= 3, '분야 이름(ESG·사회적가치)으로도 찾음');
+  assert.ok(ids('KC').includes('KC-SAFETY') && ids('9001').includes('ISO9001') && ids('42001').includes('ISO42001'));
+  assert.ok(ids('인공지능').includes('ISO42001') && ids('AI 인증')[0] === 'ISO42001');
+  // 국내·해외 구분 없이 검색
+  assert.ok(ids('벤처').includes('VEN') && ids('FDA').length >= 3);
+});
+
 test('DATA-12 레드팀: 한국 회사의 ISO 인증이 국내/해외 필터에서 사라지지 않음(전체·국제 탭에서 검색됨)', () => {
   const r1 = searchSchemes(D.catalog.schemes, 'ISO 9001', { group: 'all' }).map((r) => r.scheme.scheme_id);
   const r2 = searchSchemes(D.catalog.schemes, 'ISO 9001', { group: 'international' }).map((r) => r.scheme.scheme_id);

@@ -24,10 +24,31 @@ function levenshtein(a, b) {
   return dp[a.length][b.length];
 }
 
+// 영문·숫자로 시작하는 검색어(AI·CE·IT·R&D 등)는 단어 첫머리에서만 맞춘다.
+// 'AI'가 'Mainbiz'·'Health Canada' 안쪽 글자에 걸리던 오검색 방지. 한글은 기존처럼 부분일치.
+const LATIN = /[a-z0-9]/;
+const isLatinQuery = (q) => LATIN.test(q.charAt(0));
+function wordStarts(raw) {
+  const t = String(raw || '').normalize('NFKC').toLowerCase();
+  const out = [];
+  for (let i = 0; i < t.length; i++) if (LATIN.test(t[i]) && (i === 0 || !LATIN.test(t[i - 1]))) out.push(normalize(t.slice(i)));
+  return out;
+}
+// 영문 단어 목록('R&D'는 한 단어 rd, 'ISO/IEC'는 iso·iec)
+const wordsOf = (raw) => (String(raw || '').normalize('NFKC').toLowerCase().match(/[a-z0-9]+(?:&[a-z0-9]+)*/g) || []).map(normalize);
+// 이름 안에 q가 있는가 — 영문 검색어는 단어 첫머리 일치, 2자 이하 약어(CE·IT·AI)는 단어 전체 일치(복수형 s 허용)
+function hit(entry, q) {
+  if (!isLatinQuery(q)) return entry.n.includes(q);
+  if (q.length <= 2) return entry.words.some((w) => w === q || w === `${q}s`);
+  return entry.starts.some((w) => w.startsWith(q));
+}
+const entryOf = (raw) => ({ n: normalize(raw), starts: wordStarts(raw), words: wordsOf(raw) });
+
 function fieldsOf(s) {
-  const names = [s.name_ko, s.official_name, ...(s.aliases || [])].map(normalize);
-  const purpose = (s.purpose_tags || []).flatMap((p) => PURPOSE_WORDS[p] || []).map(normalize);
-  return { names, purpose };
+  const names = [s.name_ko, s.official_name, ...(s.aliases || [])].filter(Boolean).map(entryOf);
+  const purpose = (s.purpose_tags || []).flatMap((p) => PURPOSE_WORDS[p] || []).map(entryOf);
+  const field = s.field ? [entryOf(s.field)] : [];
+  return { names, purpose, field };
 }
 
 export function filterSchemes(schemes, f = {}) {
@@ -46,16 +67,18 @@ export function searchSchemes(schemes, query, f = {}) {
   const q = normalize(query);
   if (!q) return pool.map((s) => ({ scheme: s, score: 0 }));
   const tokens = String(query).normalize('NFKC').toLowerCase().split(/\s+/).map(normalize).filter(Boolean);
+  const qe = entryOf(query);
   const out = [];
   for (const s of pool) {
-    const { names, purpose } = fieldsOf(s);
+    const { names, purpose, field } = fieldsOf(s);
     let score = 0;
-    if (names.includes(q)) score = 100;
-    else if (names.some((n) => n.startsWith(q))) score = 60;
-    else if (names.some((n) => n.includes(q))) score = 40;
-    else if (q.length >= 2 && names.some((n) => n.length >= 2 && q.includes(n))) score = 30; // '유럽수출인증' ⊃ '유럽수출'
-    else if (tokens.length > 1 && tokens.every((t) => names.some((n) => n.includes(t)) || purpose.some((p) => p.includes(t) || t.includes(p)))) score = 20;
-    else if (purpose.some((p) => p === q || (q.length >= 2 && p.includes(q)))) score = 10;
+    if (names.some((e) => e.n === q)) score = 100;
+    else if (names.some((e) => e.n.startsWith(q) && (!isLatinQuery(q) || hit(e, q)))) score = 60;
+    else if (names.some((e) => hit(e, q))) score = 40;
+    else if (q.length >= 2 && names.some((e) => e.n.length >= 2 && hit(qe, e.n))) score = 30; // '유럽수출인증' ⊃ '유럽수출'
+    else if (tokens.length > 1 && tokens.every((t) => names.some((e) => hit(e, t)) || purpose.some((e) => hit(e, t) || hit(entryOf(t), e.n)))) score = 20;
+    else if (field.some((e) => q.length >= 2 && hit(e, q))) score = 15; // 분야 이름(예: ESG·사회적가치)
+    else if (purpose.some((e) => e.n === q || (q.length >= 2 && hit(e, q)))) score = 10;
     if (score) out.push({ scheme: s, score });
   }
   return out.sort((a, b) => b.score - a.score || Number(b.scheme.diagnosable) - Number(a.scheme.diagnosable));
