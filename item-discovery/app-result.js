@@ -245,6 +245,7 @@ const Result = {
       ${inner}
       <div class="result-cta">
         <button class="btn btn-primary btn-sm" ${State.primary?'':'disabled'} onclick="Result.handoff()">선택한 아이템 검증하기 →</button>
+        <button class="btn btn-ghost btn-sm" onclick="Report.onePage()" title="선택한 후보 중심으로 결과를 A4 한 장에 요약해요">📑 1쪽 핵심 요약 PDF</button>
         <button class="btn btn-ghost btn-sm" onclick="Report.open()">📄 결과보고서 PDF</button>
         <a class="btn btn-ghost btn-sm" href="${Plus.mailHref(State.result)}">✉ 결과 담아 메일 상담</a>
         ${this.canRediscover()?`<button class="btn btn-ghost btn-sm" onclick="Result.rediscover()" title="같은 조건으로, 지금 나온 후보와 다른 고객·문제를 찾아요">🔄 다른 방향으로 다시 찾기</button>`:''}
@@ -544,7 +545,14 @@ const Report = {
       date:new Date().toLocaleDateString("ko-KR",{year:"numeric",month:"long",day:"numeric"}),
     };
     this.close();
-    const html=PDFLayout.build(State.result, info);
+    this.print(PDFLayout.build(State.result, info));
+  },
+  // 1쪽 핵심 요약: 입력 창 없이 바로 인쇄(PDF로 저장)
+  onePage(){
+    if(!State.result?.top5?.length) return;
+    this.print(PDFLayout.onePage(State.result, {date:new Date().toLocaleDateString("ko-KR",{year:"numeric",month:"long",day:"numeric"})}));
+  },
+  print(html){
     let holder=document.getElementById("pdfHolder");
     if(!holder){ holder=document.createElement("div"); holder.id="pdfHolder"; document.body.appendChild(holder); }
     holder.innerHTML=html;

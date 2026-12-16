@@ -791,6 +791,49 @@ table.cmp tbody th{text-align:left;font-weight:700;color:var(--navy);font-size:1
 .pdf-plan tr>*:nth-child(1){width:17mm!important;white-space:nowrap}
 .pdf-plan tr>*:nth-child(3){width:46mm!important}
 .pdf-plan tr>*:nth-child(2){width:auto!important}
+
+/* ============ v0.9.8 1쪽 핵심 요약 ============ */
+.pdf-one .pdf-body{font-size:9pt}
+.p1-title{display:flex;justify-content:space-between;align-items:flex-end;gap:4mm;border-bottom:2.2px solid var(--navy);padding-bottom:3mm;margin-bottom:4mm}
+.p1-kicker{font-size:7.5pt;font-weight:800;letter-spacing:.12em;color:var(--blue)}
+.p1-title h2{font-size:17pt;color:var(--navy);margin:1mm 0 0}
+.p1-meta{display:flex;flex-direction:column;align-items:flex-end;gap:.8mm;font-size:7.8pt;color:var(--slate-weak)}
+.p1-meta b{color:var(--navy-soft);margin-left:1.5mm}
+.p1-key{background:linear-gradient(135deg,var(--navy),var(--navy-soft));color:#fff;border-radius:2.5mm;padding:3.5mm 4.5mm;font-size:9.8pt;line-height:1.55;font-weight:600;margin-bottom:4mm}
+.p1-key span{display:block;font-size:7.5pt;letter-spacing:.06em;color:#9FB6E8;font-weight:800;margin-bottom:1mm}
+.p1-sec{font-size:10.5pt;font-weight:800;color:var(--navy);margin:3.5mm 0 2mm}
+.p1-sec small{font-size:7.8pt;font-weight:600;color:var(--slate-weak);margin-left:2mm}
+.p1-pick{border:1.4px solid var(--blue);border-radius:3mm;padding:3.5mm 4mm;background:#FAFCFF}
+.p1-pick-head{display:flex;gap:3mm;align-items:center;margin-bottom:2.5mm}
+.p1-pick-head .rk{width:8mm;height:8mm;border-radius:2mm;background:var(--blue);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+.p1-pick-head h3{font-size:12.5pt;color:var(--navy);margin:0}
+.p1-def{font-size:8.8pt;color:var(--navy-soft);font-weight:600}
+.p1-pick-grid{display:grid;grid-template-columns:1.55fr 1fr;gap:4mm}
+.p1-ptable{width:100%;border-collapse:collapse}
+.p1-ptable th{width:15mm;text-align:left;font-size:8pt;color:var(--navy-soft);padding:1.3mm 2mm 1.3mm 0;vertical-align:top;border-bottom:1px solid var(--line)}
+.p1-ptable td{font-size:8.5pt;padding:1.3mm 0;line-height:1.45;border-bottom:1px solid var(--line)}
+.p1-sigbox{border-left:1px solid var(--line);padding-left:4mm;display:flex;flex-direction:column;gap:1.8mm}
+.p1-sig em{display:block;font-style:normal;font-size:7.8pt;color:var(--slate);margin-bottom:.6mm}
+.p1-sig b{font-size:8pt;margin-left:2mm}
+.p1-bar{display:inline-block;vertical-align:middle;width:28mm;height:2.2mm;background:#EDF0F5;border-radius:2mm;overflow:hidden}
+.p1-bar i{display:block;height:100%;border-radius:2mm;background:var(--slate-weak)}
+.p1-f-veryHigh,.p1-f-high{background:#2E7D46!important} .p1-f-medium{background:var(--blue)!important} .p1-f-low,.p1-f-veryLow{background:var(--amber)!important}
+.p1-kv{display:flex;justify-content:space-between;font-size:8pt;color:var(--slate);border-top:1px dashed var(--line);padding-top:1.4mm}
+.p1-kv b{color:var(--navy)}
+.p1-t-up{color:#2E7D46!important} .p1-t-down{color:var(--amber)!important} .p1-t-flat{color:var(--blue)!important}
+.p1-warn{font-size:7.8pt;color:#B5601F;background:var(--amber-weak);border-radius:1.5mm;padding:1.4mm 2mm}
+.p1-cmp{width:100%;border-collapse:collapse;font-size:8.4pt}
+.p1-cmp th,.p1-cmp td{border-bottom:1px solid var(--line);padding:1.7mm 1.5mm;text-align:center}
+.p1-cmp thead th{background:var(--paper);color:var(--navy-soft);font-size:7.8pt;border-top:1px solid var(--line)}
+.p1-cmp .l{text-align:left} .p1-cmp td b{color:var(--navy)} .p1-cmp td{font-weight:700}
+.p1-cmp td.l{font-weight:400} .p1-cmp tr.on td{background:#F1F6FF}
+.p1-two{display:grid;grid-template-columns:1.15fr 1fr;gap:5mm}
+.p1-steps{margin:0;padding-left:5mm}
+.p1-steps li{font-size:8.5pt;margin-bottom:1.8mm;line-height:1.45} .p1-steps li b{color:var(--navy)}
+.p1-steps li span{display:block;font-size:7.8pt;color:var(--slate)}
+.p1-risks{margin:0;padding-left:4.5mm} .p1-risks li{font-size:8.5pt;line-height:1.45;margin-bottom:1.5mm}
+.p1-next{margin-top:2.5mm;background:var(--blue-weak);border-radius:2mm;padding:2mm 3mm;font-size:8pt;color:var(--navy)} .p1-next b{color:var(--blue)}
+.p1-legend{margin-top:3.5mm;padding-top:2mm;border-top:1px solid var(--line);font-size:7pt;color:var(--slate-weak);line-height:1.5}
 </style>
 </head>
 <body>

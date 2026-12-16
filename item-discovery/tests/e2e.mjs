@@ -86,6 +86,14 @@ console.log("1. 샘플 결과 — 보강 섹션 렌더");
   const pdf = await page.evaluate(() => { const h = PDFLayout.build(State.result, { org: "테스트", person: "-", purpose: "x", conf: "일반", date: "2026" }); return { n: (h.match(/class="pdf-page/g) || []).length, plan: h.includes("검증 첫 3걸음"), trust: h.includes("평가 방법"), next: h.includes("AI 아이템 진단(PMF)"), lab: h.includes("K-ITEM PMF LAB") }; });
   ok(pdf.plan && pdf.trust && pdf.next, `PDF 부록(검증 계획·평가 방법·다음 진단) · ${pdf.n}쪽`);
   ok(!pdf.lab, "PDF에서 없는 서비스명(K-ITEM PMF LAB) 제거");
+  // 1쪽 핵심 요약
+  const one = await page.evaluate(() => { window.print = () => {}; Report.onePage(); const h = document.getElementById("pdfHolder");
+    const r = { n: h.querySelectorAll(".pdf-page").length, rows: h.querySelectorAll(".p1-cmp tbody tr").length, steps: h.querySelectorAll(".p1-steps li").length,
+      over: (() => { const p = h.querySelector(".pdf-page"), b = h.querySelector(".pdf-body"); return b.getBoundingClientRect().bottom > p.getBoundingClientRect().top + p.getBoundingClientRect().height; })() };
+    window.onafterprint && window.onafterprint(); return r; });
+  ok(one.n === 1 && one.rows === 5 && one.steps === 3, `1쪽 핵심 요약: ${one.n}쪽 · 후보 ${one.rows}행 · 검증 ${one.steps}걸음`);
+  ok(!one.over, "1쪽 요약이 A4 한 장 안에 들어감");
+  ok(await page.locator("text=1쪽 핵심 요약 PDF").count() === 1, "결과 화면 '1쪽 핵심 요약 PDF' 버튼");
   ok(errs.length === 0, "콘솔/페이지 오류 0 " + (errs[0] || ""));
   await ctx.close();
 }

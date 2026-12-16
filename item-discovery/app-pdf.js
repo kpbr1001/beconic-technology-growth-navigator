@@ -2,6 +2,7 @@
    K-ITEM FINDER — PDF Report Layout (Chromium Print)  v0.5.0
    "사업기회 발굴 결과보고서" · 후보 1개 = 1쪽, 쪽 번호 자동
    구성: 표지 · 문서정보 · 요약 · 후보×N · 비교 · 검증 3걸음 · 근거·신뢰도 · 평가 방법·다음 진단
+   v0.9.8: onePage() — 1쪽 핵심 요약(우선 후보·후보 5개 비교·검증 3걸음·확인할 점)
    ============================================================ */
 const PDFLayout = {
   LOGO: "data:image/jpeg;base64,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",
@@ -65,6 +66,64 @@ const PDFLayout = {
 
     const all = [docinfo, ...pages];
     return cover + all.map((body,i)=>`<section class="pdf-page">${this.header()}<div class="pdf-body">${body}</div>${this.footer(i+2)}</section>`).join("");
+  },
+
+  // ---------- 1쪽 핵심 요약(One-Page Summary) — 경영진 보고용 한 장 ----------
+  onePage(R, info){
+    info = info || {};
+    const esc = s => Result.esc(s), c = (t,n)=>esc(this.clip(t,n));
+    const bandKo = b => BAND_LABEL[b] || "확인 필요";
+    const primary = (State.primary && R.top5.find(o=>o.opportunityId===State.primary))
+                 || (State.shortlist[0] && R.top5.find(o=>o.opportunityId===State.shortlist[0])) || R.top5[0];
+    const pIdx = R.top5.indexOf(primary);
+    const inp = State.isSample ? {} : (State.input || {});
+    const target = (info.org && info.org !== "—") ? info.org : (inp.userType ? `${inp.userType} 사업기회 탐색` : "개인 사업기회 탐색");
+    const date = info.date || Plus.dateKo();
+    const nm = o => o.narrative?.name || o.title;
+    const bar = s => { const r = typeof s.raw==="number" ? Math.max(0,Math.min(100,Math.round(s.raw))) : null;
+      return `<span class="p1-bar"><i class="p1-f-${s.band}" style="width:${r??0}%"></i></span><b class="b-${s.band}">${r==null?'확인 필요':`${bandKo(s.band)} ${r}`}</b>`; };
+    const trend = o => { const t = Plus.trendInfo(o); return !t ? "—" : t.insufficient ? "검색량 부족" : `<b class="p1-t-${t.dir}">${esc(t.yoy)}</b>`; };
+    const n = primary.narrative || {}, s = primary.signals;
+    const prow = (k,v,max)=>{ v=(v==null?'':String(v)).trim(); return v && v!=="확인 필요" ? `<tr><th>${k}</th><td>${c(v,max)}</td></tr>` : ""; };
+    const plan = Plus.validationPlan(primary);
+    const risks = [n.caution, ...plan.unknowns].map(x=>String(x||"").trim()).filter(x=>x && x!=="확인 필요").slice(0,3);
+    const fit = State.isSample ? [] : Plus.fitChecks(primary);
+    const body = `
+      <div class="p1-title"><div><div class="p1-kicker">ONE-PAGE SUMMARY</div><h2>사업기회 발굴 핵심 요약</h2></div>
+        <div class="p1-meta"><span>분석 대상 <b>${c(target,28)}</b></span><span>작성일 <b>${esc(date)}</b></span><span>문서번호 <b>${esc(Plus.docNo(R))}</b></span></div></div>
+      <div class="p1-key"><span>핵심 메시지</span>${R.marketPerspective ? c(Result.cleanInsight(R.marketPerspective),170)
+        : `입력한 조건에서 검토할 가치가 있는 사업기회 ${R.top5.length}개를 찾았습니다.`}</div>
+      <div class="p1-sec">① 우선 검토 후보 <small>${State.primary?'사용자가 선택한 후보':'1번 후보(선택 전) · 순서는 성공 가능성 순위가 아님'}</small></div>
+      <div class="p1-pick">
+        <div class="p1-pick-head"><span class="rk">${pIdx+1}</span><div><h3>${c(nm(primary),24)}</h3><div class="p1-def">${c(n.definition||n.tagline||"",64)}</div></div></div>
+        <div class="p1-pick-grid">
+          <table class="p1-ptable">${prow("고객",primary.customer?.roles?.user||n.who,50)}${prow("문제",n.problem||primary.problem?.statement,90)}${prow("왜 지금",n.whyNow,90)}${prow("해결 방식",n.solutionConcept,90)}${prow("차별점",n.differentiator,80)}</table>
+          <div class="p1-sigbox">
+            <div class="p1-sig"><em>문제 강도</em>${bar(s.problemSignal)}</div>
+            <div class="p1-sig"><em>시장 공백</em>${bar(s.marketGapSignal)}</div>
+            <div class="p1-sig"><em>타이밍</em>${bar(s.timingSignal)}</div>
+            <div class="p1-kv"><span>근거 수준</span><b>${esc(s.evidenceConfidence)} ${esc(EVIDENCE_LABEL[s.evidenceConfidence]||"")}</b></div>
+            <div class="p1-kv"><span>검색 추이(전년비)</span>${trend(primary)}</div>
+            ${fit.length?`<div class="p1-warn">⚠ ${fit.slice(0,2).map(f=>c(f.t,70)).join("<br>")}</div>`:''}
+          </div>
+        </div>
+      </div>
+      <div class="p1-sec">② 후보 ${R.top5.length}개 한눈에</div>
+      <table class="p1-cmp"><thead><tr><th>#</th><th class="l">아이템 — 정의</th><th>문제</th><th>공백</th><th>타이밍</th><th>근거</th><th>검색 추이</th></tr></thead>
+        <tbody>${R.top5.map((o,i)=>{const g=o.signals, r=x=>typeof x.raw==="number"?Math.round(x.raw):"-";
+          return `<tr class="${o===primary?'on':''}"><td>${i+1}</td><td class="l"><b>${c(nm(o),16)}</b> <span class="pdf-sub">${c(o.narrative?.definition||o.narrative?.tagline||"",40)}</span></td>
+          <td class="b-${g.problemSignal.band}">${r(g.problemSignal)}</td><td class="b-${g.marketGapSignal.band}">${r(g.marketGapSignal)}</td><td class="b-${g.timingSignal.band}">${r(g.timingSignal)}</td>
+          <td>${esc(g.evidenceConfidence||"-")}</td><td>${trend(o)}</td></tr>`;}).join("")}</tbody></table>
+      <div class="p1-two">
+        <div><div class="p1-sec">③ 검증 첫 3걸음 <small>2~3주</small></div>
+          <ol class="p1-steps">${plan.steps.map(st=>`<li><b>${esc(st.when)} · ${c(st.t,30)}</b><span>완료 기준: ${c(st.done,58)}</span></li>`).join("")}</ol></div>
+        <div><div class="p1-sec">④ 사업화 전 확인할 점</div>
+          <ul class="p1-risks">${(risks.length?risks:["실제 고객의 지불 의향","초기 고객 확보 채널"]).map(x=>`<li>${c(x,70)}</li>`).join("")}</ul>
+          <div class="p1-next"><b>다음 단계</b> 3걸음을 마친 뒤 BECONIC AI 아이템 진단(PMF)으로 이어서 검증</div></div>
+      </div>
+      <p class="p1-legend">신호는 규칙 엔진이 계산한 0~100 값(20 이하 매우 낮음 · 40 이하 낮음 · 60 이하 보통 · 80 이하 높음 · 81 이상 매우 높음). 근거 L0 AI 가설 · L1 2차 신호 · L2 복수 외부신호 · L3 직접 고객근거.
+        검색 추이는 네이버 데이터랩 상대값이며 수요·시장규모가 아닙니다. 본 요약은 참고자료로 성공확률·매출·투자등급·지원사업 선정 가능성을 의미하지 않습니다.</p>`;
+    return `<section class="pdf-page pdf-one">${this.header("사업기회 발굴 핵심 요약")}<div class="pdf-body">${body}</div>${this.footer(1)}</section>`;
   },
 
   // 화면에 넣은 뒤 호출: 바닥글 위로 넘치는 쪽만 글자 배율을 0.97→0.72까지 낮춰 A4 한 쪽에 맞춘다
@@ -225,8 +284,8 @@ const PDFLayout = {
 
   // 쪽 넘침 방지: 문장 단위로 자르고 말줄임
   clip(t,max){ t=String(t||"").trim(); if(t.length<=max) return t; const cut=t.slice(0,max); const k=Math.max(cut.lastIndexOf(". "),cut.lastIndexOf(", "),cut.lastIndexOf(" ")); return (k>max*0.6?cut.slice(0,k):cut).replace(/[,.\s]+$/,"")+"…"; },
-  header(){
-    return `<div class="pdf-head-row"><span>K-ITEM FINDER · 사업기회 발굴 결과보고서</span><span>그로스벤처스㈜ · BECONIC</span></div>`;
+  header(title){
+    return `<div class="pdf-head-row"><span>K-ITEM FINDER · ${title||"사업기회 발굴 결과보고서"}</span><span>그로스벤처스㈜ · BECONIC</span></div>`;
   },
   footer(page){
     return `<div class="pdf-foot-row">
