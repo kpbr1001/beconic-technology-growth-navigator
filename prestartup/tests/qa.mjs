@@ -489,6 +489,8 @@ for (const [w, h] of [[320, 640], [375, 812], [768, 1024], [1280, 900]]) {
   const h = await page.evaluate(() => ({ cols: [...document.querySelectorAll('.cmp thead th')].map((x) => x.textContent), uq: document.querySelectorAll('.cmp .uqb').length, eb: document.querySelector('.hero .eyebrow').textContent, skip: !!document.querySelector('a.skip[data-skip]') }));
   check('홈: 공공(홈택스·정부24·창업넷)·민간 비교표 + 대체 불가 2개 이상', h.cols.length === 5 && h.cols.some((c) => c.includes('공공')) && h.cols.some((c) => c.includes('민간')) && h.uq >= 2, JSON.stringify(h));
   check('홈: 소요 시간 표시 · 본문 건너뛰기 링크', h.eb.includes('약 5분') && h.skip);
+  const own = await page.evaluate(() => { const P = window.PS, S = P.S, keep = S.me; S.me = { biz: 'own' }; const r = P.planOf(P.BY_ID.cafe); S.me = keep; return { k: r.road.map((x) => x.k), p2: r.pr[1].t }; });
+  check('기창업자 실행 계획: 업종 추가 기준(구간 이름·정정 신고)', own.k[0] === '업종 추가 전' && own.k[1] === '업종 추가 ~ 30일' && own.p2.includes('정정'), JSON.stringify(own));
   await page.evaluate(() => localStorage.removeItem('beconic_prestartup_v1'));
 }
 

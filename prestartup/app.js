@@ -687,12 +687,12 @@ function planOf(it){
   const vat=deadlines(it).find(x=>/부가가치세/.test(x.t)), fx=nextSteps(it, bizOf())[0];
   const ph=(a,b)=>od?`${a!=null?ymd(addDays(open,a)):''} ~ ${ymd(addDays(open,b))}`:'';
   const road=[
-    {k:'개업 전', when: od?`~ ${ymd(addDays(open,-1))}`:'개업 전', items:[
+    {k:own?'업종 추가 전':'개업 전', when: od?`~ ${ymd(addDays(open,-1))}`:(own?'업종 추가 전':'개업 전'), items:[
       ...(hasIn(it,/위생교육/)?[['위생교육 이수',true]]:[]),
       ...lic.map(l=>[`${l.name}`,true]),
       ...((STORE_IDS.has(it.id)||S.me.space==='rent')?[['임대차 계약 전 건축물 용도 확인(세움터)',false]]:[]),
       [`필수 서류 ${must.length}종 준비`,false]]},
-    {k:'개업 ~ 30일', when: ph(0,30), items:[
+    {k:own?'업종 추가 ~ 30일':'개업 ~ 30일', when: ph(0,30), items:[
       [own?'사업자등록 정정(업종 추가)':`사업자등록 신청${od?` (${ymd(bizRegDue(open))}까지)`:''}`,true],
       ...(hasIn(it,/통신판매/)?[['통신판매업 신고(온라인 판매 전)',true]]:[]),
       [`지원사업 확인 — ${PERSONA_L[matchPersona(it)]} 조건`,false]]},
