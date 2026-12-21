@@ -52,6 +52,7 @@ export function evaluate(st0) {
     indicators: fin.has ? indicators(st.fin) : [], balance: fin.has ? balanceCheck(st.fin) : null,
     years: fin.has ? yearRows(st.fin) : [], finStory: fin.has ? finStory(st.fin) : [], finAreas: fin.has ? finAreas(st.fin) : [],
   };
+  res.reliability = reliability(ans, res);
   res.evidenceRate = res.answered ? Math.round((res.evidence / res.answered) * 100) : 0;
   res.gaps = CATEGORIES.map((c) => cats[c.id]).filter((c) => c.gap !== null && c.gap < 0).sort((a, b) => a.gap - b.gap);
   res.lenses = lenses(st, res); res.flags = redFlags(st, res);
@@ -96,6 +97,7 @@ export function redFlags(st, res) {
     const g = res.indicators.find((x) => x.k === 'growth'); if (g && g.value < 0) add('rev-down', `재무제표상 최근 연도 매출이 전년도보다 ${Math.abs(g.value)}% 줄었어요.`, null);
     const b = res.indicators.find((x) => x.k === 'burn'); if (b && b.value !== null && b.value < FLAG_LIMITS.cashMonths) add('cash-short', `최근 연도 영업손실 기준으로 현금이 약 ${b.value}개월분이에요(참고 계산).`, null);
   }
+  if (res.reliability.straight) add('straight', `${Math.round(res.reliability.share * 100)}% 문항을 같은 점수(${res.reliability.mode}점)로 답했어요. 문항마다 가장 가까운 문장을 다시 골라야 결과를 믿을 수 있어요.`, null);
   if (res.unknown.length >= FLAG_LIMITS.unknown) add('unknown', `"잘 모르겠어요"가 ${res.unknown.length}개예요. 투자자 질문에 답하기 어려운 부분이 많아요.`, null);
   if (res.noEvidenceHigh.length >= FLAG_LIMITS.noEvidenceHigh) add('no-evidence', `근거 자료 없이 ${STRONG_MIN}~${SCALE_MAX}점으로 답한 문항이 ${res.noEvidenceHigh.length}개예요. 실사에서 자료로 확인돼야 해요.`, null);
   return out;
@@ -183,6 +185,19 @@ export function summary(st, res) {
   if (res.flags.length) lines.push(`투자자가 멈칫할 수 있는 경계 신호 ${res.flags.length}개가 있어요. 아래에서 먼저 확인하세요.`);
   if (!res.complete) lines.push(`${N_Q}문항 중 ${res.answered}문항만 답했어요. 남은 문항을 답하면 결과가 정확해져요.`);
   return lines;
+}
+/** 응답 신뢰도 — 일률 응답(같은 점수 비율)·미응답·모르겠어요를 함께 본다. 결과를 버리지 않고 표시만 한다 */
+export function reliability(ans, res) {
+  const vs = QUESTIONS.map((q) => ans[q.id]?.v).filter((v) => typeof v === 'number' && v > 0);
+  const cnt = {}; vs.forEach((v) => { cnt[v] = (cnt[v] || 0) + 1; });
+  const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
+  const share = top && vs.length ? top[1] / vs.length : 0;
+  const straight = vs.length >= N_Q / 2 && share >= FLAG_LIMITS.straight;
+  const notes = [];
+  if (straight) notes.push('같은 점수로 답한 문항이 많아요');
+  if (res.unknown.length >= FLAG_LIMITS.unknown) notes.push(`"잘 모르겠어요" ${res.unknown.length}개`);
+  if (!res.complete) notes.push(`미응답 ${N_Q - res.answered}문항(계산에서 제외)`);
+  return { straight, share, mode: top ? Number(top[0]) : null, level: notes.length ? 'caution' : 'ok', notes };
 }
 /** 보완 효과(계산상): 먼저 보완할 항목·2주 할 일·로드맵 전체를 목표 단계로 올렸을 때 종합 점수 */
 export function uplift(res) {
