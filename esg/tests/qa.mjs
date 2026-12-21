@@ -110,8 +110,9 @@ const bodyText = (page) => page.locator('body').innerText();
     url: [...document.querySelectorAll('.tool')].every((t) => { const c = getComputedStyle(t, '::after').content; return c === 'none' || c === 'normal' || c === '""'; }),
     tbl: [...document.querySelectorAll('.tbl')].every((t) => t.scrollWidth <= t.clientWidth + 1),
     phases: getComputedStyle(document.querySelector('.phases')).display === 'block',
-    matrix: getComputedStyle(document.querySelector('#s3 .two')).gridTemplateColumns.split(' ').length === 1 }));
-  check('인쇄: 추천 진단 주소 미표시 · 표 잘림 없음 · Phase 1열 · 매트릭스 세로 배치', Object.values(pp).every(Boolean), JSON.stringify(pp));
+    matrix: getComputedStyle(document.querySelector('#s3 .two')).gridTemplateColumns.split(' ').length === 1,
+    plan90: getComputedStyle(document.querySelector('.plan90').closest('.card')).breakInside === 'auto' }));   // 90일 실행표는 행 단위로 나눔(빈 쪽 방지)
+  check('인쇄: 추천 진단 주소 미표시 · 표 잘림 없음 · Phase 1열 · 매트릭스 세로 배치 · 90일 실행표 행 단위 분할', Object.values(pp).every(Boolean), JSON.stringify(pp));
   const pdf = await page.pdf({ path: path.join(OUT, 'report-a4.pdf'), format: 'A4', printBackground: true, preferCSSPageSize: true });
   const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
   check('A4 PDF 생성', pages >= 3, `${pages}쪽`);
