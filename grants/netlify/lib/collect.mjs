@@ -5,7 +5,7 @@
 // programs는 저장된 스냅샷을 읽어 바로 응답한다.
 // ============================================================================
 import { collectBizinfo } from './bizinfo.mjs';
-import { collectKstartup } from './kstartup.mjs';
+import { collectKstartup, kstartupApiVersion } from './kstartup.mjs';
 import { extractEligibility, mergeEligibility } from './eligibility-ai.mjs';
 import { dedupe, isPastKst, detectCities, detectGus } from './normalize.mjs';
 import { applyRules } from './rule-extract.mjs';
@@ -43,11 +43,14 @@ export function enrichLocal(p) {
     }
     return q;
   }
-  // 광역시 자치구: 광역시가 하나로 정해진 공고만(예: '[서울] 구로', '서울특별시 구로구')
+  // 광역시 자치구: 광역시가 하나로 정해진 공고만(예: '[서울] 구로', '서울특별시 구로구').
+  // 대상 지역이 둘 이상이어도(예: 광주·전남 통합) 공고명 머리의 [광역시]가 그중 하나면 그 광역시로 본다
   const regs = q.targetRegions || [];
-  if (!q.targetRegionsInferred && regs.length === 1) {
-    const gus = detectGus(q, regs[0]);
-    if (gus.length) q = { ...q, targetDistricts: gus };
+  const lead = /^\s*\[([가-힣]{2})\]/.exec(q.programName || '')?.[1];
+  const sido = regs.length === 1 ? regs[0] : (lead && regs.includes(lead) ? lead : null);
+  if (!q.targetRegionsInferred && sido) {
+    const gus = detectGus(q, sido);
+    if (gus.length) q = { ...q, targetRegions: [sido], targetDistricts: gus };
   }
   return q;
 }
@@ -117,6 +120,7 @@ export async function build(env, { now = Date.now(), sourceTimeoutMs = 7000, aiT
     fetchedAt: new Date(now).toISOString(),
     sourceCounts,
     errors,
+    apiVersions: { kstartup: ksKey ? kstartupApiVersion() : null },
     totalCollected,
     dedupeRemoved: totalCollected - deduped.length,
     aliveCount: alive.length,

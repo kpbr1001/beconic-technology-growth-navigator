@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>기업 성장활동 진단 내비게이터 | 그로스벤처스</title>
-<meta name="description" content="9개 영역 27개 행동 기준 문항으로 성숙도를 진단하고, 업종·창업연차 기대수준과 비교해 지금 먼저 할 과제·90일 실행계획·KPI를 공개 산식으로 제시하는 규칙 기반 자가진단 도구입니다. (참고용)">
+<meta name="description" content="10개 영역 30개 행동 기준 문항으로 성숙도를 진단하고, 업종·창업연차 기대수준과 비교해 지금 먼저 할 과제·90일 실행계획·KPI를 공개 산식으로 제시하는 규칙 기반 자가진단 도구입니다. (참고용)">
 <!-- Open Graph / 카카오톡 · 페이스북 공유 -->
 <meta property="og:title" content="기업 성장활동 진단 내비게이터">
-<meta property="og:description" content="진단에서 실행까지 — 9개 영역 27문항 행동 기준 진단으로 우리 회사의 강점·병목을 찾고, 90일 실행계획과 12개월 로드맵을 제안합니다. 자가진단 참고용입니다.">
-<meta property="og:image" content="https://beconic-diagnosis-business-growth.netlify.app/og-business-growth.jpg?v=2">
-<meta property="og:image:secure_url" content="https://beconic-diagnosis-business-growth.netlify.app/og-business-growth.jpg?v=2">
+<meta property="og:description" content="진단에서 실행까지 — 10개 영역 30문항 행동 기준 진단으로 우리 회사의 강점·병목을 찾고, 90일 실행계획과 12개월 로드맵을 제안합니다. 자가진단 참고용입니다.">
+<meta property="og:image" content="https://beconic-diagnosis-business-growth.netlify.app/og-business-growth.jpg?v=3">
+<meta property="og:image:secure_url" content="https://beconic-diagnosis-business-growth.netlify.app/og-business-growth.jpg?v=3">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="632">
@@ -20,8 +20,8 @@
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="기업 성장활동 진단 내비게이터">
-<meta name="twitter:description" content="진단에서 실행까지 — 9개 영역 27문항 행동 기준 진단으로 우리 회사의 강점·병목을 찾고, 90일 실행계획과 12개월 로드맵을 제안합니다. 자가진단 참고용입니다.">
-<meta name="twitter:image" content="https://beconic-diagnosis-business-growth.netlify.app/og-business-growth.jpg?v=2">
+<meta name="twitter:description" content="진단에서 실행까지 — 10개 영역 30문항 행동 기준 진단으로 우리 회사의 강점·병목을 찾고, 90일 실행계획과 12개월 로드맵을 제안합니다. 자가진단 참고용입니다.">
+<meta name="twitter:image" content="https://beconic-diagnosis-business-growth.netlify.app/og-business-growth.jpg?v=3">
 <meta name="twitter:image:alt" content="기업 성장활동 진단 내비게이터 — 그로스벤처스">
 <meta name="theme-color" content="#2563EB">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 104'%3E%3Cpath d='M50 2 L93 11 Q94 11 94 13 L94 56 Q94 78 73 92 L52 101 Q50 102 48 101 L27 92 Q6 78 6 56 L6 13 Q6 11 7 11 Z' fill='%231f3a5f'/%3E%3C/svg%3E">
@@ -132,6 +132,13 @@ p{margin:0;}
 /* ===== 섹션 일반 ===== */
 section.block{padding:60px 0;}
 .sec-head{max-width:720px;}
+.with-pub{margin-top:34px;}
+.with-pub h3{font-size:18px;font-weight:900;color:var(--navy);}
+.wp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px;}
+.wp{background:#fff;border:1px solid var(--line);border-radius:var(--r-md);padding:14px 16px;}
+.wp b{font-size:14.5px;color:var(--navy);}
+.wp p{font-size:13.5px;color:var(--ink-soft);margin-top:6px;line-height:1.55;}
+@media(max-width:720px){ .wp-grid{grid-template-columns:1fr;} }
 
 /* ===== 성장 시각화 ===== */
 .growth-viz{background:linear-gradient(180deg,#fff 0%,#f4f8fd 100%);}
@@ -577,6 +584,16 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--blue);bo
 .kpi-cards{display:none;}
 
 /* 리스크 박스 */
+.hr-guide{margin-top:14px;border:1px solid #d4e6f7;border-left:4px solid var(--blue);border-radius:var(--r-md);background:#f7fbff;padding:14px 16px;}
+.hr-guide b{color:var(--navy);}
+.hr-guide p{margin:6px 0 0;font-size:13.8px;color:var(--ink-soft);line-height:1.6;}
+.qa-ex{margin:6px 0 2px;font-size:12.5px;color:var(--ink-soft);background:#f7f9fc;border-radius:8px;padding:6px 10px;line-height:1.45;}
+.cause-box{margin:14px 0 4px;border:1px solid #f3d9b0;border-left:4px solid var(--amber-deep);border-radius:var(--r-md);background:#fffaf2;padding:12px 16px;}
+.cause-box b{color:var(--navy);font-size:14px;}
+.cause-box ul{margin:8px 0 6px;padding-left:18px;}
+.cause-box li{font-size:13.5px;color:var(--ink-soft);line-height:1.55;margin:4px 0;}
+.cause-box small{font-size:12px;color:var(--muted);}
+.qa-hint{margin:2px 0 10px;font-size:13px;color:var(--ink-soft);background:#f7fbff;border:1px dashed #cfe0f5;border-radius:10px;padding:8px 12px;}
 .risk-box{background:linear-gradient(180deg,#fffaf0,#fff);border:1px solid #f6e2b6;border-radius:var(--r-md);
   padding:22px 24px;box-shadow:var(--sh-sm);}
 .risk-box h4{font-size:15px;font-weight:900;color:var(--amber-deep);display:flex;align-items:center;gap:9px;margin-bottom:14px;}
@@ -606,6 +623,13 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--blue);bo
   padding:30px;display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;box-shadow:var(--sh-md);}
 .expert-cta h3{font-size:19px;font-weight:800;}
 .expert-cta p{color:#bcd0f0;font-size:14px;margin-top:6px;max-width:460px;}
+.cta-tracks{margin-top:14px;background:rgba(255,255,255,.07);border-radius:12px;padding:12px 14px;max-width:520px;}
+.cta-tracks b{font-size:13.5px;color:#fff;}
+.cta-tracks .ct{margin-top:8px;}
+.cta-tracks .ct span{display:block;font-size:13.5px;font-weight:800;color:#fff;}
+.cta-tracks .ct em{font-style:normal;font-size:11px;font-weight:800;color:var(--amber);border:1px solid var(--amber);border-radius:6px;padding:0 5px;margin-left:4px;}
+.cta-tracks .ct small{display:block;font-size:12.5px;color:#bcd0f0;line-height:1.45;}
+.cta-tracks .ct-note{font-size:12px!important;color:#9fb1d6!important;margin-top:8px!important;}
 .expert-cta .ph{font-size:13px;color:#9fb1d6;margin-top:9px;}
 .expert-cta .ph b{color:var(--amber);font-size:16px;letter-spacing:.01em;}
 
@@ -779,7 +803,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--blue);bo
     @bottom-center{ content:"— " counter(page) " —"; font-size:8.5pt; font-family:"Pretendard Variable",Pretendard,sans-serif; color:#66748c; }
   }
   @page cover{ margin:0; @top-left{content:none;} @top-right{content:none;}
-    @bottom-center{content:none;} @bottom-right{content:none;} }
+    @bottom-center{content:none;} @bottom-right{content:none;} @bottom-left{content:none;} }
   body{background:#fff;font-size:11pt;color:#000;}
   .top,.foot,.result-actions,.view-toggle,.expert-cta .btn,.no-print,.toast,
   .hero,.criteria summary::after{display:none!important;}
@@ -790,7 +814,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--blue);bo
   .result-top{background:#eef4ff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;color:#0e1a30;
     box-shadow:none;border-radius:12px;border:1px solid #cfe0f3;}
   .card,.act,.phase,.exec .col,.radar-box,.matrix-wrap,.kpi-table,.risk-box,.rq ul,
-  .swot .b,.kpi-c,.target-box{break-inside:avoid;page-break-inside:avoid;box-shadow:none!important;}
+  .swot .b,.kpi-c,.target-box,.hr-guide{break-inside:avoid;page-break-inside:avoid;box-shadow:none!important;}
   .r-sec{break-inside:auto;box-shadow:none!important;}
   .r-sec{margin-top:16px;}
   .kpi-cards{display:none!important;}
@@ -962,7 +986,14 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--blue);bo
 .file-btn{cursor:pointer;}
 .inline-file{color:var(--blue);font-weight:800;text-decoration:underline;cursor:pointer;}
 .nav-r{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;}
-.q-prog{position:sticky;top:132px;z-index:5;display:flex;align-items:center;gap:12px;background:#fff;padding:8px 0 12px;margin-bottom:4px;}
+.q-prog{position:sticky;top:132px;z-index:5;background:#fff;padding:8px 0 10px;margin-bottom:4px;}
+.q-prog-row{display:flex;align-items:center;gap:12px;}
+.q-go{flex:none;font-size:13px;font-weight:800;color:#fff;background:var(--blue);border:none;border-radius:999px;padding:8px 14px;cursor:pointer;white-space:nowrap;}
+.q-go.done{background:#0d9b82;}
+.q-areas{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px;scrollbar-width:none;}
+.q-areas::-webkit-scrollbar{display:none;}
+.q-areas button{flex:none;font-size:12px;font-weight:700;color:var(--ink-soft);background:#f3f6fb;border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer;white-space:nowrap;}
+.q-areas button.done{color:#0d9b82;border-color:#bfe9df;background:#effaf6;}
 .q-bar{flex:1;height:6px;border-radius:6px;background:var(--bg-2);overflow:hidden;}
 .q-fill{height:100%;width:0;background:linear-gradient(90deg,var(--mint),var(--blue));transition:width .25s;}
 #q-count{font-size:12.5px;font-weight:800;color:var(--muted);white-space:nowrap;}
@@ -975,6 +1006,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--blue);bo
   display:grid;place-items:center;font-size:12px;font-weight:900;flex:none;}
 .qa-card{border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;background:#fff;transition:border .15s;}
 .qa-card.done{border-color:#cfe0f5;background:#fbfdff;}
+.qa-card.flash{box-shadow:0 0 0 3px rgba(37,99,235,.25);border-color:var(--blue);}
 .qa-card.miss{border-color:var(--bad);box-shadow:0 0 0 3px rgba(220,79,79,.10);}
 .qa-t{font-size:14.5px;font-weight:800;color:var(--ink);margin-bottom:10px;line-height:1.45;}
 .qa-id{display:inline-block;font-size:11px;font-weight:900;color:var(--blue);background:#eef4ff;border-radius:6px;padding:1px 7px;margin-right:7px;vertical-align:1px;}
@@ -1102,6 +1134,9 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--blue);bo
   .src{font-size:7.5pt!important;}
   .act .reason li{font-size:8.5pt!important;}
   .ev-q,.ev-now,.ev-next{font-size:8.5pt!important;}
+  .ev{gap:7px!important;} .ev-area{padding:8px 11px!important;} .ev-row{padding:4px 0!important;} .ev-h{padding-bottom:5px!important;}   /* v6.4: 10개 영역이 응답 근거 쪽을 넘지 않도록 */
+  .ev-now,.ev-next{margin-top:3px!important;} .ev-next{padding:4px 8px!important;}
+  .risk-box{padding:12px 16px!important;} .risk-box li{padding:3px 0!important;}
 }
 </style>
 </head>
@@ -1126,9 +1161,9 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--blue);bo
     <div class="wrap hero-in">
       <span class="eyebrow"><span data-cnt="areas"></span>개 영역 · <span data-cnt="q"></span>문항 · 단계 기대수준 비교</span>
       <h1>지금 우리 회사가<br><span class="hl">무엇을 먼저</span> 해야 하는지<br>한눈에 확인하세요</h1>
-      <p class="lede">회사 규모가 아니라 <b>지금 실제로 하고 있는 일</b>로 진단합니다. 행동 기준 문항에 답하면 업종·창업 연차의 기대수준과 비교해 먼저 할 과제, 90일 실행계획, 12개월 KPI 로드맵을 제시합니다.</p>
+      <p class="lede">회사 규모가 아니라 <b>지금 실제로 하고 있는 일</b>로 진단합니다. 행동 기준 문항에 답하면 업종·창업 연차의 기대수준과 비교해 먼저 할 과제, <span data-cnt="cycle"></span>일 실행계획, 12개월 KPI 로드맵을 제시합니다.</p>
       <div class="hero-cta">
-        <button class="btn btn-amber" onclick="GAN.go('diagnose')">무료로 성장활동 진단하기</button>
+        <button class="btn btn-amber" onclick="GAN.go('diagnose')">성장활동 진단 시작하기</button>
         <button class="btn btn-line no-print" onclick="GAN.loadSample()">샘플 결과 보기</button>
       </div>
       <div class="resume-bar no-print" id="resumeBar" style="display:none">
@@ -1208,19 +1243,19 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--blue);bo
           <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#16C2A3" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
           <div class="num">STEP 02</div>
           <h4>성숙도 문항 응답</h4>
-          <p>영역마다 "지금 무엇을 하고 있는가"를 4단계 행동 기준으로 고릅니다. 모르면 '모름'.</p>
+          <p>영역마다 "지금 무엇을 하고 있는가"를 <span data-cnt="lv"></span>단계 행동 기준으로 고릅니다. 모르면 '모름'.</p>
         </div>
         <div class="step">
           <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg></div>
           <div class="num">STEP 03</div>
           <h4>우선순위·KPI 확인</h4>
-          <p>단계 기대수준과의 차이로 우선과제·90일 계획·KPI를 공개 산식으로 받습니다.</p>
+          <p>단계 기대수준과의 차이로 우선과제·<span data-cnt="cycle"></span>일 계획·KPI를 공개 산식으로 받습니다.</p>
         </div>
         <div class="step">
           <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#16C2A3" stroke-width="2"><path d="M12 17V3"/><path d="M6 11l6 6 6-6"/><path d="M5 21h14"/></svg></div>
           <div class="num">STEP 04</div>
           <h4>저장·재진단</h4>
-          <p>PDF 보고서·링크로 공유하고, 결과 파일로 90일 후 같은 문항으로 재진단합니다.</p>
+          <p>PDF 보고서·링크로 공유하고, 결과 파일로 <span data-cnt="cycle"></span>일 후 같은 문항으로 재진단합니다.</p>
         </div>
       </div>
     </div>
@@ -1244,6 +1279,15 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--blue);bo
         <span class="chip">서비스업</span><span class="chip">유통·도소매</span><span class="chip">외식·프랜차이즈</span>
         <span class="chip">IT/SW·플랫폼</span><span class="chip">콘텐츠·교육</span><span class="chip">수출 준비 기업</span>
         <span class="chip">R&D·인증·자금 준비 기업</span>
+      </div>
+
+      <div class="with-pub">
+        <h3>공공 진단과 함께 쓰는 법</h3>
+        <div class="wp-grid">
+          <div class="wp"><b>공공 진단·지원사업</b><p>제도와 자금을 신청하는 출발점이에요. 신청 대상인지, 요건이 무엇인지 확인할 때 써요.</p></div>
+          <div class="wp"><b>이 진단</b><p>신청 전에 우리 회사의 준비 상태, 먼저 할 일, 막히는 원인을 정리해요.</p></div>
+          <div class="wp"><b data-co="consultTitle">결과 해석 상담</b><p>담당 컨설턴트가 결과를 함께 보고 실행 순서와 다음 진단을 정해요.</p></div>
+        </div>
       </div>
 
       <div class="sample-banner">
@@ -1276,12 +1320,12 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--blue);bo
       <div class="step-card" id="fstep-1">
         <div class="q-no">STEP 01 · 기본 정보</div>
         <h3>회사를 알려주세요</h3>
-        <p class="help">입력값은 이 브라우저 안에서만 계산되고 외부로 전송되지 않습니다. 90일 전 결과 파일이 있다면 <label class="inline-file">불러와서 재진단<input type="file" class="file-in" accept=".json,application/json" hidden></label>할 수 있어요.</p>
+        <p class="help">입력값은 이 브라우저 안에서만 계산되고 외부로 전송되지 않습니다. <span data-cnt="cycle"></span>일 전 결과 파일이 있다면 <label class="inline-file">불러와서 재진단<input type="file" class="file-in" accept=".json,application/json" hidden></label>할 수 있어요.</p>
 
         <div class="field" data-k="depth">
           <label>진단 깊이<span class="req">*</span></label>
           <div class="chips" id="c-depth"></div>
-          <p class="help" style="margin:8px 0 0">간이 진단은 영역별 핵심 1문항으로 방향만 봅니다(신뢰도 최대 '보통'). 보고서 제출·상담용이면 <b>표준 진단</b>을 권장합니다.</p>
+          <p class="help" style="margin:8px 0 0">간이 진단은 창업 단계에 맞춘 영역별 핵심 1문항으로 방향만 봅니다(신뢰도 최대 '보통'). 보고서 제출·상담용이면 <b>표준 진단</b>을 권장합니다.</p>
         </div>
 
         <div class="field" data-k="name">
@@ -1308,8 +1352,13 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--blue);bo
           <div class="err-tip">⚠ 업종을 선택해 주세요.</div>
         </div>
 
+        <div class="field" data-k="form" id="fld-form" style="display:none">
+          <label>업태<span class="opt">선택 · 업종에 맞춰 문항 문구와 '해당 없음'이 바뀝니다</span></label>
+          <div class="chips" id="c-form"></div>
+        </div>
+
         <div class="field" data-k="biztype">
-          <label>업태 또는 세부 사업내용<span class="opt">선택</span></label>
+          <label>세부 사업내용<span class="opt">선택 · 보고서 표기용</span></label>
           <input type="text" id="f-biztype" placeholder="예: 정밀부품 가공, 온라인 식품 판매, B2B SaaS 등" maxlength="60" autocomplete="off">
         </div>
       </div>
@@ -1339,7 +1388,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--blue);bo
         </div>
 
         <div class="field" data-k="concern">
-          <label>현재 가장 큰 고민 <span class="opt">최대 3개</span><span class="req">*</span></label>
+          <label>현재 가장 큰 고민 <span class="opt">최대 <span data-cnt="maxConcern"></span>개</span><span class="req">*</span></label>
           <div class="chips" id="c-concern"></div>
           <div class="err-tip">⚠ 가장 큰 고민을 1개 이상 선택해 주세요.</div>
         </div>
@@ -1349,8 +1398,12 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--blue);bo
       <div class="step-card" id="fstep-3" style="display:none;">
         <div class="q-no">STEP 03 · 성숙도 진단</div>
         <h3>지금 실제로 하고 있는 것에 가장 가까운 단계를 골라 주세요</h3>
-        <p class="help">회사 규모와 상관없이 <b>현재 행동</b>만 봅니다. 0 미착수 · 1 시작 · 2 정례화 · 3 체계화. 잘 모르면 <b>'모름'</b>을 누르세요 — 0점이 아니라 '응답 없음'으로 처리되고 신뢰도에만 반영됩니다. 영역 옆 숫자는 같은 단계 기업의 기대수준입니다.</p>
-        <div class="q-prog"><div class="q-bar"><div class="q-fill" id="q-fill"></div></div><span id="q-count"></span></div>
+        <p class="help">회사 규모와 상관없이 <b>최근 <span data-cnt="recall"></span>개월 동안 실제로 한 행동</b>만 봅니다(계획·예정은 제외). 0 미착수 · 1 시작 · 2 정례화 · 3 체계화. 잘 모르면 <b>'모름'</b>을 누르세요 — 0점이 아니라 '응답 없음'으로 처리되고 신뢰도에만 반영됩니다. 영역 옆 숫자는 같은 단계 기업의 기대수준입니다.</p>
+        <div class="q-prog">
+          <div class="q-prog-row"><div class="q-bar"><div class="q-fill" id="q-fill"></div></div><span id="q-count"></span>
+            <button type="button" class="q-go" id="q-go" onclick="GAN.qGo()">다음 문항 ▸</button></div>
+          <div class="q-areas" id="q-areas" aria-label="영역 바로가기"></div>
+        </div>
         <div id="q-list"></div>
         <div class="err-tip" id="q-err"></div>
       </div>
@@ -1467,8 +1520,12 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--blue);bo
     <h4>보고서 PDF 생성</h4>
     <p class="sm-note">기업·기관 제출용 보고서 표지에 반영할 정보를 입력하세요. 비워두면 진단 입력값으로 자동 채워집니다.</p>
     <div class="rep-fields">
-      <label>수신 기업/기관명
-        <input type="text" id="rep-client" maxlength="40" placeholder="예: 대한정밀 주식회사"></label>
+      <div class="rep-row">
+        <label>상담기업(수신 기업·기관명)
+          <input type="text" id="rep-client" maxlength="40" placeholder="예: 대한정밀 주식회사"></label>
+        <label>저장일자
+          <input type="date" id="rep-date"></label>
+      </div>
       <label>수신 담당자 <span class="ropt">선택</span>
         <input type="text" id="rep-manager" maxlength="30" placeholder="예: 홍길동 대표이사"></label>
       <label>수신 부서/기관 <span class="ropt">선택</span>
@@ -1533,9 +1590,9 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--blue);bo
 "use strict";
 
 /* ---------- 버전 정보 ---------- */
-const APP_VERSION = "v6.3.1";
-const APP_UPDATED = "2026-10-26";
-const APP_BUILD   = "2026.10.26.5";  // 배포 빌드 식별자
+const APP_VERSION = "v6.8.0";
+const APP_UPDATED = "2026-11-26";
+const APP_BUILD   = "2026.11.26.2";  // 배포 빌드 식별자
 let GAN_LOGO = "";  // 표지용 로고(헤더 이미지에서 런타임 해석)
 const LEGAL_BASIS_DATE = "2026-10-26";  // 법령·제도 출처를 마지막으로 확인한 날(도구 버전 날짜와 별개)
 
@@ -1551,13 +1608,21 @@ const copyYears = ()=>{ const y=new Date().getFullYear(); return y>COMPANY.since
 
 /* 산식 상수 — 엔진 계산과 '진단 방법·공개 산식' 설명문이 같은 값을 쓴다(설명과 계산이 어긋나지 않도록) */
 const RULES = {
-  minutes:{quick:5, standard:12},                // 화면 안내용 예상 소요 시간
+  minutes:{quick:5, standard:13},                // 화면 안내용 예상 소요 시간
   expect:{indMin:0.6, indMax:1.1, cap:75},       // 기대수준 = 단계 기준값 × 업종 보정(indMin~indMax), 상한 cap(정례화 67~체계화 사이)
-  priority:{concern:15, unknownArea:10, gapToAct:0.15, focus:8, doneCut:100, halfCut:67, half:0.5,
+  priority:{concern:15, unknownArea:10, legal:20, rootCause:8, gapToAct:0.15, focus:8, doneCut:100, halfCut:67, half:0.5,
             relExclude:0.22, relFloor:0.6, nowGap:-15, nowRel:0.8, maxNow:3, acts:6, perArea:{early:3, other:2},
             fillNext:12, fillKeep:6},
   strong:{min:60, margin:10},                    // 강점 = max(min, 기대+margin) 이상
-  conf:{flagPenalty:8, straightCap:60, quickCap:70, straightMin:9, high:75, mid:50, minCoverage:0.5}
+  people:{bylawEmp:["e1029","e3049","e50"], bylawMin:10, soloEmp:"e1", deepMin:"15~25분"},   // 조직·인력: 취업규칙 과제는 상시 10인 이상만(근로기준법 제93조), 1인 기업은 직원 관련 과제 제외 — 점수·기대수준에는 인원 미사용
+  plan:{cycleDays:90, perPhase:2},                // 실행계획 기간(=재진단 주기, BECONIC 31 브랜드 약속 90일)·구간별 과제 수
+  input:{maxConcern:3, maxCustom:6},
+  recallMonths:3,                                // 문항 응답 기준 기간: 최근 N개월 동안 실제로 한 행동
+  maxCauses:2,                                    // 원인 가설 최대 표시 수              // 고민 최대 선택 수 · 컨설턴트 직접 추가 과제/KPI 최대 수
+  /* 결과 해석 상담(운영 조건) — enabled:false면 상담 박스는 전화·메일 안내만 */
+  consult:{enabled:true, replyDays:2, methods:["전화","방문"], assigned:true},
+  tracks:{max:2},                                 // 결과에 안내하는 BECONIC 31 다음 진단 최대 수(링크 없이 상담에서 연결)
+  conf:{fastSecPerQ:2, fastCap:60, flagPenalty:8, straightCap:60, quickCap:70, straightMin:9, high:75, mid:50, minCoverage:0.5}
 };
 const STORE_KEY = "gan_state_v6";   // v5 이하 저장값(구조 다름)은 읽지 않음
 const FILE_SCHEMA = "beconic-growth/6";
@@ -1601,7 +1666,7 @@ const OPT = {
   concern:[
     {v:"setup",t:"사업자등록·법인설립"},{v:"customer",t:"고객발굴"},{v:"revenue",t:"매출확대"},
     {v:"cert",t:"인증"},{v:"fund",t:"자금"},{v:"rnd",t:"R&D"},{v:"export",t:"수출"},
-    {v:"mkt",t:"마케팅·브랜딩"},{v:"org",t:"조직관리"},{v:"fin",t:"재무관리"},{v:"dx",t:"디지털전환·AI"}
+    {v:"mkt",t:"마케팅·브랜딩"},{v:"org",t:"조직·인력(채용·노무)"},{v:"fin",t:"재무관리"},{v:"dx",t:"디지털전환·AI"}
   ]
 };
 
@@ -1636,8 +1701,8 @@ const PREP = {
 };
 const PREP_ALL = [...PREP.basic,...PREP.rnd,...PREP.ops];
 
-/* ---------- 2. 9개 영역 메타 ---------- */
-const AREA_KEYS = ["foundation","bm","sales","marketing","rnd","cert","finance","export","digital"];
+/* ---------- 2. 10개 영역 메타 (v6.4: 조직·인력 추가) ---------- */
+const AREA_KEYS = ["foundation","bm","sales","marketing","rnd","cert","finance","export","digital","people"];
 const AREA = {
   foundation:{nm:"창업기초·경영체계", short:"기초·체계"},
   bm:{nm:"사업모델·고객가치", short:"사업모델"},
@@ -1647,21 +1712,22 @@ const AREA = {
   cert:{nm:"인증·규격·품질", short:"인증·품질"},
   finance:{nm:"자금·재무·정책지원", short:"자금·재무"},
   export:{nm:"수출·글로벌", short:"수출·글로벌"},
-  digital:{nm:"디지털전환·AI 활용", short:"디지털·AI"}
+  digital:{nm:"디지털전환·AI 활용", short:"디지털·AI"},
+  people:{nm:"조직·인력(HR)", short:"조직·인력"}
 };
-const BASE_W = {foundation:10,bm:15,sales:15,marketing:10,rnd:10,cert:10,finance:10,export:10,digital:10};
+const BASE_W = {foundation:10,bm:15,sales:15,marketing:10,rnd:10,cert:10,finance:10,export:10,digital:10,people:10};
 
 /* 업종별 가중치 배수 (종합점수 가중평균에만 사용) */
 const IND_MULT = {
-  mfg:   {rnd:1.6,cert:1.6,export:1.5,foundation:1.1},
-  svc:   {marketing:1.5,sales:1.3,digital:1.3,bm:1.2},
+  mfg:   {rnd:1.6,cert:1.6,export:1.5,foundation:1.1,people:1.2},
+  svc:   {marketing:1.5,sales:1.3,digital:1.3,bm:1.2,people:1.2},
   retail:{sales:1.5,digital:1.4,marketing:1.2,finance:1.2},
-  food:  {foundation:1.5,marketing:1.4,sales:1.3,cert:1.2},
+  food:  {foundation:1.5,marketing:1.4,sales:1.3,cert:1.2,people:1.3},
   it:    {bm:1.5,rnd:1.4,digital:1.5,sales:1.2},
   platform:{bm:1.5,digital:1.5,rnd:1.3,finance:1.2},
   content:{marketing:1.5,bm:1.3,digital:1.3,sales:1.2},
   edu:   {marketing:1.4,bm:1.3,sales:1.2,digital:1.2},
-  pro:   {bm:1.4,sales:1.3,marketing:1.1,finance:1.2},
+  pro:   {bm:1.4,sales:1.3,marketing:1.1,finance:1.2,people:1.2},
   trade: {export:1.8,cert:1.3,sales:1.2,finance:1.1},
   etc:   {}
 };
@@ -1700,6 +1766,8 @@ const SRC = {
   L_FTA:{k:"법령",s:"FTA관세법",f:"자유무역협정의 이행을 위한 관세법의 특례에 관한 법률 — 원산지 결정·증명."},
   L_TM:{k:"법령",s:"상표법 제35조",f:"상표법 제35조 — 선출원주의(먼저 출원한 자가 등록)."},
   L_PAT:{k:"법령",s:"특허법 제29조",f:"특허법 제29조 — 신규성·진보성(공개 전 출원 필요)."},
+  L_FOOD:{k:"법령",s:"식품위생법",f:"식품위생법 — 식품접객업 영업 신고, 영업자 위생교육, 종사자 건강진단, 위생 관리 기준."},
+  L_ORIGIN:{k:"법령",s:"원산지표시법",f:"농수산물의 원산지 표시 등에 관한 법률 — 음식점 등의 원산지 표시 의무."},
   P_HT:{k:"공공",s:"국세청 홈택스",f:"국세청 홈택스(hometax.go.kr) — 사업자등록·업종코드 조회."},
   P_KS:{k:"공공",s:"K-Startup",f:"K-Startup(k-startup.go.kr) — 창업지원사업 통합 공고."},
   P_BIZ:{k:"공공",s:"기업마당",f:"기업마당(bizinfo.go.kr) — 중앙부처·지자체 지원사업 통합 공고."},
@@ -1717,6 +1785,10 @@ const SRC = {
   P_UNIPASS:{k:"공공",s:"관세청 UNI-PASS",f:"관세청 UNI-PASS 품목분류(HS)·FTA 포털 — 품목분류·원산지 정보."},
   P_SMART:{k:"공공",s:"스마트제조혁신추진단",f:"스마트제조혁신추진단(smart-factory.kr) — 스마트공장 수준확인·지원사업."},
   P_KISA:{k:"공공",s:"KISA",f:"한국인터넷진흥원 KISA — 중소기업 정보보호·개인정보 보호 지원."},
+  S_HU:{k:"학술",s:"Huselid 1995",f:"Huselid, M. A. (1995). The Impact of Human Resource Management Practices on Turnover, Productivity, and Corporate Financial Performance. Academy of Management Journal, 38(3) — 채용·평가·보상 등 HR 관행과 이직·생산성."},
+  L_LSA:{k:"법령",s:"근로기준법 제11·17·48·93조",f:"근로기준법 제11조(적용 범위: 상시 5명 이상 사업장)·제17조(근로조건의 명시·서면 교부)·제48조(임금대장 및 임금명세서)·제93조(취업규칙의 작성·신고: 상시 10명 이상)."},
+  P_NOSA:{k:"공공",s:"노사발전재단 일터혁신",f:"노사발전재단(nosa.or.kr) 일터혁신 상생컨설팅 — 중소기업 일터혁신 컨설팅. 지원 대상·내용·모집 시기는 해당 연도 공고 확인."},
+  P_WORK24:{k:"공공",s:"고용24",f:"고용노동부 고용24(work24.go.kr) — 채용 공고·인재 검색과 고용 지원 제도 통합 창구."},
   B_RULE:{k:"실무",s:"BECONIC 실무기준 v6",f:"그로스벤처스(중기부 인증 중소기업상담회사 "+COMPANY.certNo+") 컨설팅 실무 기준 v6.0 — 단계 기대수준·적합도·권장 목표값. 통계 표본이 아닌 실무 판단 모델이며 실사용 데이터로 보정 예정."}
 };
 function srcChips(ids){
@@ -1725,14 +1797,14 @@ function srcChips(ids){
   return `<div class="src-row">${list.map(id=>`<span class="src src-${SRC[id].k==="법령"?"law":SRC[id].k==="공공"?"pub":SRC[id].k==="실무"?"prac":"acad"}" title="${esc(SRC[id].f)}">${esc(SRC[id].s)}</span>`).join("")}</div>`;
 }
 
-/* ---------- 2-2. 성숙도 문항 (9개 영역 × 3문항, 행동 기준 4단계) ----------
+/* ---------- 2-2. 성숙도 문항 (10개 영역 × 3문항, 행동 기준 4단계) ----------
    lv[0~3] = 0·33·67·100점. '모름'은 0점이 아닌 결측, '해당 없음'(na)은 영역 계산에서 제외.
    core:true = 간이 진단 문항(영역별 1개). 회사 규모·업력과 무관하게 '무엇을 하고 있는가'만 묻는다. */
 const LV_SCORE = [0,33,67,100];
 const LV_NM = ["미착수","시작","정례화","체계화"];
 const QUESTIONS = [
   {id:"F1",area:"foundation",core:true,t:"사업자등록·업종코드·필수 인허가(신고)를 어떻게 관리하고 있나요?",
-   lv:["사업자등록 전이거나 필요한 인허가를 아직 모름","등록은 했지만 업종코드·인허가 요건은 따로 확인하지 않음","업종코드·필수 인허가·신고를 확인해 모두 갖춤","갖춘 데 더해 업종 추가·이전 등 변경 때마다 점검하는 절차가 있음"],
+   lv:["사업자등록 전이거나 필요한 인허가를 아직 모름","등록은 했지만 업종코드·인허가 요건은 따로 확인하지 않음","업종코드·필수 인허가·신고를 확인해 모두 갖춤","모두 갖춘 데 더해 업종 추가·이전 등 변경 때마다 점검하는 절차가 있음"],
    src:["P_HT","L_ECOM"]},
   {id:"F2",area:"foundation",t:"거래할 때 계약서·견적서 같은 거래서류를 쓰나요?",
    lv:["주로 말이나 메신저로 거래","일부 거래만 계약서·견적서를 작성","표준 계약서·견적서·거래명세 양식을 정해 대부분 거래에 사용","표준 양식의 핵심 조항(대금·지연·지식재산)을 전문가 검토받고 정기적으로 고침"],
@@ -1753,7 +1825,7 @@ const QUESTIONS = [
    lv:["확보 경로가 아직 없음","대표 개인 인맥·소개에 의존","반복 가능한 채널이 2개 이상 있음(온라인·제휴·입찰 등)","채널별 문의→계약 전환율을 측정하고 개선"],
    src:["S_MC"]},
   {id:"S2",area:"sales",t:"영업에 쓰는 자료와 절차가 있나요?",
-   lv:["따로 없음","회사·제품 소개서만 있음","소개서·제안서·고객 사례(레퍼런스)를 갖춤","잠재고객 목록·단계별 후속 절차가 정해져 누구나 같은 방식으로 영업"],
+   lv:["따로 없음","소개서·제안서·고객 사례(레퍼런스) 중 1~2가지만 있음","소개서·제안서·고객 사례 3가지를 모두 갖춤","3가지에 더해 잠재고객 목록·단계별 후속 절차가 정해져 누구나 같은 방식으로 영업"],
    src:["B_RULE"]},
   {id:"S3",area:"sales",t:"기존 고객의 재구매·이탈을 관리하나요?",
    lv:["관리하지 않음","거래 기록만 남김","핵심 고객 목록을 두고 정기적으로 연락","재구매율·이탈률을 측정하고 이탈 신호에 대응"],
@@ -1762,7 +1834,7 @@ const QUESTIONS = [
    lv:["온라인 접점이 없음","SNS·지도 등록 등 기본 채널 1개만 있음","홈페이지(또는 스토어)와 핵심 채널을 정기적으로 운영","유입·문의 데이터를 측정해 채널을 개선"],
    src:["S_MC"]},
   {id:"M1",area:"marketing",t:"브랜드(이름·핵심 메시지)를 어떻게 관리하나요?",
-   lv:["이름·한 줄 소개가 아직 없음","이름만 정함","이름·한 줄 소개·핵심 메시지를 정리하고 상표 검색을 함","상표 출원(등록)과 디자인·문구 기준을 갖춰 일관되게 사용"],
+   lv:["이름·한 줄 소개가 아직 없음","이름만 정함","이름·한 줄 소개·핵심 메시지를 문서로 정리하고 상표 검색까지 함","정리·검색에 더해 상표를 출원(등록)하고 디자인·문구 기준을 정해 일관되게 사용"],
    src:["L_TM","P_KIPRIS"]},
   {id:"M3",area:"marketing",t:"마케팅 성과를 관리하나요?",
    lv:["마케팅 활동이 없음","필요할 때 비정기적으로 홍보","월간 계획(콘텐츠·광고 일정)에 따라 운영","채널별 비용·전환(고객획득비용 등)을 측정해 예산을 재배분"],
@@ -1810,11 +1882,165 @@ const QUESTIONS = [
    lv:["쓰지 않음","개인적으로 가끔 사용","정해진 업무(문서·견적·고객응대 등)에 정해서 사용","업무 절차에 정착시키고 절감 시간 등 효과를 측정"],
    src:["B_RULE"]},
   {id:"D3",area:"digital",t:"정보보안·개인정보 보호는 어떻게 하나요?",
-   lv:["점검한 적 없음","비밀번호 등 기본만 지킴","접근 권한·백업·개인정보 처리방침을 갖춤","정기 점검·교육을 하고 사고 대응 절차가 있음"],
-   src:["L_PIPA","S_ISO27"]}
+   lv:["점검한 적 없음","접근 권한·백업·개인정보 처리방침 중 1~2가지만 갖춤(비밀번호 등 기본만 지키는 경우 포함)","접근 권한·백업·개인정보 처리방침 3가지를 모두 갖춤","3가지에 더해 연 1회 이상 점검·교육을 하고 사고 대응 절차가 있음"],
+   src:["L_PIPA","S_ISO27"]},
+  {id:"H1",area:"people",core:true,t:"필요한 사람을 어떻게 확보하고 적응시키나요?",
+   lv:["필요한 인력·역할을 따로 계획하지 않음","필요할 때 지인 소개·급한 공고로 뽑음","직무별 역할·채용 기준(직무기술서·면접 기준)을 정해 뽑음","연간 인력계획을 세우고 채용 후 적응(온보딩) 절차까지 운영"],
+   src:["S_HU","S_GR"]},
+  {id:"H2",area:"people",t:"근로계약·임금 등 노무 기본을 갖췄나요?",
+   lv:["점검한 적 없음","서면 근로계약·임금명세서 교부·4대보험 중 일부만 갖춤","모든 직원에게 3가지(서면 근로계약·임금명세서 교부·4대보험)를 모두 갖춤","3가지에 더해 취업규칙(상시 10명 이상)·연 1회 이상 노무 점검으로 법 개정까지 반영"],
+   na:"직원 없음(대표 1인)", src:["L_LSA"]},
+  {id:"H3",area:"people",t:"직원의 성과 평가·보상·성장은 어떻게 관리하나요?",
+   lv:["평가·보상 기준이 없음","대표 판단으로 가끔(연 1회 정도) 결정","목표·평가 기준과 보상 원칙을 문서로 정해 직원과 공유","문서화에 더해 정기 면담(분기 1회 이상)·교육을 운영하고 핵심인재 이직률을 측정"],
+   na:"직원 없음(대표 1인)", src:["S_HU","B_RULE"]}
 ];
 const Q_BY_ID = {}; QUESTIONS.forEach(q=>{ Q_BY_ID[q.id]=q; });
-function askedQuestions(depth){ return depth==="quick" ? QUESTIONS.filter(q=>q.core) : QUESTIONS; }
+
+/* A5 간이 진단(영역별 1문항)을 창업 단계에 맞춰 고른다 — 문항 수는 그대로(영역 수와 같음).
+   단계마다 그 시기에 가장 차이가 나는 행동을 묻는다(BECONIC 실무기준). 단계가 없으면 core 문항 */
+const QUICK_BY_STAGE = {
+  pre:["F1","B1","S1","M1","R1","C1","I2","E1","D1","H1"],
+  y1: ["F2","B3","S1","M2","R1","C2","I1","E1","D1","H1"],
+  y13:["F3","B2","S1","M2","R1","C1","I1","E1","D1","H2"],
+  y35:["F3","B2","S3","M3","R3","C3","I2","E2","D2","H3"],
+  y57:["F3","B3","S3","M3","R3","C3","I3","E2","D2","H3"],
+  y7: ["F3","B2","S3","M1","R1","C3","I1","E2","D1","H3"]
+};
+function askedQuestions(depth, stage){
+  if(depth!=="quick") return QUESTIONS;
+  const ids = QUICK_BY_STAGE[stage];
+  return ids ? QUESTIONS.filter(q=>ids.includes(q.id)) : QUESTIONS.filter(q=>q.core);
+}
+
+/* A4 업종별 예시 — 문항은 같고, 이해를 돕는 예시만 업종군에 맞춰 보여 준다(점수와 무관) */
+const IND_GROUP = {mfg:"mfg", food:"food", retail:"com", trade:"com", it:"it", platform:"it", svc:"svc", pro:"svc", edu:"svc", content:"svc", etc:"svc"};
+const Q_EX = {
+  F1:{mfg:"공장등록(해당 시)·업종별 제조 허가", food:"영업신고(일반·휴게음식점)·위생교육·보건증", com:"통신판매업 신고·취급 품목별 신고·허가", it:"통신판매업 신고(유료 판매 시)·부가통신사업 신고(해당 시)", svc:"업종별 등록·자격 요건(학원 등록 등 해당 시)"},
+  S1:{mfg:"대리점·B2B 전시회·입찰·기존 거래처 소개", food:"배달앱·지도 검색·단골·지역 커뮤니티", com:"오픈마켓·자사몰·스마트스토어·도매처", it:"검색광고·마켓플레이스·파트너 리셀러", svc:"소개·제휴·플랫폼 등록"},
+  M2:{mfg:"홈페이지 제품 페이지·B2B 플랫폼 등록", food:"지도 등록·리뷰 관리·SNS", com:"스토어 상세페이지·검색 노출", it:"서비스 소개 페이지·앱스토어 페이지", svc:"홈페이지·블로그·포트폴리오"},
+  R3:{mfg:"시제품 제작·공정 개선 일정", food:"신메뉴 개발·레시피 표준화", com:"신상품 기획·소싱 일정", it:"개발 일정(스프린트)·버전 관리", svc:"서비스 프로그램 개발·개선 일정"},
+  C1:{mfg:"KC 인증·ISO 9001·직접생산확인", food:"HACCP(해당 품목)·위생등급제", com:"취급 품목 KC 인증·식품 표시 기준·수출국 인증", it:"GS인증·정보보호 인증(해당 시)", svc:"업종별 자격·서비스 인증(해당 시)"},
+  C2:{mfg:"출하 검사 기록·불량률 관리", food:"위생 점검표·식재료 온도·유통기한 기록", com:"입고 검수·반품 사유 기록", it:"배포 전 테스트·장애 기록", svc:"고객 만족·클레임 기록"},
+  D1:{mfg:"생산·재고 기록(ERP·MES)", food:"POS·배달앱 주문 데이터", com:"재고·주문 관리 프로그램", it:"CRM·이슈 관리 도구", svc:"고객 명단·예약·상담 기록"},
+  E1:{mfg:"대상국 규격·HS코드·현지 유통 구조", food:"수출국 식품 등록·표시 규정", com:"해외 오픈마켓·대상국 인증", it:"해외 결제·현지화·데이터 규제", svc:"해외 고객 대상 서비스 방식"}
+};
+function qExample(q, ind){ if(q._var) return ""; const m=Q_EX[q.id]; return m ? (m[IND_GROUP[ind]||"svc"]||"") : ""; }
+
+/* ③ 업태 — 업종 아래 선택지(선택 입력). 문항·점수 체계는 그대로 두고, 업태에 따라 '해당 없음'을 허용하는 문항을 바꾼다.
+   (자유 입력 '세부 사업내용'은 보고서 표기용으로 유지) */
+const FORM = {
+  mfg:[{v:"parts",t:"부품·소재(OEM·협력사)"},{v:"product",t:"완제품(자체 브랜드)"},{v:"consumer",t:"식품·화장품 등 소비재 제조"}],
+  food:[{v:"hall",t:"홀 영업 중심"},{v:"delivery",t:"배달·포장 중심"},{v:"franchisee",t:"프랜차이즈 가맹점"},{v:"franchisor",t:"프랜차이즈 본사"}],
+  retail:[{v:"online",t:"온라인 판매"},{v:"offline",t:"오프라인 매장"},{v:"wholesale",t:"도매·유통"}],
+  it:[{v:"saas",t:"B2B 솔루션·SaaS"},{v:"app",t:"앱·B2C 서비스"},{v:"si",t:"SI·외주 개발"}],
+  platform:[{v:"market",t:"중개·마켓플레이스"},{v:"sub",t:"구독·커뮤니티"}],
+  content:[{v:"media",t:"영상·미디어 제작"},{v:"design",t:"디자인·출판"},{v:"creator",t:"크리에이터·1인 미디어"}],
+  edu:[{v:"academy",t:"학원·교습소"},{v:"online",t:"온라인 교육"},{v:"corp",t:"기업 교육·강의"}],
+  pro:[{v:"consult",t:"컨설팅·자문"},{v:"agency",t:"마케팅·디자인 대행"},{v:"eng",t:"기술 용역·설계"}],
+  svc:[{v:"life",t:"생활 서비스(미용·세탁 등)"},{v:"biz",t:"사업 지원 서비스(시설·청소 등)"}],
+  trade:[{v:"export",t:"수출 중심"},{v:"import",t:"수입·국내 유통 중심"}],
+  etc:[]
+};
+/* 업태별로 추가로 '해당 없음'을 고를 수 있는 문항(가맹점의 브랜드·메뉴 개발처럼 본사 몫인 경우 등) */
+const FORM_NA = {
+  "food.franchisee":{M1:"브랜드는 가맹 본사가 관리", R2:"상표·지식재산은 가맹 본사가 보유", R3:"메뉴 개발은 가맹 본사가 담당"},
+  "retail.wholesale":{R3:"직접 상품 개발 없이 유통만 함"},
+  "trade.import":{R3:"직접 개발 없이 수입해 판매"}
+};
+function formOf(d){ const f=d.form; return (FORM[d.industry]||[]).some(o=>o.v===f) ? f : null; }
+function formNm(d){ const f=formOf(d); return f ? (FORM[d.industry].find(o=>o.v===f)||{}).t : ""; }
+
+/* ① 업종별 문구 변형 — 재는 행동 수준(0 미착수·1 시작·2 정례화·3 체계화)은 같고, 질문·단계 문구만 업종군 언어로.
+   같은 문항 ID·같은 점수라 업종 간·재진단 비교가 유지된다. 변형이 없으면 공통 문구 */
+const Q_VAR = {
+  F1:{
+    food:{src:["L_FOOD","P_HT"],t:"영업신고·위생교육·보건증 등 음식점 필수 요건을 어떻게 관리하나요?",
+      lv:["영업신고 전이거나 필요한 요건을 아직 모름","영업신고는 했지만 위생교육·보건증 등은 따로 챙기지 않음","영업신고·위생교육·종사자 보건증 등 필수 요건을 모두 갖춤","모두 갖춘 데 더해 갱신 시기와 변경 신고를 일정으로 관리"]},
+    mfg:{t:"공장등록·제조 관련 인허가와 업종코드를 어떻게 관리하나요?",
+      lv:["필요한 등록·인허가를 아직 모름","사업자등록은 했지만 공장등록·제품별 인허가 요건은 따로 확인하지 않음","공장등록(해당 시)·제품별 필수 인허가·신고를 확인해 모두 갖춤","모두 갖춘 데 더해 설비 증설·이전·품목 추가 때마다 점검하는 절차가 있음"]},
+    com:{t:"통신판매업 신고와 취급 품목별 신고·허가를 어떻게 관리하나요?",
+      lv:["필요한 신고·허가를 아직 모름","사업자등록은 했지만 통신판매업·품목별 요건은 따로 확인하지 않음","통신판매업 신고(온라인 판매 시)와 취급 품목별 신고·허가를 모두 갖춤","모두 갖춘 데 더해 품목·판매 채널을 늘릴 때마다 요건을 점검하는 절차가 있음"]}
+  },
+  S1:{
+    food:{t:"새 손님은 주로 어떻게 오나요?",
+      lv:["손님을 늘리는 경로를 따로 두지 않음(지나가는 손님 위주)","지인·단골 소개와 우연한 방문에 의존","지도 검색·배달앱·SNS 등 손님이 오는 경로가 2개 이상 있음","경로별 방문·주문 수를 확인하고 잘되는 경로에 집중"]},
+    mfg:{t:"새 거래처는 주로 어떻게 확보하나요?",
+      lv:["확보 경로가 아직 없음","대표 인맥·기존 거래처 소개에 의존","전시회·B2B 플랫폼·입찰·대리점 등 반복 가능한 경로가 2개 이상 있음","경로별 상담→계약 전환율을 측정하고 개선"]},
+    com:{t:"새 구매 고객은 주로 어떻게 확보하나요?",
+      lv:["판매 채널이 아직 없음","지인 소개나 판매 채널 1곳에 의존","오픈마켓·자사몰·오프라인 등 판매 채널이 2개 이상 있음","채널별 유입→구매 전환율·광고 효율을 측정하고 개선"]},
+    it:{t:"새 고객(사용자)은 주로 어떻게 확보하나요?",
+      lv:["확보 경로가 아직 없음","대표 인맥·지인 소개에 의존","검색·콘텐츠·광고·파트너 등 반복 가능한 유입 경로가 2개 이상 있음","경로별 가입→유료 전환율을 측정하고 개선"]}
+  },
+  M2:{
+    food:{t:"손님이 온라인에서 우리 가게를 찾을 수 있나요?",
+      lv:["온라인에 등록된 곳이 없음","지도 등록 등 기본 1곳만 있음","지도·배달앱·SNS를 정기적으로 관리(메뉴·사진·리뷰 응대)","검색·리뷰·주문 데이터를 보고 채널 운영을 개선"]},
+    mfg:{t:"거래처가 온라인에서 우리 회사·제품을 찾을 수 있나요?",
+      lv:["온라인 접점이 없음","회사 소개 정도만 있음","홈페이지 제품 페이지·B2B 플랫폼 등록을 정기적으로 관리","문의 데이터를 측정해 채널을 개선"]},
+    com:{t:"고객이 온라인에서 우리 상품을 찾을 수 있나요?",
+      lv:["온라인 판매·노출 채널이 없음","채널 1곳에 상품만 등록","상세페이지·검색 노출을 정기적으로 관리","유입·전환 데이터를 보고 상품·채널을 개선"]}
+  },
+  R1:{
+    food:{t:"다른 가게와 다른 점(메뉴·맛·가격·서비스)을 근거로 설명할 수 있나요?",
+      lv:["차별점을 정리하지 않음","'맛있다' 같은 주장은 있지만 근거는 없음","대표 메뉴·원재료·가격 비교와 손님 리뷰 등으로 차별점을 정리","차별점을 지키고 늘릴 메뉴 개선 계획이 있음"]},
+    com:{t:"다른 판매처와 다른 점(상품 구성·가격·배송·서비스)을 근거로 설명할 수 있나요?",
+      lv:["차별점을 정리하지 않음","차별점 주장은 있으나 근거 자료는 없음","상품·가격·배송 조건 비교표와 후기 데이터로 차별점을 정리","차별점을 유지·확대할 상품 기획 계획이 있음"]},
+    svc:{t:"다른 업체와 다른 점(전문성·결과·서비스 방식)을 근거로 설명할 수 있나요?",
+      lv:["차별점을 정리하지 않음","차별점 주장은 있으나 근거 자료는 없음","수행 사례·고객 후기·결과 데이터로 차별점을 정리","차별점을 유지·확대할 서비스 개선 계획이 있음"]}
+  },
+  R3:{
+    food:{t:"메뉴 개발·개선은 어떤 체계로 하나요?",
+      lv:["메뉴 개발 계획이 없음","대표 감각으로 그때그때 바꿈","신메뉴 일정과 레시피·원가표를 정해 진행","시즌 메뉴 계획과 판매 데이터 기반 개선을 정기적으로 함"], na:"메뉴 개발이 필요 없는 업태"},
+    com:{t:"상품 기획·소싱은 어떤 체계로 하나요?",
+      lv:["상품 기획 계획이 없음","대표 판단으로 그때그때 들여옴","시즌·카테고리별 상품 기획 일정과 소싱처를 정해 진행","판매 데이터로 상품을 정기적으로 정리·추가하고 자체 상품(PB)까지 기획"], na:"상품 기획·소싱이 필요 없는 사업"},
+    it:{t:"제품(서비스) 개발은 어떤 체계로 하나요?",
+      lv:["개발 계획이 없음","대표·개인 역량에 의존해 그때그때 개발","개발 일정(스프린트)·버전 관리·담당 인력을 정해 진행","연구소·전담부서를 두거나 정부 R&D 과제를 수행한 경험이 있음"]}
+  },
+  C1:{
+    food:{src:["L_FOOD","L_ORIGIN"],t:"음식점에 필요하거나 유리한 위생·표시 기준과 인증을 파악했나요?",
+      lv:["파악하지 않음","일부만 들어서 앎","원산지 표시·위생 기준과 유리한 인증(위생등급·HACCP 등) 요건을 정리","필요한 기준을 지키고 인증을 취득해 유지·갱신 관리"]},
+    mfg:{t:"제품에 필요하거나 유리한 인증·규격(KC·ISO 등)을 파악했나요?",
+      lv:["파악하지 않음","일부만 들어서 앎","제품별 필수·유리 인증 목록과 요건을 정리","필요한 인증을 취득해 유지·갱신 관리"]},
+    com:{t:"취급 상품에 필요한 인증·표시 기준을 파악했나요?",
+      lv:["파악하지 않음","일부만 들어서 앎","품목별 필수 인증(KC 등)·표시 기준을 정리","입고 상품의 인증·표시를 확인하는 절차가 있고 기록을 관리"]},
+    it:{src:["S_ISO27","S_ISO9"],t:"서비스에 필요하거나 유리한 인증·기준(정보보호·품질 인증 등)을 파악했나요?",
+      lv:["파악하지 않음","일부만 들어서 앎","필수·유리 인증 목록과 요건을 정리","필요한 인증을 취득해 유지·갱신 관리"]}
+  },
+  C2:{
+    food:{src:["L_FOOD"],t:"위생과 음식 품질은 어떻게 관리하나요?",
+      lv:["별도 관리 없음","문제가 생기면 그때 대응","위생 점검표·식재료 온도·유통기한 기록이 있음","점검 기록과 손님 불만을 관리하고 원인 개선까지 함"]},
+    mfg:{t:"제품 품질은 어떻게 관리하나요?",
+      lv:["별도 관리 없음","불량이 나면 그때 대응","검사 기준과 기록(입고·공정·출하 검사)이 있음","불량률·클레임 지표를 관리하고 원인 개선까지 함"]},
+    com:{t:"상품 품질과 배송·반품은 어떻게 관리하나요?",
+      lv:["별도 관리 없음","문제가 생기면 그때 대응","입고 검수 기준과 반품 사유 기록이 있음","반품률·클레임 지표를 관리하고 공급처 개선까지 함"]},
+    it:{t:"서비스 품질(오류·장애)은 어떻게 관리하나요?",
+      lv:["별도 관리 없음","오류가 나면 그때 대응","배포 전 테스트 기준과 오류·장애 기록이 있음","장애·오류 지표를 관리하고 재발 방지 개선까지 함"]},
+    svc:{t:"서비스 품질은 어떻게 관리하나요?",
+      lv:["별도 관리 없음","불만이 생기면 그때 대응","서비스 기준(체크리스트)과 고객 불만 기록이 있음","고객 만족·불만 지표를 관리하고 원인 개선까지 함"]}
+  },
+  D1:{
+    food:{t:"매출·주문·재고 데이터를 어떻게 관리하나요?",
+      lv:["종이·기억에 의존","포스(POS)·배달앱에 쌓이기만 하고 따로 보지 않음","포스·배달앱·재고 기록을 한곳에서 정기적으로 확인","메뉴별·채널별 현황을 한 화면(현황판)으로 보고 의사결정에 씀"]},
+    mfg:{t:"생산·재고·거래 데이터를 어떻게 관리하나요?",
+      lv:["종이·기억에 의존","엑셀 등 개인 파일로 관리","공유 도구(클라우드·ERP 일부)로 한곳에 관리","ERP·MES 등 시스템으로 관리하고 현황판을 봄"]},
+    com:{t:"주문·재고·고객 데이터를 어떻게 관리하나요?",
+      lv:["종이·기억에 의존","채널마다 따로 확인(엑셀 등 개인 파일)","주문·재고를 통합 관리 프로그램으로 한곳에서 관리","통합 시스템으로 채널별 판매·재고·고객 현황을 보고 의사결정에 씀"]}
+  },
+  D2:{
+    food:{t:"주문·예약·재고 업무에 자동화 도구를 쓰나요?",
+      lv:["쓰지 않음","개인적으로 가끔 사용","키오스크·테이블오더·예약·재고 알림 등 정해진 업무에 사용","업무 절차에 정착시키고 절감 시간·인건비 효과를 측정"]},
+    mfg:{t:"생산·사무 업무에 자동화·AI 도구를 쓰나요?",
+      lv:["쓰지 않음","개인적으로 가끔 사용","정해진 업무(견적·생산계획·검사 등)에 정해서 사용","업무 절차에 정착시키고 생산성·절감 효과를 측정"]}
+  }
+};
+/* 화면·보고서에 쓰는 문항 = 공통 문항 + 업종 문구 변형 + 업태 '해당 없음' */
+function qView(q, d){
+  d = d||{};
+  const v = (Q_VAR[q.id]||{})[IND_GROUP[d.industry]];
+  const fna = (FORM_NA[(d.industry||"")+"."+(formOf(d)||"")]||{})[q.id];
+  if(!v && !fna) return q;
+  return {...q, t:v?v.t:q.t, lv:v?v.lv:q.lv, na:fna||(v&&v.na)||q.na, src:(v&&v.src)||q.src, _var:!!v};
+}
+function viewQuestions(d){ return askedQuestions(d.depth, d.stage).map(q=>qView(q, d)); }
 
 /* ---------- 3. 창업 연차별 플레이북 + 단계 기대수준 ---------- */
 const STAGE = {
@@ -1829,35 +2055,35 @@ const STAGE = {
    33=시작 · 67=정례화 수준. 점수 계산에는 들어가지 않고, 갭(점수−기대수준)으로 우선순위를 정하는 데만 사용.
    출처: BECONIC 실무기준 v6(B_RULE), 성장단계 개념 Churchill·Lewis(1983)·Greiner(1972). 통계 평균이 아님. */
 const EXPECT = {
-  pre: {foundation:30,bm:40,sales:20,marketing:25,rnd:25,cert:15,finance:25,export:5, digital:20},
-  y1:  {foundation:50,bm:50,sales:35,marketing:40,rnd:30,cert:25,finance:35,export:10,digital:30},
-  y13: {foundation:60,bm:60,sales:50,marketing:50,rnd:40,cert:35,finance:50,export:15,digital:40},
-  y35: {foundation:67,bm:65,sales:60,marketing:55,rnd:50,cert:50,finance:60,export:25,digital:50},
-  y57: {foundation:72,bm:70,sales:65,marketing:60,rnd:55,cert:60,finance:67,export:35,digital:60},
-  y7:  {foundation:75,bm:70,sales:67,marketing:60,rnd:60,cert:65,finance:70,export:40,digital:65}
+  pre: {foundation:30,bm:40,sales:20,marketing:25,rnd:25,cert:15,finance:25,export:5, digital:20,people:10},
+  y1:  {foundation:50,bm:50,sales:35,marketing:40,rnd:30,cert:25,finance:35,export:10,digital:30,people:25},
+  y13: {foundation:60,bm:60,sales:50,marketing:50,rnd:40,cert:35,finance:50,export:15,digital:40,people:40},
+  y35: {foundation:67,bm:65,sales:60,marketing:55,rnd:50,cert:50,finance:60,export:25,digital:50,people:55},
+  y57: {foundation:72,bm:70,sales:65,marketing:60,rnd:55,cert:60,finance:67,export:35,digital:60,people:62},
+  y7:  {foundation:75,bm:70,sales:67,marketing:60,rnd:60,cert:65,finance:70,export:40,digital:65,people:67}
 };
 /* 업종별 활동 영역 적합도(relevance) 배수 — 1.0=보통, >1 우선, <1 후순위 */
 const IND_RELEVANCE = {
-  mfg:   {rnd:1.4,cert:1.4,export:1.2,foundation:1.1,digital:1.1,marketing:.8},
-  svc:   {marketing:1.4,sales:1.3,digital:1.2,bm:1.2,cert:.7,export:.3,rnd:.7},
+  mfg:   {rnd:1.4,cert:1.4,export:1.2,foundation:1.1,digital:1.1,marketing:.8,people:1.1},
+  svc:   {marketing:1.4,sales:1.3,digital:1.2,bm:1.2,cert:.7,export:.3,rnd:.7,people:1.2},
   retail:{sales:1.4,digital:1.3,marketing:1.2,finance:1.1,export:.5,rnd:.5,cert:.7},
-  food:  {foundation:1.4,marketing:1.3,sales:1.2,cert:1.0,export:.3,rnd:.4},
+  food:  {foundation:1.4,marketing:1.3,sales:1.2,cert:1.0,export:.3,rnd:.4,people:1.3},
   it:    {bm:1.4,rnd:1.3,digital:1.4,sales:1.1,export:.6,cert:.8},
   platform:{bm:1.4,digital:1.4,rnd:1.2,finance:1.1,export:.5,cert:.7},
   content:{marketing:1.4,bm:1.3,digital:1.2,sales:1.1,export:.3,cert:.4,rnd:.6},
   edu:   {marketing:1.3,bm:1.2,sales:1.2,digital:1.1,export:.3,cert:.5,rnd:.6},
-  pro:   {bm:1.3,sales:1.3,marketing:1.2,finance:1.1,digital:1.0,export:.2,cert:.6,rnd:.7},
+  pro:   {bm:1.3,sales:1.3,marketing:1.2,finance:1.1,digital:1.0,export:.2,cert:.6,rnd:.7,people:1.1},
   trade: {export:1.6,cert:1.2,sales:1.2,finance:1.1,foundation:1.0,rnd:.7},
   etc:   {}
 };
 /* 창업연차별 영역 적합도 배수 — 업종 적합도와 곱해 우선순위에 반영 */
 const STAGE_RELEVANCE = {
-  pre: {foundation:1.5,bm:1.5,sales:1.3,marketing:1.1,digital:.9,finance:.45,cert:.3,rnd:.5,export:.15},
-  y1:  {foundation:1.4,bm:1.3,sales:1.4,marketing:1.3,digital:1.0,finance:.6,cert:.45,rnd:.6,export:.2},
-  y13: {foundation:1.0,bm:1.1,sales:1.3,marketing:1.2,digital:1.1,finance:.9,cert:.85,rnd:.9,export:.45},
-  y35: {foundation:.85,bm:1.0,sales:1.1,marketing:1.0,digital:1.1,finance:1.2,cert:1.1,rnd:1.1,export:.8},
-  y57: {foundation:.8,bm:.95,sales:1.0,marketing:.95,digital:1.1,finance:1.2,cert:1.15,rnd:1.15,export:1.1},
-  y7:  {foundation:.8,bm:1.0,sales:.95,marketing:.9,digital:1.15,finance:1.15,cert:1.1,rnd:1.15,export:1.2}
+  pre: {foundation:1.5,bm:1.5,sales:1.3,marketing:1.1,digital:.9,finance:.45,cert:.3,rnd:.5,export:.15,people:.4},
+  y1:  {foundation:1.4,bm:1.3,sales:1.4,marketing:1.3,digital:1.0,finance:.6,cert:.45,rnd:.6,export:.2,people:.7},
+  y13: {foundation:1.0,bm:1.1,sales:1.3,marketing:1.2,digital:1.1,finance:.9,cert:.85,rnd:.9,export:.45,people:1.0},
+  y35: {foundation:.85,bm:1.0,sales:1.1,marketing:1.0,digital:1.1,finance:1.2,cert:1.1,rnd:1.1,export:.8,people:1.15},
+  y57: {foundation:.8,bm:.95,sales:1.0,marketing:.95,digital:1.1,finance:1.2,cert:1.15,rnd:1.15,export:1.1,people:1.15},
+  y7:  {foundation:.8,bm:1.0,sales:.95,marketing:.9,digital:1.15,finance:1.15,cert:1.1,rnd:1.15,export:1.2,people:1.1}
 };
 function stageRelevanceOf(stage, area){ const m = STAGE_RELEVANCE[stage]||{}; return m[area] ?? 1.0; }
 function relevanceOf(ind, area, stage){
@@ -1872,9 +2098,9 @@ function expectedOf(stage, ind, area){
   const m = Math.max(E.indMin, Math.min(E.indMax, (IND_RELEVANCE[ind]||{})[area] ?? 1.0));
   return Math.min(E.cap, Math.round(base*m));
 }
-/* 고민 → 영역 (v5 오류 수정: 조직관리→디지털 ✕ → 경영체계(기초·체계) ○) */
+/* 고민 → 영역 (v6.4: 조직·인력 고민 → 조직·인력 영역. v5의 조직관리→디지털 오매핑은 v6에서 수정) */
 const CONCERN_AREA = {setup:"foundation",customer:"sales",revenue:"sales",cert:"cert",
-  fund:"finance",rnd:"rnd",export:"export",mkt:"marketing",org:"foundation",fin:"finance",dx:"digital"};
+  fund:"finance",rnd:"rnd",export:"export",mkt:"marketing",org:"people",fin:"finance",dx:"digital"};
 
 /* ---------- 4. 추천활동 라이브러리 ----------
    q: 이 활동이 끌어올리는 문항(응답 수준이 높으면 추천 후순위·체계화 수준이면 제외)
@@ -1930,7 +2156,7 @@ const LIB = [
    when:"첫 고객 확보 후",docs:"채널 후보 목록, 채널별 문의·계약 기록",dur:"4~8주",
    kpi:"채널별 문의 수 / 문의→계약 전환율",caution:"채널을 한꺼번에 늘리기보다 1개씩 검증 후 확대하세요.",expert:false,
    stages:["y1","y13","y35"]},
-  {id:"s2",area:"sales",q:["S1"],own:"channel",src:["L_DP","P_SMPP"],title:"공공판로(조달) 진입 검토",
+  {id:"s2",area:"sales",cust:["b2b","b2g","mix"],q:["S1"],own:"channel",src:["L_DP","P_SMPP"],title:"공공판로(조달) 진입 검토",
    why:"B2G는 안정적 매출처가 될 수 있지만 등록·인증 요건이 선행됩니다. 준비 순서를 맞추는 게 중요합니다.",
    when:"인증 기반 마련 후",docs:"직접생산확인·인증 관련 서류(해당 시)",dur:"검토 4~8주",
    kpi:"공공/기업 제안 건수",caution:"조달 등록·심사 기준은 최신 공고 확인이 필요합니다.",expert:false,
@@ -1975,7 +2201,7 @@ const LIB = [
    when:"매출 확대기",docs:"채널별 성과 데이터",dur:"4~8주",
    kpi:"채널별 전환율 / 고객획득비용(CAC)",caution:"광고 표현은 과장·부당광고 규정을 확인하세요.",expert:false,
    stages:["y13","y35","y57"]},
-  {id:"r1",area:"rnd",needsDev:true,q:["R3"],own:"rnd_lab",src:["L_RND","P_KOITA"],title:"기업부설연구소/연구개발전담부서 검토",
+  {id:"r1",area:"rnd",needsDev:true,notInd:["food","retail"],q:["R3"],own:"rnd_lab",src:["L_RND","P_KOITA"],title:"기업부설연구소/연구개발전담부서 검토",
    why:"R&D 인력·세제·과제 참여의 기반이 됩니다. 요건을 갖추면 이후 R&D 활동의 출발점이 됩니다.",
    when:"R&D 인력 확보 시",docs:"연구인력·연구공간 요건 자료",dur:"검토 2~4주",
    kpi:"R&D 과제 준비율",caution:"설립 요건·인정 기준은 관할 기관 최신 기준 확인이 필요합니다.",expert:false,
@@ -1990,7 +2216,7 @@ const LIB = [
    when:"제품 출시 전후",docs:"경쟁 제품 목록, 성능·가격 비교 데이터",dur:"2~3주",
    kpi:"근거가 있는 차별점 수",caution:"비교 광고 시 사실 확인과 표현 규정을 지켜야 합니다.",expert:false,
    stages:["pre","y1","y13"]},
-  {id:"r3",area:"rnd",needsDev:true,q:["R3"],own:"",src:["P_IRIS"],title:"정부 R&D 과제기획 준비",
+  {id:"r3",area:"rnd",needsDev:true,notInd:["food","retail"],q:["R3"],own:"",src:["P_IRIS"],title:"정부 R&D 과제기획 준비",
    why:"기술개발 자금을 외부에서 조달하는 통로입니다. 과제기획·실적이 미리 준비돼야 신청이 수월합니다.",
    when:"공고 시즌 전",docs:"연구개발계획(안), 수행실적",dur:"기획 4~8주",
    kpi:"R&D 과제 신청 건수",caution:"선정을 보장하지 않으며 공고별 요건 확인이 필요합니다.",expert:false,
@@ -2095,7 +2321,7 @@ const LIB = [
    when:"데이터 축적기",docs:"보유 데이터 목록, 접근권한 현황",dur:"2~4주",
    kpi:"기본 보안 체크리스트 이행률",caution:"개인정보보호법 등 관련 법령 준수 여부는 전문가 확인이 필요합니다.",expert:false,
    stages:["y1","y13","y35","y57","y7"]},
-  {id:"o1",area:"foundation",q:["F3"],own:"",src:["S_GR"],title:"조직체계·직무·권한 정비",
+  {id:"o1",area:"people",q:["F3","H1"],own:"",src:["S_GR"],title:"조직체계·직무·권한 정비",
    why:"인원이 늘면 대표 중심 운영이 한계에 옵니다(Greiner의 '리더십 위기'). 직무·권한·프로세스를 정리해야 대표 부재에도 사업이 돌아갑니다.",
    when:"조직 확대기",docs:"조직도(안), 직무기술 초안",dur:"4~8주",
    kpi:"핵심 직무·권한 문서화율",caution:"근로·인사 관련 사항은 노무 전문가 검토가 필요합니다.",expert:false,
@@ -2109,7 +2335,38 @@ const LIB = [
    why:"장수기업으로 가려면 승계·지분 구조를 미리 설계해야 세제·경영권 리스크를 줄일 수 있습니다.",
    when:"성숙기",docs:"주주 현황, 자산 구조 자료",dur:"검토 4~8주",
    kpi:"승계·지분 구조 검토서 작성 여부",caution:"승계·증여 세제는 매우 복잡해 세무·법률 전문가 검토가 반드시 필요합니다.",expert:true,
-   stages:["y7"]}
+   stages:["y7"]},
+  /* 조직·인력(HR) — v6.4. needsStaff: 직원이 없으면(대표 1인 또는 H2 '해당 없음') 제외, emp: 해당 인원 구간에서만 추천 */
+  {id:"h6",area:"people",q:["H1"],own:"",src:["S_GR","P_WORK24"],title:"첫 인력 확보 계획(공동창업·외주·채용) 세우기",
+   why:"대표 혼자 모든 일을 하면 대표의 시간이 곧 성장 한계가 됩니다. 어떤 일을 누구에게(공동창업·외주·채용) 맡길지 먼저 정하면 채용 실패 비용을 줄일 수 있어요.",
+   when:"착수 전 ~ 첫 채용 전",docs:"업무 목록, 맡길 업무와 필요 역량 메모",dur:"1~2주",
+   kpi:"위임 업무 목록·인력 확보 방식 확정 여부",caution:"공동창업자와는 역할·지분·이탈 시 조건을 문서로 남기세요.",expert:false,
+   stages:["pre","y1"]},
+  {id:"h1",area:"people",needsStaff:true,legal:true,q:["H2"],own:"",src:["L_LSA"],title:"근로계약서·임금명세서 등 노무 기본 서류 정비",
+   why:"서면 근로계약 교부와 임금명세서 교부는 법정 의무입니다. 빠지면 과태료와 분쟁 위험이 생기고, 지원사업·인증 심사에서도 기본 확인 항목이 됩니다.",
+   when:"첫 직원 채용 시 ~ 상시",docs:"표준근로계약서, 임금명세서 양식, 4대보험 가입 현황",dur:"1~2주",
+   kpi:"서면 근로계약·임금명세서 교부율",caution:"근로시간·휴일·수당 규정은 상시 5명 이상 여부에 따라 적용 범위가 달라 노무 전문가 확인이 필요합니다.",expert:false,
+   stages:["y1","y13","y35","y57","y7"]},
+  {id:"h2",area:"people",needsStaff:true,legal:true,emp:["e1029","e3049","e50"],q:["H2"],own:"",src:["L_LSA"],title:"취업규칙 작성·신고(상시 10명 이상)",
+   why:"상시 10명 이상 사업장은 취업규칙을 만들어 신고해야 합니다. 근무·휴가·징계 기준을 문서로 정해 두면 인원이 늘어도 같은 기준으로 운영할 수 있어요.",
+   when:"상시 10명 도달 시",docs:"현행 근무·휴가·급여 운영 방식, 표준 취업규칙",dur:"3~6주",
+   kpi:"취업규칙 신고 여부 / 직원 공지 여부",caution:"불리하게 바꿀 때는 직원 과반 동의 등 절차가 필요해 노무 전문가 검토가 필요합니다.",expert:true,
+   stages:["y1","y13","y35","y57","y7"]},
+  {id:"h3",area:"people",needsStaff:true,q:["H1"],own:"",src:["S_HU","P_WORK24"],title:"직무기술서·채용 기준·온보딩 체계 만들기",
+   why:"뽑을 때 기준이 없으면 맞지 않는 사람을 뽑고 빨리 떠나는 일이 반복됩니다. 직무기술서·면접 기준·첫 30일 적응 계획을 갖추면 채용 실패를 줄일 수 있어요.",
+   when:"채용 확대기",docs:"핵심 직무 목록, 기존 채용 공고, 퇴사 사유 기록",dur:"2~4주",
+   kpi:"수습 기간 내 이탈률(기준선 대비) / 채용 소요일",caution:"채용 공고·면접에서 차별 금지 규정을 확인하세요.",expert:false,
+   stages:["y13","y35","y57","y7"]},
+  {id:"h4",area:"people",needsStaff:true,q:["H3"],own:"",src:["S_HU","P_NOSA"],title:"평가·보상 원칙 수립과 정기 면담",
+   why:"평가·보상 기준이 대표의 감에만 있으면 공정성 불만과 핵심 인력 이탈로 이어집니다. 목표·평가 기준과 보상 원칙을 문서로 공유하고 정기 면담을 시작하세요.",
+   when:"직원 5명 전후 ~ 성장기",docs:"직무별 목표(안), 현행 급여·인상 기준",dur:"4~8주",
+   kpi:"평가 기준 공유 여부 / 정기 면담 실시율",caution:"임금 체계 변경은 근로조건 변경 절차가 필요할 수 있어 노무 전문가 검토가 필요합니다.",expert:false,
+   stages:["y13","y35","y57","y7"]},
+  {id:"h5",area:"people",needsStaff:true,q:["H3"],own:"",src:["S_HU","B_RULE"],title:"핵심인재 유지·육성 계획",
+   why:"성장기에는 핵심 인력 한 명이 빠져도 사업이 흔들립니다. 핵심 인재를 정하고 이직률을 측정하며 교육·보상으로 붙잡는 계획이 필요합니다.",
+   when:"성장·확장기",docs:"핵심 인재 목록, 최근 1년 퇴사 현황",dur:"4~6주",
+   kpi:"핵심인력 이직률(기준선 대비)",caution:"보상 제도는 재원과 세무 처리를 함께 검토하세요.",expert:true,
+   stages:["y35","y57","y7"]}
 ];
 
 /* 활동별 정량 산출물 & 진척 측정 방식 */
@@ -2159,11 +2416,17 @@ const ACT_METRIC = {
   d5:{target:"기본 보안 체크리스트 100% 이행",measure:"보안 점검 항목 중 이행 수 / 전체"},
   o1:{target:"핵심 직무·권한 문서화",measure:"문서화된 직무 수 / 전체 핵심 직무"},
   o2:{target:"신사업 후보 3건 타당성 검토",measure:"검토 완료 후보 수"},
-  o3:{target:"승계·지분 구조 검토서 1건",measure:"검토 항목 작성 완료=100%"}
+  o3:{target:"승계·지분 구조 검토서 1건",measure:"검토 항목 작성 완료=100%"},
+  h6:{target:"위임 업무 목록 + 인력 확보 방식 결정",measure:"위임 대상 업무 중 확보 방식이 정해진 비율"},
+  h1:{target:"전 직원 서면 근로계약·임금명세서 교부",measure:"교부 완료 직원 수 / 전체 직원 수"},
+  h2:{target:"취업규칙 작성·신고 완료",measure:"단계(작성→의견청취→신고→공지) / 4"},
+  h3:{target:"핵심 직무기술서 + 면접 기준 + 30일 적응 계획",measure:"갖춘 문서 수 / 3"},
+  h4:{target:"평가 기준 문서 공유 + 분기 1회 면담",measure:"면담 실시 직원 수 / 전체 직원 수"},
+  h5:{target:"핵심 인재 목록 + 유지 계획 1건",measure:"이직률 측정 시작 여부 · 계획 작성 완료=100%"}
 };
 
 /* ---------- 4-1. 공공 지원과 함께 쓰기 (영역별) ----------
-   이 진단은 공공 무료 진단·지원사업을 대체하지 않고, 신청 전 준비도 점검 + 이후 실행과제로 쓴다 */
+   이 진단은 공공 진단·지원사업을 대체하지 않고, 신청 전 준비도 점검 + 이후 실행과제로 쓴다 */
 const PUBLIC = {
   foundation:[{src:"P_HT",use:"사업자등록·업종코드 확인",fit:"등록 전 업종·업태 구조를 이 진단의 '기초·체계' 과제로 먼저 정리"}],
   bm:[{src:"P_KS",use:"예비·초기창업 지원사업 공고",fit:"신청서의 문제정의·시장검증 항목을 사업모델 3문항 결과로 준비"}],
@@ -2171,8 +2434,9 @@ const PUBLIC = {
   marketing:[{src:"P_KIPRIS",use:"상표 선행 검색",fit:"브랜드 노출 전 상표 출원 여부 판단"}],
   rnd:[{src:"P_IRIS",use:"정부 R&D 공고",fit:"과제 신청 전 개발 체계·지식재산 준비도 점검"},{src:"P_KOITA",use:"연구소·전담부서 신고",fit:"인력·공간 요건 충족 전후 확인"}],
   cert:[{src:"P_SME24",use:"벤처기업 확인 신청",fit:"요건 자가 점검 후 신청"},{src:"P_INNO",use:"이노비즈·메인비즈 온라인 자가진단",fit:"공식 자가진단 전에 품질·경영체계 준비도를 먼저 정리"}],
-  finance:[{src:"P_KOSME",use:"정책자금 신청 전 자가진단",fit:"자금계획(I2)·손익관리(I1) 수준을 먼저 갖추면 상담이 구체화됨"},{src:"P_GUAR",use:"보증 상담",fit:"BECONIC 01번 재무진단으로 재무 수치를 함께 준비"},{src:"P_BIZ",use:"지원사업 통합 공고",fit:"분기별 공고 확인을 90일 계획에 포함"}],
+  finance:[{src:"P_KOSME",use:"정책자금 신청 전 자가진단",fit:"자금계획(I2)·손익관리(I1) 수준을 먼저 갖추면 상담이 구체화됨"},{src:"P_GUAR",use:"보증 상담",fit:"결산 재무제표·자금계획(I2)을 함께 준비하면 상담이 빨라짐"},{src:"P_BIZ",use:"지원사업 통합 공고",fit:"분기별 공고 확인을 90일 계획에 포함"}],
   export:[{src:"P_KOTRA",use:"해외시장 정보·바이어 매칭",fit:"대상 국가 조사(E1) 근거로 활용"},{src:"P_VOUCHER",use:"수출바우처",fit:"바이어 발굴(E2) 비용 지원 검토"},{src:"P_UNIPASS",use:"품목분류·FTA 정보",fit:"HS코드·원산지(E3) 확인"}],
+  people:[{src:"P_WORK24",use:"채용 공고·고용 지원 제도",fit:"채용 기준(H1)을 정한 뒤 공고·지원 제도 검토"},{src:"P_NOSA",use:"일터혁신 상생컨설팅",fit:"평가·보상(H3)이 낮으면 해당 연도 공고에서 대상 여부 확인"}],
   digital:[{src:"P_SMART",use:"스마트공장 수준확인·지원(제조)",fit:"공식 수준확인 전 데이터 관리 수준 점검"},{src:"P_KISA",use:"정보보호·개인정보 지원",fit:"보안 기초(D3) 과제와 연결"}]
 };
 
@@ -2185,7 +2449,7 @@ const PUBLIC = {
 function scoreEngine(d){
   const w = industryWeights(d.industry);
   const ans = d.ans||{};
-  const asked = askedQuestions(d.depth);
+  const asked = viewQuestions(d);
   const areaScore={}, status={}, expected={}, gap={}, detail={}, filled={}, evidence={};
   let nAns=0, nUnk=0, nNa=0;
   AREA_KEYS.forEach(a=>{
@@ -2193,7 +2457,7 @@ function scoreEngine(d){
     const vals=[]; let na=0, unk=0;
     detail[a] = qs.map(q=>{
       const v = ans[q.id];
-      if(v==="na"){ na++; return {q, v:"na"}; }
+      if(v==="na" && q.na){ na++; return {q, v:"na"}; }   // 업태가 바뀌어 더는 '해당 없음'이 허용되지 않으면 아래에서 미응답 처리
       if(typeof v==="number" && v>=0 && v<=3){ vals.push(LV_SCORE[v]); return {q, v}; }
       unk++; return {q, v:"u"};
     });
@@ -2224,6 +2488,10 @@ function scoreEngine(d){
   let cs = Math.round(coverage*100) - flags.length*C.flagPenalty;
   if(straight) cs = Math.min(cs, C.straightCap);      // 전 문항 같은 단계는 실제 행동 재확인 전까지 '보통' 이하
   if(d.depth==="quick") cs = Math.min(cs, C.quickCap);
+  // 응답 속도: 이 화면에서 직접 답한 경우만(결과 파일·공유 링크·예시는 기록 없음). 진행은 막지 않고 해석 강도만 낮춤
+  const tn = d._tn||0, fastBase = Math.max(5, Math.round(asked.length*0.8));
+  const fast = !!(d._t0 && d._t1 && tn>=fastBase && ((d._t1-d._t0)/1000/Math.max(1,tn-1)) < C.fastSecPerQ);
+  if(fast) cs = Math.min(cs, C.fastCap);
   cs = Math.max(0, Math.min(100, cs));
   const reasons=[];
   if(d.depth==="quick") reasons.push("간이 진단(영역별 1문항)");
@@ -2231,10 +2499,11 @@ function scoreEngine(d){
   if(coverage<C.minCoverage) reasons.push(`응답률 ${C.minCoverage*100}% 미만 — 성숙도 구간 판정 보류`);
   if(flags.length) reasons.push(`응답·보유현황 불일치 ${flags.length}건`);
   if(straight) reasons.push("모든 문항을 같은 단계로 응답");
+  if(fast) reasons.push("응답 속도가 매우 빨라 해석 강도를 낮춤");
   let tier, label;
   if(cs>=C.high){ tier="high"; label="높음"; } else if(cs>=C.mid){ tier="mid"; label="보통"; } else { tier="low"; label="낮음"; }
   const desc = reasons.length ? reasons.join(" · ")+" — 해석 강도를 조절하세요." : "표준 문항을 모두 응답했고 응답 점검에서 불일치가 없습니다.";
-  const confidence = {score:cs, tier, label, desc, reasons, coverage:Math.round(coverage*100), nAns, nUnk, nNa, asked:asked.length, straight, flags};
+  const confidence = {score:cs, tier, label, desc, reasons, coverage:Math.round(coverage*100), nAns, nUnk, nNa, asked:asked.length, straight, fast, flags};
   const dataDepth = Math.round(coverage*100);
 
   const held = total!=null && coverage<C.minCoverage;            // 일부 문항만 답해 점수가 부풀거나 줄 수 있음
@@ -2245,7 +2514,7 @@ function scoreEngine(d){
 /* 응답 점검: 성숙도 응답 ↔ 보유 현황·기본 정보가 서로 맞지 않으면 신뢰도에 반영하고 확인 항목으로 표시 */
 function consistencyFlags(d){
   const a = d.ans||{}, p = new Set(d.prep||[]); const out=[];
-  const asked = new Set(askedQuestions(d.depth).map(q=>q.id));
+  const asked = new Set(askedQuestions(d.depth, d.stage).map(q=>q.id));
   const v = id => asked.has(id) && typeof a[id]==="number" ? a[id] : null;
   const f = (id,q,msg)=>out.push({id,q,msg});
   if(p.has("export_rec") && v("E2")!=null && v("E2")<=1) f("X1","E2","수출실적 보유로 체크했지만 수출 실행 기반은 1단계 이하로 응답");
@@ -2267,6 +2536,19 @@ function consistencyFlags(d){
   if(exNA && p.has("export_rec")) f("X17","E1","수출실적 보유로 체크했지만 수출을 '해당 없음'으로 응답");
   if(a.S3==="na" && asked.has("S3") && d.revenue && d.revenue!=="r0") f("X18","S3","매출이 있는데 기존 고객 관리를 '아직 고객이 없음'으로 응답");
   if(a.F2==="na" && asked.has("F2") && d.revenue && d.revenue!=="r0") f("X19","F2","매출이 있는데 거래서류를 '아직 거래 전'으로 응답");
+  // 응답끼리 맞지 않는 조합(측정·체계화 응답인데 그 기반이 되는 응답은 미착수 수준)
+  if(v("S1")===3 && v("D1")===0) f("X22","S1","채널별 전환율을 측정한다고 했지만 고객·거래 데이터는 종이·기억에 의존한다고 응답");
+  if(v("S3")===3 && v("D1")===0) f("X23","S3","재구매율·이탈률을 측정한다고 했지만 고객·거래 데이터는 종이·기억에 의존한다고 응답");
+  if(v("M3")===3 && v("I1")!=null && v("I1")<=1) f("X24","M3","채널별 비용·전환을 측정한다고 했지만 매출·비용은 세무 신고 때만 확인한다고 응답");
+  if(v("B2")===3 && v("I1")!=null && v("I1")<=1) f("X25","B2","판매·이익 데이터로 가격을 조정한다고 했지만 손익은 세무 신고 때만 확인한다고 응답");
+  if(v("I2")===3 && v("I1")!=null && v("I1")<=1) f("X26","I2","12개월 자금계획을 세운다고 했지만 월 손익은 확인하지 않는다고 응답");
+  if(v("E2")===3 && v("E1")!=null && v("E1")<=1) f("X27","E2","수출 실적이 있다고 했지만 해외 시장은 검토하지 않았거나 관심만 있다고 응답");
+  if(v("C3")===3 && v("C1")===0) f("X28","C3","기업 인증을 보유한다고 했지만 업종 인증·규격은 파악하지 않았다고 응답");
+  if(v("H1")===3 && v("F3")===0) f("X29","H1","연간 인력계획·온보딩을 운영한다고 했지만 모든 업무·결정을 대표가 처리한다고 응답");
+  if(v("R3")===3 && v("R1")===0) f("X30","R3","연구소·R&D 과제 경험이 있다고 했지만 경쟁 대비 차별점은 정리하지 않았다고 응답");
+  const solo = d.emp===RULES.people.soloEmp;
+  if(d.emp && !solo && (a.H2==="na"||a.H3==="na") && (asked.has("H2")||asked.has("H3"))) f("X20",a.H2==="na"?"H2":"H3","직원이 있다고(2명 이상) 골랐지만 노무·평가 문항을 '직원 없음'으로 응답");
+  if(solo && v("H2")!=null && v("H2")>=2) f("X21","H2","직원 수를 '1명(대표만)'으로 골랐지만 전 직원 근로계약·임금명세서를 갖췄다고 응답");
   if(d.stage!=="pre" && !p.has("biz_reg") && v("F1")!=null && v("F1")>=2 && (d.prep||[]).length>0) f("X14","F1","인허가를 모두 갖췄다고 응답했지만 보유 현황의 '사업자등록'은 체크되지 않음");
   return out;
 }
@@ -2292,6 +2574,113 @@ function lvlWord(s){ return s==null?"–":s<17?LV_NM[0]:s<50?LV_NM[1]:s<84?LV_NM
 function gapTxt(g){ return g==null?"–":(g>=0?"+"+g:String(g)); }
 function gapCls(g){ return g==null?"gp-na":g>=0?"gp-ok":g>=-15?"gp-mid":"gp-bad"; }
 
+/* ---------- 5-0. BECONIC 31 다음 진단 안내 ----------
+   병목 영역에 맞는 진단을 업종·업태·창업 단계·기업 유형·인원·주요 고객으로 걸러 최대 RULES.tracks.max개 안내한다.
+   링크·입력값 전달 없이 '상담에서 안내'로만 표시(입력 정보 보호). isNew = 신규(준비 중) 진단 */
+const TRACKS = [
+  {id:"S1",nm:"아이템 발굴",areas:["bm"],stages:["pre"],desc:"창업 아이템 후보를 비교해 하나로 좁혀요"},
+  {id:"S2",nm:"AI 아이템 진단(PMF)",areas:["bm","sales"],stages:["pre","y1","y13"],notCtype:["sosang","sogong"],notInd:["food"],desc:"아이템이 시장에서 통할지 증거로 확인해요"},
+  {id:"S3",nm:"창업·재무 시뮬레이션",areas:["finance","bm"],stages:["pre","y1"],desc:"원가·손익분기·자금 흐름을 숫자로 미리 따져 봐요"},
+  {id:"S4",nm:"AI 사업계획서 진단",areas:["bm","finance"],stages:["pre","y1","y13"],desc:"지원사업 사업계획서의 보완점을 찾아요"},
+  {id:"S5",nm:"창업 준비 가이드",areas:["foundation"],stages:["pre"],desc:"업종별 등록·인허가·서류를 한 번에 정리해요"},
+  {id:"F1",nm:"AI 기업 재무진단",areas:["finance"],stages:["y13","y35","y57","y7"],notCtype:["solo"],desc:"결산 재무제표로 수익성·안정성을 진단해요"},
+  {id:"F2",nm:"대출·보증 진단",areas:["finance"],stages:["y1","y13","y35","y57","y7"],desc:"정책자금·보증 신청 가능성과 준비 서류를 확인해요"},
+  {id:"F3",nm:"IR 진단",areas:["finance","bm"],stages:["y13","y35","y57"],ind:["it","platform","mfg","content","edu"],notCtype:["sosang","sogong","solo"],needConcern:["fund"],notForms:{mfg:["parts"]},boost:.8,desc:"투자자 관점의 준비도를 점검해요"},
+  {id:"F4",nm:"원가·수익성(BEP) 진단",areas:["finance","bm"],ind:["food","mfg","retail"],isNew:true,desc:"품목별 원가와 손익분기점을 계산해요"},
+  {id:"F5",spec:true,nm:"판매채널·배달앱 수익성 진단",areas:["sales","finance"],ind:["food","retail"],forms:{food:["hall","delivery","franchisee"],retail:["online","offline"]},isNew:true,desc:"채널별 수수료를 빼고 실제 남는 돈을 비교해요"},
+  {id:"F6",nm:"경영위기 조기경보·재기 진단",areas:["finance"],stages:["y1","y13","y35","y57","y7"],minGap:-30,isNew:true,desc:"위기 신호와 지원 경로를 확인해요"},
+  {id:"L1",nm:"AI HR 진단",areas:["people"],notEmp:["e1"],desc:"조직 상태·인사 제도·노무를 깊게 진단해요"},
+  {id:"L2",nm:"중대재해·산업안전 준비도 진단",areas:["people","cert"],ind:["mfg"],notEmp:["e1","e24"],isNew:true,desc:"안전보건 의무 이행 수준을 점검해요"},
+  {id:"L3",nm:"개인정보·정보보호 진단",areas:["digital"],ind:["it","platform","edu","retail","svc","pro","content"],isNew:true,desc:"고객 정보 관리 수준과 위험을 점검해요"},
+  {id:"L4",nm:"사장님 필수의무 체크",areas:["foundation","people"],ctype:["solo","sosang"],stages:["pre","y1","y13"],isNew:true,desc:"세금·노무·신고 의무를 10분 안에 점검해요"},
+  {id:"M1",nm:"AI BM 진단",areas:["bm"],stages:["y1","y13","y35","y57","y7"],desc:"수익 구조와 검증할 과제를 정리해요"},
+  {id:"M2",nm:"AI Sales·GTM 진단",areas:["sales","marketing"],stages:["y1","y13","y35","y57","y7"],notInd:["food"],desc:"영업·시장 진입의 막힌 곳을 찾아요"},
+  {id:"M3",nm:"수출 준비도 진단",areas:["export"],stages:["y13","y35","y57","y7"],desc:"수출 준비 수준과 목표 시장을 점검해요"},
+  {id:"M4",nm:"공공조달 진입 진단",areas:["sales","cert"],customer:["b2b","b2g","mix"],ind:["mfg","it","pro","svc"],notCtype:["solo"],isNew:true,desc:"조달 등록·인증 요건과 진입 경로를 확인해요"},
+  {id:"M5",nm:"상권·상가 진단",areas:["sales","foundation"],ind:["food","retail","svc","edu"],stages:["pre","y1","y13"],customer:["b2c","mix"],notForms:{retail:["online","wholesale"]},desc:"매장 계약 전 입지·권리 위험을 점검해요"},
+  {id:"M6",spec:true,nm:"AI 외식업 성장진단",areas:["sales","marketing","finance","foundation","cert"],ind:["food"],notForms:{food:["franchisor"]},desc:"메뉴·원가·인력·마케팅을 외식업 기준으로 깊게 봐요"},
+  {id:"T1",nm:"AI 기술진단",areas:["rnd"],ind:["mfg","it","platform"],stages:["y13","y35","y57","y7"],notCtype:["sosang","sogong","solo"],desc:"핵심 기술 수준과 기술 로드맵을 진단해요"},
+  {id:"T2",nm:"지식재산(IP) 진단",areas:["rnd","marketing"],ind:["mfg","it","platform","content"],notForms:{food:["franchisee"]},isNew:true,desc:"특허·상표 공백과 활용 방법을 점검해요"},
+  {id:"T3",nm:"기업 AI/DX 진단",areas:["digital"],desc:"업무별 디지털·AI 도입 우선순위를 정해요"},
+  {id:"T4",spec:true,nm:"스마트팩토리 수준진단",areas:["digital","cert"],ind:["mfg"],stages:["y13","y35","y57","y7"],desc:"공장 스마트화 수준과 다음 단계를 확인해요"},
+  {id:"T5",nm:"ESG 경영준비도 진단",areas:["cert","export"],boost:.8,ind:["mfg","trade","it"],stages:["y35","y57","y7"],notCtype:["sosang","sogong","solo"],desc:"거래처·수출에서 요구하는 ESG 수준을 점검해요"},
+  {id:"T6",nm:"기업인증 진단",areas:["cert"],stages:["y13","y35","y57","y7"],notCtype:["sosang","sogong","solo"],desc:"벤처·이노비즈 등 인증 적합성과 순서를 정해요"},
+  {id:"P1",nm:"창업자·CEO 역량진단",areas:["foundation","people"],stages:["pre","y1","y13"],boost:.8,desc:"대표의 역할 전환과 성장 병목을 진단해요"},
+  {id:"P2",nm:"브랜드 진단",areas:["marketing"],ind:["svc","pro","content","edu","food","retail"],notForms:{food:["franchisee"]},desc:"공개된 자료로 브랜드 신뢰도를 점검해요"},
+  {id:"P3",nm:"가업승계·기업가치 준비 진단",areas:["foundation"],stages:["y7"],notCtype:["solo","sosang"],isNew:true,desc:"승계 계획과 기업가치 준비 수준을 점검해요"}
+];
+function trackFits(t, d){
+  if(t.ind && !t.ind.includes(d.industry)) return false;
+  if(t.notInd && t.notInd.includes(d.industry)) return false;
+  if(t.stages && !t.stages.includes(d.stage)) return false;
+  if(t.ctype && !t.ctype.includes(d.ctype)) return false;
+  if(t.notCtype && t.notCtype.includes(d.ctype)) return false;
+  if(t.notEmp && t.notEmp.includes(d.emp)) return false;
+  if(t.needConcern && !t.needConcern.some(c=>(d.concern||[]).includes(c))) return false;
+  if(t.customer && d.customer && !t.customer.includes(d.customer)) return false;
+  const f = formOf(d);
+  if(f && t.forms && t.forms[d.industry] && !t.forms[d.industry].includes(f)) return false;
+  if(f && t.notForms && (t.notForms[d.industry]||[]).includes(f)) return false;
+  return true;
+}
+/* 병목(기대 미달) → 원인 가설 → 고민 순으로 영역 비중을 매기고, 맞는 진단을 고른다. 업종 전용 진단을 일반 진단보다 우선 */
+function recommendTracks(d, sc, sw, causes, exclude){
+  const w = {};
+  (sw.weakAll||[]).filter(x=>x.gap!=null && x.gap<0).forEach((x,i)=>{ w[x.a]=(w[x.a]||0)+Math.max(.5, 3-i*.5); });   // 기대 미달 영역 전체(큰 순)
+  (causes||[]).forEach(c=>{ w[c.cause]=(w[c.cause]||0)+2; });
+  (d.concern||[]).forEach(c=>{ const a=CONCERN_AREA[c]; if(a) w[a]=(w[a]||0)+2; });   // 고민으로 고른 영역
+  const out=[];
+  TRACKS.forEach(t=>{
+    if(!trackFits(t, d) || (exclude||[]).includes(t.id)) return;
+    const hit = t.areas.filter(a=>w[a] && sc.status[a]!=="na");
+    if(!hit.length) return;
+    if(t.minGap!=null && !(t.areas.some(a=>sc.gap[a]!=null && sc.gap[a]<=t.minGap))) return;
+    // 주 영역(첫 번째) 중심 + 보조 영역 일부. 업종 전용 진단 우선, 준비 중·보조 진단은 낮게(여러 영역에 걸친 진단이 점수만 쌓이지 않도록)
+    const score = ((w[t.areas[0]]||0) + 0.3*t.areas.slice(1).reduce((v,a)=>v+(w[a]||0),0) + (t.spec?1:0)) * (t.boost||1) * (t.isNew?0.6:1);
+    out.push({id:t.id, nm:t.nm, desc:t.desc, isNew:!!t.isNew, areas:hit, score});
+  });
+  out.sort((x,y)=>y.score-x.score);
+  // 사용자가 고른 고민 영역의 진단이 하나는 들어가도록(고민과 무관한 안내만 나오지 않게)
+  const conAreas=(d.concern||[]).map(c=>CONCERN_AREA[c]).filter(Boolean);
+  const pick=out.slice(0, RULES.tracks.max);
+  if(conAreas.length && !pick.some(x=>conAreas.includes(TRACKS.find(t=>t.id===x.id).areas[0]))){
+    const c=out.find(x=>conAreas.includes(TRACKS.find(t=>t.id===x.id).areas[0]));
+    if(c){ pick[pick.length-1 < 1 ? 0 : Math.min(pick.length, RULES.tracks.max)-1]=c; }
+  }
+  return pick;
+}
+
+/* ---------- 5-1. 원인 가설 (B1) ----------
+   원인 문항이 '시작' 이하이고, 그 영향을 받는 영역이 단계 기대수준보다 낮으면 '가능성'으로 연결한다.
+   확정이 아니라 가설이며, 원인 확정은 상담(심화 진단)에서 한다. 원인 영역은 우선순위 가점(RULES.priority.rootCause) */
+const CAUSE_LINKS = [
+  {q:"B1", effects:["sales","marketing"], msg:"목표 고객·핵심 문제 정의(B1)가 흐려, 고객 확보·마케팅 효과가 낮게 나타났을 가능성"},
+  {q:"R1", effects:["marketing","sales"], msg:"경쟁 대비 차별점 근거(R1)가 없어, 영업·홍보 메시지가 약하게 전달될 가능성"},
+  {q:"C1", effects:["export","sales"], msg:"필요한 인증·규격(C1)이 정리되지 않아, 수출·판로 진입이 막히고 있을 가능성"},
+  {q:"F3", effects:["people","digital"], msg:"업무·의사결정이 대표에게 몰려 있어(F3), 인력 체계와 데이터 관리가 자리 잡기 어려울 가능성"},
+  {q:"I1", effects:["bm","finance"], msg:"손익을 정기적으로 보지 않아(I1), 가격·수익 구조와 자금 판단의 근거가 부족할 가능성"},
+  {q:"D1", effects:["sales","marketing"], msg:"고객·거래 데이터가 흩어져 있어(D1), 재구매·마케팅 성과를 관리하기 어려울 가능성"},
+  {q:"B2", effects:["finance"], msg:"가격·수익 구조(B2)가 정리되지 않아, 외부 자금 심사에서 설명 근거가 약할 가능성"},
+  {q:"C2", effects:["sales"], msg:"품질 점검 기록(C2)이 없어, 재구매·이탈 관리가 흔들릴 가능성"}
+];
+/* '정례화' 이상으로 답한 문항 — 상담 때 실제 자료로 확인할 목록(사용자 입력은 늘리지 않는다) */
+function proofQuestions(sc){
+  return AREA_KEYS.flatMap(a=>(sc.detail[a]||[]).filter(r=>typeof r.v==="number" && r.v>=2).map(r=>({id:r.q.id, t:r.q.t, v:r.v})));
+}
+function rootCauses(d, sc){
+  const asked = new Set(askedQuestions(d.depth, d.stage).map(q=>q.id)), ans=d.ans||{};
+  const out=[];
+  CAUSE_LINKS.forEach(c=>{
+    const v=ans[c.q]; if(!asked.has(c.q) || typeof v!=="number" || v>1) return;
+    const cause=Q_BY_ID[c.q].area;
+    const hit=c.effects.filter(a=>a!==cause && sc.status[a]==="ok" && sc.gap[a]!=null && sc.gap[a]<0);
+    if(!hit.length) return;
+    out.push({q:c.q, cause, effects:hit, msg:c.msg, weight:hit.reduce((t,a)=>t-sc.gap[a],0)});
+  });
+  out.sort((x,y)=>y.weight-x.weight);
+  const seen=new Set(); return out.filter(x=>!seen.has(x.cause) && seen.add(x.cause)).slice(0, RULES.maxCauses);
+}
+
 /* ---------- 6. 우선순위 (공개 산식) ----------
    영역 우선도 = max(0, 기대수준 − 점수) × 적합도(업종×단계) + 고민 가점 15
    활동 우선도 = 영역 우선도 + (100 − 연결 문항 점수) × 0.15 × 적합도 + 단계 핵심영역 8 × 적합도
@@ -2302,7 +2691,8 @@ function areaPriority(d, sc, a){
   const P = RULES.priority, cb = con ? P.concern : 0;
   if(sc.areaScore[a]==null) return {p: sc.status[a]==="na"?0:(P.unknownArea*rel + cb), rel, con, gap:null};
   const g = sc.gap[a];
-  return {p: Math.max(0,-g)*rel + cb, rel, con, gap:g};
+  const rc = rootCauses(d, sc).some(x=>x.cause===a) ? P.rootCause : 0;   // 다른 영역 병목의 원인으로 보이는 영역은 먼저
+  return {p: Math.max(0,-g)*rel + cb + rc, rel, con, gap:g, rootCause:!!rc};
 }
 function strengthsWeak(sc, d){
   const arr = AREA_KEYS.filter(a=>sc.areaScore[a]!=null).map(a=>{
@@ -2332,12 +2722,21 @@ function areaComment(a, s, e, isStrong){
     cert:["인증·품질 기반이 있어 거래·입찰 신뢰도가 높습니다.","업종 인증·품질 기록이 약해 우선 검토가 필요합니다."],
     finance:["손익·자금 관리 체계가 잡혀 성장 자금 조달에 유리합니다.","월별 손익·자금계획부터 잡아야 자금 조달 시점을 놓치지 않습니다."],
     export:["수출 기반이 형성돼 글로벌 확장을 노릴 수 있습니다.","수출 준비도가 낮아 HS코드·바이어 발굴부터 검토하세요."],
-    digital:["데이터·시스템 활용도가 높아 자동화로 효율을 높이기 좋습니다.","데이터가 개인 파일에 흩어져 있어 공유·시스템화가 필요합니다."]
+    digital:["데이터·시스템 활용도가 높아 자동화로 효율을 높이기 좋습니다.","데이터가 개인 파일에 흩어져 있어 공유·시스템화가 필요합니다."],
+    people:["채용·노무·평가 기준이 잡혀 있어 인원이 늘어도 같은 방식으로 운영할 수 있습니다.","채용 기준·노무 기본·평가 원칙이 약해 인력 이탈과 노무 분쟁에 대비가 필요합니다."]
   };
   const txt = (tips[a]||["",""])[isStrong?0:1];
   return {txt, tag:`기대 ${e}점 대비 ${gapTxt(s-e)}`};
 }
 
+/* 직원 관련 과제 조건 — 인원은 점수·기대수준에 넣지 않고, 해당 없는 과제를 거르는 데만 쓴다 */
+function staffOk(d, a){
+  const ans=d.ans||{}, P=RULES.people, asked=new Set(askedQuestions(d.depth, d.stage).map(q=>q.id));
+  const naStaff = ["H2","H3"].some(id=>asked.has(id) && ans[id]==="na");   // 간이 진단으로 바꿨을 때 남아 있는 표준 응답은 보지 않음
+  if(a.needsStaff && (d.emp===P.soloEmp || naStaff)) return false;
+  if(a.emp && !a.emp.includes(d.emp)) return false;
+  return true;
+}
 /* ---------- 7. 추천활동 선정 (응답 근거 연결) ---------- */
 function pickActivities(d, sc){
   const st = d.stage;
@@ -2345,7 +2744,7 @@ function pickActivities(d, sc){
   const ans = d.ans||{};
   const prep = new Set(d.prep||[]);
   const concernAreas = (d.concern||[]).map(c=>CONCERN_AREA[c]).filter(Boolean);
-  const asked = new Set(askedQuestions(d.depth).map(q=>q.id));
+  const asked = new Set(askedQuestions(d.depth, d.stage).map(q=>q.id));
   const qScoreOf = ids=>{
     const vs=(ids||[]).filter(id=>asked.has(id) && typeof ans[id]==="number").map(id=>LV_SCORE[ans[id]]);
     return vs.length? Math.round(vs.reduce((s,x)=>s+x,0)/vs.length) : null;
@@ -2354,9 +2753,13 @@ function pickActivities(d, sc){
   const cand = [];
   LIB.forEach(a=>{
     if(a.ind && !a.ind.includes(d.industry)) return;
+    if(a.notInd && a.notInd.includes(d.industry)) return;
     if(a.stages && !a.stages.includes(st)) return;
     if(sc.status[a.area]==="na") return;                              // 해당 없음 영역(예: 내수 전용 → 수출)
     if(a.needsDev && ans.R3==="na") return;                           // '제품·기술 개발이 필요 없는 사업'이면 개발 체계 과제 제외
+    if(!staffOk(d, a)) return;
+    const linked=(a.q||[]).filter(id=>asked.has(id)); if(linked.length && linked.every(id=>ans[id]==="na")) return;   // 연결 문항이 모두 '해당 없음'(예: 가맹점의 브랜드·상표)
+    if(a.cust && d.customer && !a.cust.includes(d.customer)) return;   // 주요 고객이 맞지 않는 과제(예: 일반소비자 대상 → 공공판로) 제외                                        // 직원 관련 과제: 대표 1인·인원 구간 조건(점수에는 인원 미사용)
     const rel = relevanceOf(d.industry, a.area, st);
     const con = concernAreas.includes(a.area);
     if(rel <= P.relExclude && !con) return;
@@ -2366,6 +2769,7 @@ function pickActivities(d, sc){
     const ap = areaPriority(d, sc, a.area);
     const areaSc = sc.areaScore[a.area];
     let p = ap.p + (100-(qs!=null?qs:(areaSc!=null?areaSc:50)))*P.gapToAct*rel + (focus.includes(a.area)?P.focus*rel:0);
+    if(a.legal && (qs==null || qs<P.halfCut)) p+=P.legal;              // 법정 의무 과제(근로계약·취업규칙)는 관련 응답이 정례화 미만이면 가점
     if(qs!=null && qs>=P.halfCut) p*=P.half;
     const g = sc.gap[a.area];
     let tag="plan";
@@ -2375,7 +2779,7 @@ function pickActivities(d, sc){
     const reasons=[];
     if(areaSc!=null) reasons.push(`${AREA[a.area].short} ${areaSc}점 · 단계 기대 ${sc.expected[a.area]}점(${gapTxt(g)})`);
     else reasons.push(`${AREA[a.area].short} 응답 없음 — 현황 확인 필요`);
-    (a.q||[]).forEach(id=>{ if(asked.has(id)){ const v=ans[id]; const q=Q_BY_ID[id];
+    (a.q||[]).forEach(id=>{ if(asked.has(id)){ const v=ans[id]; const q=qView(Q_BY_ID[id], d);
       reasons.push(`${id} ${q.t.replace(/\?$/,"")} → ${typeof v==="number"?LV_NM[v]+" 단계":"모름"}`); } });
     if(con) reasons.push("가장 큰 고민으로 선택한 영역");
     if(focus.includes(a.area)) reasons.push(`${STAGE[st].nm} 핵심 영역`);
@@ -2387,7 +2791,7 @@ function pickActivities(d, sc){
     const KEYS=["pre","y1","y13","y35","y57","y7"]; const nx=KEYS[Math.min(5,KEYS.indexOf(st)+1)];
     const have=new Set(cand.map(c=>c.id));
     const extra=(filterFn, reason, base)=>LIB.forEach(a=>{
-      if(have.has(a.id) || (a.ind && !a.ind.includes(d.industry)) || sc.status[a.area]==="na" || (a.own && prep.has(a.own)) || (a.needsDev && ans.R3==="na")) return;
+      if(have.has(a.id) || (a.ind && !a.ind.includes(d.industry)) || (a.notInd && a.notInd.includes(d.industry)) || sc.status[a.area]==="na" || (a.own && prep.has(a.own)) || (a.needsDev && ans.R3==="na") || !staffOk(d, a) || (a.cust && d.customer && !a.cust.includes(d.customer))) return;
       const rel=relevanceOf(d.industry, a.area, st); if(rel<=P.relExclude || !filterFn(a)) return;
       have.add(a.id);
       cand.push({...a, _p:base*rel, _tag:"plan", _areaSc:sc.areaScore[a.area], _qSc:qScoreOf(a.q), _rel:rel,
@@ -2415,17 +2819,19 @@ function pickActivities(d, sc){
   return out;
 }
 
-/* ---------- 8. 90일 / 12개월 / KPI ---------- */
+/* ---------- 8. 실행계획(RULES.plan.cycleDays) / 12개월 / KPI ---------- */
+function planPhaseDays(){ const c=RULES.plan.cycleDays, t=Math.round(c/3); return [t, 2*t, c]; }
 function plan90(acts){
   const sorted = [...acts];                       // pickActivities가 정한 실행 순서 그대로
   const item = a=>({t:a.title, sub:`산출물: ${(ACT_METRIC[a.id]||{target:a.kpi}).target}`});
-  const ph = [sorted.slice(0,2).map(item), sorted.slice(2,4).map(item), sorted.slice(4,6).map(item)];
+  const k = RULES.plan.perPhase, [d1,d2,d3] = planPhaseDays();
+  const ph = [sorted.slice(0,k).map(item), sorted.slice(k,2*k).map(item), sorted.slice(2*k,3*k).map(item)];
   ph[2].push({t:"같은 문항으로 중간 재진단 · KPI 기록 점검", sub:"산출물: 영역별 점수 변화표(재진단 비교)"});
   const aux = [{t:"현황 자료·서류 정비",sub:"산출물: 기본 서류 목록"},{t:"1순위 활동 실행·중간 점검",sub:"산출물: 진척 기록"}];
   return [
-    {d:"0~30일",t:"착수·기반 정비",items: ph[0].length?ph[0]:[aux[0]]},
-    {d:"31~60일",t:"핵심활동 실행",items: ph[1].length?ph[1]:[aux[1]]},
-    {d:"61~90일",t:"확장·성과 점검",items: ph[2]}
+    {d:`0~${d1}일`,t:"착수·기반 정비",items: ph[0].length?ph[0]:[aux[0]]},
+    {d:`${d1+1}~${d2}일`,t:"핵심활동 실행",items: ph[1].length?ph[1]:[aux[1]]},
+    {d:`${d2+1}~${d3}일`,t:"확장·성과 점검",items: ph[2]}
   ];
 }
 function roadmap(d, sc, acts, sw){
@@ -2441,7 +2847,7 @@ function roadmap(d, sc, acts, sw){
     {q:"Q1",span:"1~3개월",theme:"정비",sub:A?`${A.nm} 병목 해소`:"현황 점검과 기반 정리",
      items:[line(A,"기본 서류·데이터 정비"), A&&A.acts[1]?A.acts[1]:"모름 응답 문항 현황 확인", "KPI 기준선(현재값) 측정"]},
     {q:"Q2",span:"4~6개월",theme:"실행",sub:B?`${B.nm} 보강`:"핵심활동 본격 착수",
-     items:[line(B,"90일 실행계획 2차"), B&&B.acts[1]?B.acts[1]:"90일 실행계획 결과 점검", "중간 재진단(같은 문항)"]},
+     items:[line(B,`${RULES.plan.cycleDays}일 실행계획 2차`), B&&B.acts[1]?B.acts[1]:`${RULES.plan.cycleDays}일 실행계획 결과 점검`, "중간 재진단(같은 문항)"]},
     {q:"Q3",span:"7~9개월",theme:"확장",sub:C?`${C.nm} 확장·외부자원`:"외부자원·채널 확장",
      items:[line(C,"채널·고객 다변화"), pc?`${SRC[pc.src].s}: ${pc.use}`:"외부자원(지원·판로) 검토", "성과 지표 2분기 추이 점검"]},
     {q:"Q4",span:"10~12개월",theme:"고도화",sub:"재진단과 차년도 계획",
@@ -2465,35 +2871,40 @@ const KPI_LIB = {
     {name:"월 고객 문의",area:"marketing",unit:"건",g3:"기준선 측정",g12:"기준선 ×2",how:"문의 채널 합산",eg:"예: 5건",cyc:"월간",basis:"기준선 대비"},
     {name:"월 신규고객",area:"sales",unit:"명",g3:"기준선 측정",g12:"기준선 ×2",how:"신규 거래처 수",eg:"예: 1명",cyc:"월간",basis:"기준선 대비"},
     {name:"온라인 채널 구축",area:"marketing",unit:"개",g3:"홈페이지+1",g12:"3개 채널",how:"운영 채널 수",eg:"예: 0개",cyc:"분기",basis:"실무 권장"},
-    {name:"기본서류 준비율",area:"foundation",unit:"%",g3:"70%",g12:"100%",how:"표준서류 보유율",eg:"예: 50%",cyc:"분기",basis:"실무 권장"}
+    {name:"기본서류 준비율",area:"foundation",unit:"%",g3:"70%",g12:"100%",how:"표준서류 보유율",eg:"예: 50%",cyc:"분기",basis:"실무 권장"},
+    {name:"서면 근로계약·임금명세서 교부율",area:"people",staff:true,unit:"%",g3:"100%",g12:"100% 유지",how:"교부 직원 수/전체 직원 수",eg:"예: 50%",cyc:"분기",basis:"법정 의무"}
   ],
   y13:[
     {name:"월 매출 성장률",area:"sales",unit:"%",g3:"기준선 측정",g12:"전년 동기 대비 개선",how:"(당월−전년 동월)/전년 동월",eg:"예: +2%",cyc:"월간",basis:"기준선 대비"},
     {name:"반복구매율",area:"sales",unit:"%",g3:"기준선 측정",g12:"기준선 +10%p",how:"재구매 고객/전체 고객",eg:"예: 10%",cyc:"분기",basis:"기준선 대비"},
     {name:"채널별 문의→계약 전환율",area:"sales",unit:"%",g3:"채널별 측정 시작",g12:"기준선 +5%p",how:"계약 건수/문의 건수",eg:"예: 측정 전",cyc:"월간",basis:"기준선 대비"},
     {name:"지식재산·인증 검토",area:"cert",unit:"건",g3:"2건+",g12:"4건+",how:"출원·신청 건수",eg:"예: 0건",cyc:"분기",basis:"실무 권장"},
-    {name:"정부지원·제안 신청",area:"finance",unit:"건",g3:"2건+",g12:"6건+",how:"신청 건수",eg:"예: 1건",cyc:"분기",basis:"실무 권장"}
+    {name:"정부지원·제안 신청",area:"finance",unit:"건",g3:"2건+",g12:"6건+",how:"신청 건수",eg:"예: 1건",cyc:"분기",basis:"실무 권장"},
+    {name:"수습 기간 내 이탈률",area:"people",staff:true,unit:"%",g3:"기준선 측정",g12:"기준선 대비 감소",how:"수습 중 퇴사자/신규 입사자",eg:"예: 측정 전",cyc:"분기",basis:"기준선 대비"}
   ],
   y35:[
     {name:"연 매출 성장률",area:"sales",unit:"%",g3:"기준선 측정",g12:"전년 대비 개선",how:"(당기−전기)/전기",eg:"예: +5%",cyc:"분기",basis:"기준선 대비"},
     {name:"영업이익률",area:"finance",unit:"%",g3:"월별 측정",g12:"전년 대비 +2%p",how:"영업이익/매출",eg:"예: 5%",cyc:"분기",basis:"기준선 대비"},
     {name:"정책자금·보증 검토",area:"finance",unit:"건",g3:"2건+",g12:"4건+",how:"검토·신청 건수",eg:"예: 0건",cyc:"분기",basis:"실무 권장"},
     {name:"R&D 과제 신청",area:"rnd",unit:"건",g3:"1건+",g12:"3건+",how:"과제 신청 수",eg:"예: 0건",cyc:"반기",basis:"실무 권장"},
-    {name:"신규 채널 매출 비중",area:"sales",unit:"%",g3:"기준선 측정",g12:"기준선 +10%p",how:"신규채널/총매출",eg:"예: 5%",cyc:"분기",basis:"기준선 대비"}
+    {name:"신규 채널 매출 비중",area:"sales",unit:"%",g3:"기준선 측정",g12:"기준선 +10%p",how:"신규채널/총매출",eg:"예: 5%",cyc:"분기",basis:"기준선 대비"},
+    {name:"핵심인력 이직률",area:"people",staff:true,unit:"%",g3:"기준선 측정",g12:"기준선 대비 감소",how:"핵심인력 퇴사자/핵심인력 수(연환산)",eg:"예: 측정 전",cyc:"분기",basis:"기준선 대비"}
   ],
   y57:[
     {name:"수출 매출 비중",area:"export",unit:"%",g3:"기준선 측정",g12:"기준선 +5%p",how:"수출액/총매출",eg:"예: 0%",cyc:"분기",basis:"기준선 대비"},
     {name:"생산성 개선율",area:"digital",unit:"%",g3:"기준선 측정",g12:"기준선 대비 +10%",how:"산출/투입 비교",eg:"예: 측정 전",cyc:"분기",basis:"기준선 대비"},
     {name:"고객 유지율",area:"sales",unit:"%",g3:"기준선 측정",g12:"기준선 +5%p",how:"유지고객/전체",eg:"예: 70%",cyc:"분기",basis:"기준선 대비"},
     {name:"영업이익률",area:"finance",unit:"%",g3:"월별 측정",g12:"전년 대비 +2%p",how:"영업이익/매출",eg:"예: 5%",cyc:"분기",basis:"기준선 대비"},
-    {name:"신제품·서비스 출시",area:"rnd",unit:"건",g3:"1건+",g12:"3건+",how:"출시 건수",eg:"예: 0건",cyc:"반기",basis:"실무 권장"}
+    {name:"신제품·서비스 출시",area:"rnd",unit:"건",g3:"1건+",g12:"3건+",how:"출시 건수",eg:"예: 0건",cyc:"반기",basis:"실무 권장"},
+    {name:"핵심인력 이직률",area:"people",staff:true,unit:"%",g3:"기준선 측정",g12:"기준선 대비 감소",how:"핵심인력 퇴사자/핵심인력 수(연환산)",eg:"예: 측정 전",cyc:"분기",basis:"기준선 대비"}
   ],
   y7:[
     {name:"신규사업 매출 비중",area:"bm",unit:"%",g3:"기준선 측정",g12:"기준선 +5%p",how:"신규사업/총매출",eg:"예: 3%",cyc:"분기",basis:"기준선 대비"},
     {name:"사업부별 영업이익",area:"finance",unit:"",g3:"사업부별 측정",g12:"적자 사업부 개선안 실행",how:"부서별 손익",eg:"예: 일부 적자",cyc:"분기",basis:"실무 권장"},
     {name:"업무 자동화율",area:"digital",unit:"%",g3:"자동화 후보 목록화",g12:"기준선 +20%p",how:"자동화 업무 비율",eg:"예: 20%",cyc:"분기",basis:"기준선 대비"},
     {name:"고객생애가치(LTV)",area:"sales",unit:"",g3:"기준선 측정",g12:"기준선 +20%",how:"평균 거래액×거래기간",eg:"예: 미측정",cyc:"반기",basis:"기준선 대비"},
-    {name:"해외매출 비중",area:"export",unit:"%",g3:"기준선 측정",g12:"기준선 +5%p",how:"해외/총매출",eg:"예: 0%",cyc:"분기",basis:"기준선 대비"}
+    {name:"해외매출 비중",area:"export",unit:"%",g3:"기준선 측정",g12:"기준선 +5%p",how:"해외/총매출",eg:"예: 0%",cyc:"분기",basis:"기준선 대비"},
+    {name:"핵심인력 이직률",area:"people",staff:true,unit:"%",g3:"기준선 측정",g12:"기준선 대비 감소",how:"핵심인력 퇴사자/핵심인력 수(연환산)",eg:"예: 측정 전",cyc:"분기",basis:"기준선 대비"}
   ]
 };
 /* KPI: 컨설턴트 선택이 있으면 그대로, 없으면 단계 표준 KPI를 병목 영역 순으로 정렬 */
@@ -2502,7 +2913,7 @@ function kpiBoard(d, sc){
   const sw = strengthsWeak(sc, d);
   const rank = {}; (sw.weak.length?sw.weak:sw.weakAll).forEach((x,i)=>{ rank[x.a]=i; });
   const lib = [...(KPI_LIB[d.stage]||KPI_LIB.y13)]
-    .filter(k=>sc.status[k.area]!=="na")
+    .filter(k=>sc.status[k.area]!=="na" && !(k.staff && !staffOk(d, {needsStaff:true})))
     .sort((x,y)=>(rank[x.area]??9)-(rank[y.area]??9));
   const libByName = {}; (KPI_LIB[d.stage]||[]).forEach(k=>{ libByName[k.name]=k; });
   const kpiData = (memo.edited && Array.isArray(memo.kpiData)) ? memo.kpiData : null;   // 기본 체크만 두고 넘긴 경우 = 표준 KPI
@@ -2519,7 +2930,7 @@ function kpiBoard(d, sc){
       else out.push({name:item.name, cur: hasReal? item.cur : "현재값 미입력", isReal:hasReal, g3:m3, g3Real:m3Real, g6:m6, g6Real:m6Real, g12:"상담 시 협의", how:"내부 데이터·기록", cyc:"분기", basis:"컨설턴트", custom:true});
       used.add(item.name);
     });
-    lib.forEach(k=>{ if(out.length<6 && !used.has(k.name)) out.push({...std(k), ref:true}); });
+    lib.forEach(k=>{ if(out.length<RULES.input.maxCustom && !used.has(k.name)) out.push({...std(k), ref:true}); });
     return out;
   }
   return lib.map(std);
@@ -2611,10 +3022,10 @@ function buildDiagnosisData(d, isSample){
   const profile = {
     name:      d.name || "우리 회사",
     biztype:   d.biztype || "",
-    depth:     d.depth||"standard", depthNm: `${d.depth==="quick"?"간이":"표준"} 진단(${askedQuestions(d.depth).length}문항)`,
+    depth:     d.depth||"standard", depthNm: `${d.depth==="quick"?"간이":"표준"} 진단(${askedQuestions(d.depth, d.stage).length}문항)`,
     stage:     d.stage,      stageNm:   STAGE[d.stage] ? STAGE[d.stage].nm : "-",
     ctype:     d.ctype,      ctypeNm:   nmOf(OPT.ctype, d.ctype),
-    industry:  d.industry,   industryNm:nmOf(OPT.industry, d.industry),
+    industry:  d.industry,   industryNm:nmOf(OPT.industry, d.industry), form:formOf(d), formNm:formNm(d),
     revenue:   d.revenue,    revenueNm: nmOf(OPT.revenue, d.revenue),
     emp:       d.emp,        empNm:     nmOf(OPT.emp, d.emp),
     customer:  d.customer,   customerNm:nmOf(OPT.customer, d.customer),
@@ -2625,7 +3036,7 @@ function buildDiagnosisData(d, isSample){
   const areas = AREA_KEYS.map(a=>({ key:a, name:AREA[a].short, fullName:AREA[a].nm,
     score:sc.areaScore[a], expected:sc.expected[a], gap:sc.gap[a], status:sc.status[a] }));
   const bottleneckSrc = sw.weak.length ? sw.weak : [];
-  return {
+  const diag = {
     meta:{ version:APP_VERSION, generatedAt:new Date().toISOString(), isSample:!!isSample },
     profile,
     score:{ total:sc.total, expected:sc.expTotal, band:band.nm, bandKey:band.key, bandDesc:band.desc,
@@ -2638,8 +3049,13 @@ function buildDiagnosisData(d, isSample){
                 timing:a._tag, areaScore:a._areaSc, priority:Math.round(a._p), why:a.why, kpi:a.kpi, reasons:a._reasons })),
     plan90:  p90, roadmap: road, kpis,
     consultantMemo: d.memo || null,
+    causes: rootCauses(d, sc).map(c=>({q:c.q, cause:c.cause, effects:c.effects, msg:c.msg})),
+    tracks: [],
+    proof: proofQuestions(sc),
     _internal:{ sc, band, acts, sw, p90, road, kpis }
   };
+  diag.tracks = recommendTracks(d, sc, sw, rootCauses(d, sc), hrDeepNeeded(diag)?["L1"]:[]);   // HR 안내가 이미 있으면 L1은 중복 안내하지 않음
+  return diag;
 }
 
 /* 규칙 기반 서술 요약 — 점수·갭·병목에서 결정론적으로 생성(같은 입력 = 같은 문장) */
@@ -2663,7 +3079,7 @@ function buildDiagnosisNarrative(diag){
     + `${strongTxt}, ${botTxt}. ${confTxt}`;
   const first = diag.activities[0];
   const para2 = first
-    ? `우선 착수할 활동은 '${first.title}'(${first.areaName})입니다. ${first.why} 90일 동안 착수→실행→점검 순으로 진행하고, 12개월에 걸쳐 ${diag.roadmap.map(r=>r.theme).join("→")} 흐름으로 확장한 뒤 같은 문항으로 재진단해 변화를 확인하는 것을 권장합니다.`
+    ? `우선 착수할 활동은 '${first.title}'(${first.areaName})입니다. ${first.why} ${RULES.plan.cycleDays}일 동안 착수→실행→점검 순으로 진행하고, 12개월에 걸쳐 ${diag.roadmap.map(r=>r.theme).join("→")} 흐름으로 확장한 뒤 같은 문항으로 재진단해 변화를 확인하는 것을 권장합니다.`
     : "";
   const b0 = diag.bottlenecks[0];
   const core = b0 ? (b0.gap<0
@@ -2690,12 +3106,12 @@ function buildCTA(diag){
       + "무엇을 먼저, 어떤 순서로 실행할지 중기부 인증 상담회사가 함께 정리해 드립니다.";
   } else {
     headline = "이 결과, 실행 계획으로 바꾸고 싶다면";
-    body = `${p.stageNm} 단계에 맞는 우선순위와 90일 실행 계획을 전문가와 함께 구체화할 수 있습니다.`;
+    body = `${p.stageNm} 단계에 맞는 우선순위와 ${RULES.plan.cycleDays}일 실행 계획을 전문가와 함께 구체화할 수 있습니다.`;
   }
   const benefits = [
     `${topBot?topBot.name+" 등 ":""}우선 과제의 구체적 실행 순서`,
     "우리 기업에 맞는 정부지원사업·인증 방향 검토",
-    expertActs.length? `전문가 검토가 필요한 ${expertActs.length}개 과제 상담` : "90일 실행계획 점검"
+    expertActs.length? `전문가 검토가 필요한 ${expertActs.length}개 과제 상담` : `${RULES.plan.cycleDays}일 실행계획 점검`
   ];
   return {headline, body, benefits, hasExpert:expertActs.length};
 }
@@ -2705,6 +3121,7 @@ function renderResult(d, isSample, baseline){
   const {sc, band, acts, sw, p90, road, kpis} = diag._internal;
   const narrative = buildDiagnosisNarrative(diag);
   const cta = buildCTA(diag);
+  const causes = diag.causes;
   const stageNm = diag.profile.stageNm, indNm = diag.profile.industryNm, ctypeNm = diag.profile.ctypeNm;
   const revNm = diag.profile.revenueNm, empNm = diag.profile.empNm, custNm = diag.profile.customerNm;
   const concernNms = diag.profile.concernNms.join(", ")||"-";
@@ -2766,7 +3183,7 @@ function renderResult(d, isSample, baseline){
       <div class="docs"><b>준비서류</b> · ${esc(a.docs)}</div>
       <div class="caution">${esc(a.caution)}</div>
       ${srcChips(a.src)}
-      ${a.expert?`<a class="expert expert-link no-print" href="${telHref()}" onclick="try{GAN._track&&GAN._track('cta_expert')}catch(e){}">👤 전문가 검토 권장 · 상담 문의 →</a><div class="expert print-only">👤 전문가 검토 권장</div>`:""}
+      ${a.expert?`<div class="expert">👤 전문가 검토 권장 — 아래 '결과 해석 상담'에서 함께 봐요</div>`:""}
     </div>`;}).join("");
 
   // 우선순위 매트릭스: y=우선도 순위, x=실행 용이성(연결 문항의 현재 수준)
@@ -2813,6 +3230,16 @@ function renderResult(d, isSample, baseline){
 
   // 응답 점검
   const flagList = conf.flags.map(f=>`<li><b>${esc(f.q)}</b> ${esc(f.msg)}</li>`).join("");
+  // 노무 법정 의무 알림(점수·신뢰도에 넣지 않음) — 상시 10명 이상인데 노무 기본(H2)이 낮은 경우
+  const h2 = (sc.detail.people||[]).find(r=>r.q.id==="H2");          // 이번 진단 깊이에서 실제로 물은 응답만(간이로 바꾼 뒤 남은 표준 응답 제외)
+  const legalNote = (RULES.people.bylawEmp.includes(d.emp) && h2 && typeof h2.v==="number" && h2.v<=2)
+    ? `<li><b>H2</b> 직원 수를 상시 ${RULES.people.bylawMin}명 이상 구간으로 골랐습니다. 상시 ${RULES.people.bylawMin}명 이상 사업장은 취업규칙 작성·신고 의무가 있으니(근로기준법 제93조) 현황을 확인하세요.</li>` : "";
+  // 조직·인력 심화 진단 안내 — 링크·입력값 전달 없이 문구로만(외부 도구 연결 금지 원칙 유지)
+  const pg = sc.gap.people, pCon = (d.concern||[]).includes("org");
+  const hrGuide = hrDeepNeeded(diag) ? `<div class="hr-guide">
+      <b>조직·인력 심화 진단 안내</b>
+      <p>조직·인력 ${sc.areaScore.people==null?"응답 없음":sc.areaScore.people+"점"} · 단계 기대 ${sc.expected.people}점(${gapTxt(pg)})${pCon?" · 가장 큰 고민으로 선택":""}. 이 진단은 조직·인력의 병목 여부만 ${QUESTIONS.filter(q=>q.area==="people").length}문항으로 걸러냅니다. 원인(조직 상태·인사 제도·노무)을 확정하려면 상담 때 <b>HR 심화 진단(약 ${RULES.people.deepMin})</b>을 요청하세요. 이 화면은 다른 진단으로 연결하거나 입력값을 보내지 않습니다.</p>
+    </div>` : "";
   const unkList = AREA_KEYS.flatMap(a=>sc.detail[a].filter(x=>x.v==="u").map(x=>x.q.id)).join(", ");
 
   // 재진단 비교
@@ -2885,6 +3312,7 @@ function renderResult(d, isSample, baseline){
     <h3><span class="ix">1</span>핵심 요약 (Executive Summary)</h3>
     <p class="sub">지금 가장 먼저 봐야 할 것들을 한 페이지로 정리했습니다.</p>
     <div class="core-line"><span>핵심 문제</span><b>${esc(narrative.core)}</b></div>
+    ${causes.length?`<div class="cause-box"><b>왜 막히는지 — 응답으로 본 원인(추정)</b><ul>${causes.map(c=>`<li>${esc(c.msg)} <span style="color:var(--muted)">(영향: ${c.effects.map(a=>esc(AREA[a].short)).join(", ")})</span></li>`).join("")}</ul><small>응답을 조합해 추정한 원인이에요(가설). 실제 원인과 해결 순서는 상담에서 함께 확인해요.</small></div>`:""}
     <div class="ai-summary">
       <div class="ai-sum-lab">진단 요약 <span class="ai-sum-src">규칙 기반 자동 생성</span></div>
       ${narrative.paragraphs.map(t=>`<p>${esc(t)}</p>`).join("")}
@@ -2894,7 +3322,7 @@ function renderResult(d, isSample, baseline){
         ${bottleneck.length?bottleneck.map((b,i)=>`<li><span class="n">${i+1}</span><div>${esc(AREA[b.a].nm)} <b style="color:var(--bad)">${b.s}점</b> <span style="font-size:11.5px;color:var(--muted)">· 기대 ${b.e}점 (${gapTxt(b.gap)})</span></div></li>`).join(""):`<li><span class="n">✓</span><div>기대수준에 못 미치는 영역이 없습니다.</div></li>`}
         ${sw.nodata.length?`<li><span class="n">?</span><div>응답 없음: ${sw.nodata.map(a=>esc(AREA[a].short)).join("·")} — 현황 확인 필요</div></li>`:""}
       </ol></div>
-      <div class="col priority"><h4><span class="pl"></span>90일 우선과제</h4><ol>
+      <div class="col priority"><h4><span class="pl"></span>${RULES.plan.cycleDays}일 우선과제</h4><ol>
         ${acts.slice(0,5).map((a,i)=>`<li><span class="n">${i+1}</span><div>${esc(a.title)} <span style="font-size:11.5px;color:var(--muted)">· ${tagTxt[a._tag]}</span></div></li>`).join("")}
       </ol></div>
       <div class="col kpi5"><h4><span class="pl"></span>12개월 핵심 KPI</h4><ol>
@@ -2903,7 +3331,7 @@ function renderResult(d, isSample, baseline){
       <div class="col info"><h4><span class="pl"></span>기업 기본정보</h4>
         <div class="info-table">
           <div class="k">기업명</div><div class="v">${esc(d.name||"-")}</div>
-          <div class="k">업종/업태</div><div class="v">${esc(indNm)}${d.biztype?" · "+esc(d.biztype):""}</div>
+          <div class="k">업종/업태</div><div class="v">${esc(indNm)}${formNm(d)?" · "+esc(formNm(d)):""}${d.biztype?" · "+esc(d.biztype):""}</div>
           <div class="k">창업연차</div><div class="v">${esc(stageNm)}</div>
           <div class="k">기업유형</div><div class="v">${esc(ctypeNm)}</div>
           <div class="k">매출구간</div><div class="v">${esc(revNm)}</div>
@@ -2997,8 +3425,8 @@ function renderResult(d, isSample, baseline){
   </div>
 
   <div class="r-sec pbreak">
-    <h3><span class="ix">6</span>90일 실행계획</h3>
-    <p class="sub">우선도 순으로 30·60·90일에 두 과제씩 배치하고, 90일 차에 같은 문항으로 중간 재진단합니다.</p>
+    <h3><span class="ix">6</span>${RULES.plan.cycleDays}일 실행계획</h3>
+    <p class="sub">우선도 순으로 ${planPhaseDays().join("·")}일에 ${RULES.plan.perPhase}개 과제씩 배치하고, ${RULES.plan.cycleDays}일 차에 같은 문항으로 중간 재진단합니다.</p>
     <div class="plan90">${phases}</div>
   </div>
 
@@ -3010,7 +3438,7 @@ function renderResult(d, isSample, baseline){
 
   <div class="r-sec pbreak pb-before">
     <h3><span class="ix">8</span>KPI 대시보드</h3>
-    <p class="sub">병목 영역 지표를 앞에 두었습니다. '현재값'은 예시이며 STEP 5에서 실제 수치를 넣으면 <b style="color:#0d9b82">초록색 실제값</b>으로 바뀝니다. 목표 근거: <b>실무 권장</b>(활동량, BECONIC 실무기준 — 통계 아님) · <b>기준선 대비</b>(비율 지표는 자기 현재값과 비교). <b style="color:var(--blue)">'제시'</b>는 컨설턴트가 정한 목표입니다.</p>
+    <p class="sub">병목 영역 지표를 앞에 두었습니다. '현재값'은 예시이며 STEP 5에서 실제 수치를 넣으면 <b style="color:#0d9b82">초록색 실제값</b>으로 바뀝니다. 목표 근거: <b>실무 권장</b>(활동량, BECONIC 실무기준 — 통계 아님) · <b>기준선 대비</b>(비율 지표는 자기 현재값과 비교) · <b>법정 의무</b>(근로기준법상 교부 의무). <b style="color:var(--blue)">'제시'</b>는 컨설턴트가 정한 목표입니다.</p>
     <table class="kpi-table"><thead><tr>
       <th>핵심 지표(KPI)</th><th>현재값</th><th>3개월 목표</th><th>6개월 목표</th><th>12개월 목표</th><th>측정방법(산식)</th><th>점검주기</th>
     </tr></thead><tbody>${kpiRows}</tbody></table>
@@ -3019,8 +3447,9 @@ function renderResult(d, isSample, baseline){
 
   <div class="r-sec pbreak pb-before">
     <h3><span class="ix">9</span>공공 지원과 함께 쓰기</h3>
-    <p class="sub">이 진단은 공공 무료 진단·지원사업을 대신하지 않습니다. <b>신청 전 준비도 점검</b>과 <b>이후 실행과제</b>로 함께 쓰세요. 지원 여부·요건은 각 기관의 최신 공고를 확인해야 합니다.</p>
+    <p class="sub">이 진단은 공공 진단·지원사업을 대신하지 않습니다. <b>신청 전 준비도 점검</b>과 <b>이후 실행과제</b>로 함께 쓰세요. 지원 여부·요건은 각 기관의 최신 공고를 확인해야 합니다.</p>
     ${pubRows?`<div class="pub"><div class="pub-row pub-h"><div>영역</div><div>공공 창구</div><div>이 진단과 함께 쓰는 법</div></div>${pubRows}</div>`:""}
+    ${hrGuide}
   </div>
 
   <div class="r-sec pbreak">
@@ -3029,6 +3458,9 @@ function renderResult(d, isSample, baseline){
       ${flagList || "<li>보유 현황과 성숙도 응답 사이에 불일치가 없습니다.</li>"}
       ${unkList?`<li>'모름' 문항: ${esc(unkList)} — 현황 확인 후 재응답하면 판정이 바뀔 수 있습니다.</li>`:""}
       ${conf.straight?"<li>모든 문항을 같은 단계로 응답했습니다. 문항별로 실제 행동을 다시 확인해 주세요.</li>":""}
+      ${legalNote}
+      ${diag.proof.length?`<li>정해서 하고 있다고 답한 문항 ${diag.proof.length}개(${esc(diag.proof.map(x=>x.id).join(", "))})는 양식·기록 같은 실제 자료로 확인하면 진단이 더 정확해져요.</li>`:""}
+      ${conf.fast?"<li>응답 속도가 매우 빨라 해석 강도를 낮췄습니다. 시간이 될 때 문항별로 다시 확인해 보세요.</li>":""}
     </ul></div>
     <div class="risk-box" style="margin-top:14px"><h4>⚠ 진단 활용 시 유의사항</h4><ul>
       <li>법률·세무·노무·인증·지원사업 관련 내용은 단정이 아니며, 적용 전 전문가 검토가 필요합니다.</li>
@@ -3046,13 +3478,13 @@ function renderResult(d, isSample, baseline){
       <div class="cbody">
         <p>이 도구는 공개된 규칙으로만 계산합니다(규칙 기반 진단). 같은 입력에는 항상 같은 결과가 나오며, 입력값은 서버로 전송되지 않습니다.</p>
         <h5>1) 성숙도 점수</h5>
-        ${AREA_KEYS.length}개 영역 × ${QUESTIONS.length/AREA_KEYS.length}문항(간이 진단은 영역별 1문항, 총 ${QUESTIONS.filter(q=>q.core).length}문항)에 대해 행동 기준 4단계로 응답합니다: ${LV_NM.map((n,i)=>`<code>${i} ${n}=${LV_SCORE[i]}</code>`).join(" · ")}. 영역점수 = 응답 문항 평균. <b>'모름'과 미응답은 0점이 아닌 결측</b>으로 계산에서 빼고 신뢰도에 반영하며, '해당 없음'(예: 내수 전용 사업의 수출)은 그 영역을 종합점수에서 제외합니다. <b>매출·인원·업력은 점수에 넣지 않습니다.</b>
+        ${AREA_KEYS.length}개 영역 × ${QUESTIONS.length/AREA_KEYS.length}문항(간이 진단은 영역별 1문항, 총 ${QUESTIONS.filter(q=>q.core).length}문항, 간이 문항은 창업 단계별로 선택)에 대해 최근 ${RULES.recallMonths}개월 동안의 행동 기준 ${LV_NM.length}단계로 응답합니다: ${LV_NM.map((n,i)=>`<code>${i} ${n}=${LV_SCORE[i]}</code>`).join(" · ")}. 영역점수 = 응답 문항 평균. <b>'모름'과 미응답은 0점이 아닌 결측</b>으로 계산에서 빼고 신뢰도에 반영하며, '해당 없음'(예: 내수 전용 사업의 수출)은 그 영역을 종합점수에서 제외합니다. <b>매출·인원·업력은 점수에 넣지 않습니다.</b>
         <h5>2) 종합점수</h5>
         영역점수 × 업종 가중치(기본 배점 ${AREA_KEYS.map(a=>`${AREA[a].short} ${BASE_W[a]}`).join("·")}에 업종 배수 적용, 합 100 — 현재 ${esc(indNm)}: ${AREA_KEYS.map(a=>`${AREA[a].short} <code>${sc.w[a]}</code>`).join(" · ")})의 가중평균. 점수가 없는 영역은 빼고 가중치를 재정규화합니다.
         <h5>3) 단계 기대수준</h5>
         기대수준 = 단계 기준값 × 업종 보정(업종 적합도 ${RULES.expect.indMin}~${RULES.expect.indMax} 범위), 상한 ${RULES.expect.cap}. 현재 ${esc(stageNm)} · ${esc(indNm)} 기준: ${AREA_KEYS.map(a=>`${AREA[a].short} <code>${sc.expected[a]}</code>`).join(" · ")}. 통계 평균이 아닌 BECONIC 실무 기준이며, 실사용 데이터가 쌓이면 보정합니다.
         <h5>4) 우선순위</h5>
-        영역 우선도 = max(0, 기대수준 − 점수) × 적합도(업종×단계) + 고민 선택 시 ${RULES.priority.concern}. 활동 우선도 = 영역 우선도 + (100 − 관련 문항 점수) × ${RULES.priority.gapToAct} × 적합도 + 단계 핵심영역 ${RULES.priority.focus} × 적합도. 관련 문항이 '체계화'면 제외, '정례화' 이상이면 ×${RULES.priority.half}, 이미 보유한 과제(보유 현황)는 제외합니다. 우선도 상위 ${RULES.priority.acts}개를 추천하고, '지금 착수'는 그중 상위 ${RULES.priority.maxNow}개까지 표시합니다. <b>고민은 점수를 깎지 않고 우선순위에만 반영</b>합니다(조직관리 → 기초·체계 영역).
+        영역 우선도 = max(0, 기대수준 − 점수) × 적합도(업종×단계) + 고민 선택 시 ${RULES.priority.concern} + 다른 영역 병목의 원인 가설로 연결된 영역 ${RULES.priority.rootCause}. 활동 우선도 = 영역 우선도 + (100 − 관련 문항 점수) × ${RULES.priority.gapToAct} × 적합도 + 단계 핵심영역 ${RULES.priority.focus} × 적합도 + 법정 의무 과제(근로계약·취업규칙, 관련 응답이 정례화 미만) ${RULES.priority.legal}. 관련 문항이 '체계화'면 제외, '정례화' 이상이면 ×${RULES.priority.half}, 이미 보유한 과제(보유 현황)는 제외합니다. 우선도 상위 ${RULES.priority.acts}개를 추천하고, '지금 착수'는 그중 상위 ${RULES.priority.maxNow}개까지 표시합니다. <b>고민은 점수를 깎지 않고 우선순위에만 반영</b>합니다(조직관리 → 기초·체계 영역).
         <h5>5) 진단 신뢰도 (점수와 분리)</h5>
         신뢰도 = 응답률(모름·미응답 제외) − 응답·보유현황 불일치 1건당 ${RULES.conf.flagPenalty}. 일률 응답은 최대 ${RULES.conf.straightCap}, 간이 진단은 최대 ${RULES.conf.quickCap}이며, 응답률 ${RULES.conf.minCoverage*100}% 미만이면 성숙도 구간을 판정하지 않습니다. ${RULES.conf.high} 이상 높음 · ${RULES.conf.mid} 이상 보통 · 그 미만 낮음. 보유 현황은 점수에 더하지 않고 이 교차 확인과 추천 제외에만 씁니다.
         <h5>6) 근거·출처 (${esc(LEGAL_BASIS_DATE)} 확인 기준)</h5>
@@ -3063,18 +3495,24 @@ function renderResult(d, isSample, baseline){
     </details>
   </div>
 
-  <div class="expert-cta no-print">
+  <div class="expert-cta no-print" id="consultBox">
     <div>
-      <h3>이 결과, 전문가와 함께 실행 계획으로</h3>
-      <p>진단 결과를 바탕으로 상담하면 다음을 함께 정리합니다. 중기부 인증 중소기업상담회사가 함께합니다.</p>
+      <h3>${RULES.consult.enabled?"결과 해석 상담":"이 결과, 전문가와 함께 실행 계획으로"}</h3>
+      <p>${RULES.consult.enabled
+        ? `담당 컨설턴트를 정해 <b>영업일 ${RULES.consult.replyDays}일 안에</b> 연락드려요. 상담은 <b>${RULES.consult.methods.join(" 또는 ")}</b>으로 진행해요.`
+        : "진단 결과를 바탕으로 상담하면 다음을 함께 정리합니다."} ${esc(COMPANY.certLabel)}가 함께합니다.</p>
       <ul class="cta-benefits">
         ${cta.benefits.map(b=>`<li>${esc(b)}</li>`).join("")}
+        ${diag.proof.length?`<li>정해서 하고 있다고 답한 ${diag.proof.length}개 문항을 실제 자료(양식·기록)로 함께 확인</li>`:""}
       </ul>
-      <p class="ph">전화 상담 · <b>${esc(COMPANY.tel)}</b> · 상담료 없이 방향 안내</p>
+      ${diag.tracks.length?`<div class="cta-tracks"><b>상담 때 함께 안내할 진단</b>
+        ${diag.tracks.map(t=>`<div class="ct"><span>${esc(t.id)} ${esc(t.nm)}${t.isNew?" <em>준비 중</em>":""}</span><small>${esc(t.desc)} · 관련: ${t.areas.slice(0,2).map(a=>esc(AREA[a].short)).join(", ")}</small></div>`).join("")}
+        <p class="ct-note">다른 진단은 입력 정보 보호를 위해 링크 없이 상담에서 연결해 드려요.</p></div>`:""}
     </div>
     <div class="cta-btns">
-      <a class="btn btn-amber" href="${telHref()}">전문가 검토가 필요해요</a>
-      <a class="btn btn-line" href="${esc(mailtoHref(diag))}">✉ 결과 요약으로 상담 요청</a>
+      <a class="btn btn-amber" href="${esc(mailtoHref(diag))}">✉ 결과 요약으로 상담 신청</a>
+      <a class="btn btn-line" href="${telHref()}">📞 전화 ${esc(COMPANY.tel)}</a>
+      <button type="button" class="btn btn-line" onclick="GAN.copySummary()">📋 결과 요약 복사</button>
     </div>
   </div>
 
@@ -3087,22 +3525,41 @@ function renderResult(d, isSample, baseline){
   return diag;
 }
 /* 상담 요청 메일 — 회사명은 넣지 않고 진단 요약만 (사용자가 직접 보내기 전까지 아무것도 전송되지 않음) */
-function mailtoHref(diag){
+/* HR 심화 진단 안내 조건 — 결과 화면 안내와 상담 메일이 같은 기준을 쓴다 */
+function hrDeepNeeded(diag){
+  const pa = diag.areas.find(a=>a.key==="people"); if(!pa || pa.status==="na") return false;
+  return (pa.gap!=null && pa.gap<0) || (diag.profile.concern||[]).includes("org");
+}
+/* 결과 해석 상담 요약 — 상담 신청 메일과 '요약 복사'가 같은 내용. 회사명·연락처는 넣지 않음(사용자가 직접 적음) */
+function consultSummary(diag){
   const s=diag.score, p=diag.profile;
-  const lines=[
+  const worst = diag.bottlenecks.length ? diag.bottlenecks[0] : null;
+  const qs=[];
+  if(worst) qs.push(`${worst.name} 영역에서 다음 단계로 못 가는 가장 큰 이유는?`);
+  if(diag.causes.length) qs.push(`원인 가설 확인: ${diag.causes[0].msg}`);
+  if(diag.proof.length) qs.push(`근거 자료 확인: ${diag.proof.slice(0,5).map(x=>x.id).join("·")}${diag.proof.length>5?` 외 ${diag.proof.length-5}개`:""}`);
+  return [
     "[기업 성장활동 진단 결과 요약]",
-    `업종·단계: ${p.industryNm} · ${p.stageNm} · ${p.ctypeNm}`,
+    `업종·단계: ${p.industryNm}${p.formNm?" · "+p.formNm:""} · ${p.stageNm} · ${p.ctypeNm} · 직원 ${p.empNm||"-"}`,
     `종합 성숙도: ${s.total==null?"판정 보류":s.total+"점"} (단계 기대 ${s.expected==null?"–":s.expected}점) · 신뢰도 ${s.confidence.label}`,
     `핵심 병목: ${diag.bottlenecks.map(b=>`${b.name} ${b.score}점(기대 ${b.expected})`).join(", ")||"없음"}`,
     `우선과제: ${diag.activities.slice(0,3).map(a=>a.title).join(" / ")}`,
-    "", "상담 희망 내용:", ""
-  ];
+    ...(diag.causes.length ? [`원인 가설: ${diag.causes.map(c=>c.msg).join(" / ")}`] : []),
+    ...(hrDeepNeeded(diag) ? [`조직·인력: ${diag.areas.find(a=>a.key==="people").score??"응답 없음"}점(기대 ${diag.areas.find(a=>a.key==="people").expected}) — HR 심화 진단 안내 희망`] : []),
+    ...(diag.tracks.length ? [`안내받을 진단: ${diag.tracks.map(t=>`${t.id} ${t.nm}`).join(", ")}`] : []),
+    `근거 확인 문항(정례화 이상 응답): ${diag.proof.length}개`,
+    "", "[컨설턴트 확인 질문]", ...qs.map((q,i)=>`${i+1}. ${q}`)
+  ].join("\n");
+}
+function mailtoHref(diag){
+  const C=RULES.consult;
+  const lines=[consultSummary(diag), "", "연락받을 전화번호: ", C.enabled?`희망 상담 방식(${C.methods.join("·")}): `:"상담 희망 내용: ", ""];
   return "mailto:"+COMPANY.mail+"?subject="+encodeURIComponent("[성장진단] 결과 상담 요청")+"&body="+encodeURIComponent(lines.join("\n"));
 }
 
 /* ---------- 11. 앱 컨트롤러 ---------- */
 const GAN = (function(){
-  const emptyData = ()=>({depth:"standard",stage:null,ctype:null,industry:null,revenue:null,emp:null,customer:null,concern:[],ans:{},prep:[],memo:{overview:"",risk:"",kpiData:[]}});
+  const emptyData = ()=>({depth:"standard",stage:null,ctype:null,industry:null,form:null,revenue:null,emp:null,customer:null,concern:[],ans:{},prep:[],memo:{overview:"",risk:"",kpiData:[]}});
   let state = {step:1, totalSteps:5, data:emptyData(), isShared:false, isSample:false, mode:"all", reportInfo:null, baseline:null};
   const $ = s=>document.querySelector(s);
   const $$ = s=>document.querySelectorAll(s);
@@ -3117,7 +3574,7 @@ const GAN = (function(){
         if(multi){
           let arr=state.data[key];
           if(arr.includes(v)){ arr=arr.filter(x=>x!==v); }
-          else { if(key==="concern" && arr.length>=3){ toast("고민은 최대 3개까지 선택할 수 있어요"); return;} arr=[...arr,v]; }
+          else { if(key==="concern" && arr.length>=RULES.input.maxConcern){ toast(`고민은 최대 ${RULES.input.maxConcern}개까지 선택할 수 있어요`); return;} arr=[...arr,v]; }
           state.data[key]=arr;
           btn.classList.toggle("sel"); btn.setAttribute("aria-pressed", btn.classList.contains("sel"));
         } else {
@@ -3125,12 +3582,24 @@ const GAN = (function(){
           box.querySelectorAll(".chip-btn").forEach(b=>{ b.classList.remove("sel"); b.setAttribute("aria-pressed","false"); });
           btn.classList.add("sel"); btn.setAttribute("aria-pressed","true");
           if(key==="depth") renderQuestions();
-          if(key==="stage" || key==="industry") renderQuestions();
+          if(key==="industry"){ if(!formOf(state.data)) state.data.form=null; buildFormChips(); }
+          if(key==="stage" || key==="industry" || key==="form") renderQuestions();
         }
         clearErr(box);
         save();
       });
     });
+  }
+  /* 업태 칩 — 선택한 업종의 업태만, 다시 누르면 선택 해제(선택 입력) */
+  function buildFormChips(){
+    const opts=FORM[state.data.industry]||[], fld=document.getElementById("fld-form"), box=document.getElementById("c-form");
+    if(!fld||!box) return;
+    fld.style.display = opts.length ? "" : "none";
+    box.innerHTML = opts.map(o=>`<button type="button" class="chip-btn${state.data.form===o.v?" sel":""}" data-v="${o.v}" aria-pressed="${state.data.form===o.v}">${esc(o.t)}</button>`).join("");
+    box.querySelectorAll(".chip-btn").forEach(btn=>btn.addEventListener("click",()=>{
+      state.data.form = state.data.form===btn.dataset.v ? null : btn.dataset.v;
+      buildFormChips(); renderQuestions(); save();
+    }));
   }
   /* 토글(보유 현황) 빌드 */
   function buildToggles(){
@@ -3153,14 +3622,15 @@ const GAN = (function(){
   /* 성숙도 문항 렌더 (STEP 3) */
   function renderQuestions(){
     const box=document.getElementById("q-list"); if(!box) return;
-    const d=state.data; const asked=askedQuestions(d.depth);
+    const d=state.data; const asked=viewQuestions(d);
     let html="";
     AREA_KEYS.forEach((a,ai)=>{
       const qs=asked.filter(q=>q.area===a); if(!qs.length) return;
-      html+=`<div class="qa-area"><div class="qa-ah"><span class="qa-ix">${ai+1}</span><b>${esc(AREA[a].nm)}</b>${d.stage?`<small>${esc(STAGE[d.stage].nm)} 기대 ${expectedOf(d.stage,d.industry||"etc",a)}점</small>`:""}</div>`;
+      html+=`<div class="qa-area" id="qa-area-${a}"><div class="qa-ah"><span class="qa-ix">${ai+1}</span><b>${esc(AREA[a].nm)}</b>${d.stage?`<small>${esc(STAGE[d.stage].nm)} 기대 ${expectedOf(d.stage,d.industry||"etc",a)}점</small>`:""}</div>`;
+      if(a==="people" && d.emp===RULES.people.soloEmp) html+=`<p class="qa-hint">직원 수를 '1명(대표만)'으로 골랐어요. 직원이 없으면 노무·평가 문항은 <b>'해당 없음'</b>을 고르세요. 채용 계획(H1)은 그대로 답하면 됩니다.</p>`;
       qs.forEach(q=>{
         const v=d.ans[q.id];
-        html+=`<div class="qa-card${v===undefined?"":" done"}" data-q="${q.id}"><div class="qa-t"><span class="qa-id">${q.id}</span>${esc(q.t)}</div>
+        html+=`<div class="qa-card${v===undefined?"":" done"}" data-q="${q.id}"><div class="qa-t"><span class="qa-id">${q.id}</span>${esc(q.t)}</div>${qExample(q,d.industry)?`<div class="qa-ex">예(${esc(nmOf(OPT.industry,d.industry))}): ${esc(qExample(q,d.industry))}</div>`:""}
           <div class="qa-opts" role="radiogroup" aria-label="${esc(q.t)}">
             ${q.lv.map((t,i)=>`<button type="button" class="qa-opt${v===i?" on":""}" data-q="${q.id}" data-v="${i}" role="radio" aria-checked="${v===i}"><span class="qa-lv">${i}</span><span class="qa-tx"><b>${LV_NM[i]}</b>${esc(t)}</span></button>`).join("")}
           </div>
@@ -3176,20 +3646,38 @@ const GAN = (function(){
     box.querySelectorAll(".qa-opt,.qa-x").forEach(b=>b.addEventListener("click",()=>{
       const id=b.dataset.q, raw=b.dataset.v; const v = (raw==="u"||raw==="na") ? raw : +raw;
       state.data.ans[id]=v;
+      const now=Date.now(); state.data._t0=state.data._t0||now; state.data._t1=now; state.data._tn=(state.data._tn||0)+1;   // 응답 속도(신뢰도 참고용, 서버 전송 없음)
       const card=b.closest(".qa-card"); const first=!card.classList.contains("done");
       card.classList.add("done"); card.classList.remove("miss");
       if(first){ const nx=[...box.querySelectorAll(".qa-card:not(.done)")].find(c=>c.compareDocumentPosition(card)&Node.DOCUMENT_POSITION_PRECEDING);
-        if(nx) setTimeout(()=>nx.scrollIntoView({behavior:"smooth",block:"center"}),180); }
+        if(nx) setTimeout(()=>nx.scrollIntoView({behavior:"smooth",block:"center"}),180);
+        else if(askedQuestions(state.data.depth, state.data.stage).every(q=>state.data.ans[q.id]!==undefined)) setTimeout(()=>toast("모두 응답했어요 · 위쪽 '다음 단계' 버튼을 누르세요"),200); }
       card.querySelectorAll(".qa-opt,.qa-x").forEach(x=>{ const on = x.dataset.v===String(v); x.classList.toggle("on",on); x.setAttribute("aria-checked",on); });
       // 같은 영역 다른 문항에도 해당 없음을 바로 적용할지 제안하지 않음(문항별 판단)
       updateQCount(); save();
     }));
     updateQCount();
   }
+  /* 진행 버튼 — 남은 문항이 있으면 다음 미응답 문항으로, 다 풀었으면 다음 단계로 */
+  function qGo(){
+    const asked=askedQuestions(state.data.depth, state.data.stage);
+    const next=asked.find(q=>state.data.ans[q.id]===undefined);
+    if(!next){ nextStep(); return; }
+    const c=document.querySelector(`.qa-card[data-q="${next.id}"]`); if(c){ c.scrollIntoView({behavior:"smooth",block:"center"}); c.classList.add("flash"); setTimeout(()=>c.classList.remove("flash"),900); }
+  }
   function updateQCount(){
-    const asked=askedQuestions(state.data.depth);
+    const asked=askedQuestions(state.data.depth, state.data.stage);
     const done=asked.filter(q=>state.data.ans[q.id]!==undefined).length;
     const el=document.getElementById("q-count"); if(el) el.innerHTML=`<b>${done}</b> / ${asked.length} 응답`;
+    // 진행 버튼: 남은 문항이 있으면 '다음 문항', 다 풀면 '다음 단계'(맨 아래까지 내려가지 않아도 됨)
+    const go=document.getElementById("q-go");
+    if(go){ const all = asked.length>0 && done===asked.length;
+      go.textContent = all ? "✓ 모두 응답 · 다음 단계 ▸" : `남은 ${asked.length-done}문항 ▸`; go.classList.toggle("done", all); }
+    const ar=document.getElementById("q-areas");
+    if(ar){ ar.innerHTML = AREA_KEYS.filter(a=>asked.some(q=>q.area===a)).map(a=>{
+        const qs=asked.filter(q=>q.area===a), ok=qs.every(q=>state.data.ans[q.id]!==undefined);
+        return `<button type="button" class="${ok?"done":""}" data-a="${a}">${ok?"✓ ":""}${esc(AREA[a].short)}</button>`; }).join("");
+      ar.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{ const t=document.getElementById("qa-area-"+b.dataset.a); if(t) t.scrollIntoView({behavior:"smooth",block:"start"}); })); }
     const fl=document.getElementById("q-fill"); if(fl) fl.style.width=(asked.length?done/asked.length*100:0)+"%";
   }
 
@@ -3215,7 +3703,7 @@ const GAN = (function(){
       if(!state.data.concern.length){ showErr("concern"); return false; }
     }
     if(n===3){
-      const asked=askedQuestions(state.data.depth);
+      const asked=askedQuestions(state.data.depth, state.data.stage);
       const miss=asked.filter(q=>state.data.ans[q.id]===undefined);
       document.querySelectorAll(".qa-card.miss").forEach(c=>c.classList.remove("miss"));
       if(miss.length){
@@ -3369,7 +3857,7 @@ const GAN = (function(){
   function bindAdd(inputId, btnId, arr, after){
     const inp=document.getElementById(inputId), btn=document.getElementById(btnId);
     if(!inp||!btn||inp._bound) return; inp._bound=true;
-    const add=()=>{ const v=inp.value.trim(); if(!v) return; if(arr.length>=6){ toast("최대 6개까지 추가할 수 있어요"); return; }
+    const add=()=>{ const v=inp.value.trim(); if(!v) return; if(arr.length>=RULES.input.maxCustom){ toast(`최대 ${RULES.input.maxCustom}개까지 추가할 수 있어요`); return; }
       if(!arr.includes(v)) arr.push(v); inp.value=""; after(); save(); };
     btn.addEventListener("click",add);
     inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); add(); } });
@@ -3475,7 +3963,7 @@ const GAN = (function(){
     try{
       const d=state.data;
       // 공유 링크에는 컨설턴트 메모를 넣지 않음(내부 의견 유출 방지)
-      const payload={v:6,dp:d.depth,s:d.stage,c:d.ctype,i:d.industry,bt:d.biztype,r:d.revenue,e:d.emp,cu:d.customer,co:d.concern,p:d.prep,a:d.ans};
+      const payload={v:6,dp:d.depth,s:d.stage,c:d.ctype,i:d.industry,fm:formOf(d),bt:d.biztype,r:d.revenue,e:d.emp,cu:d.customer,co:d.concern,p:d.prep,a:d.ans};
       if(includeName && d.name) payload.n=d.name;
       const enc=encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(payload)))));
       return getBaseURL()+"#r="+enc;
@@ -3484,18 +3972,20 @@ const GAN = (function(){
   /* 외부 입력(공유 링크·파일)은 허용 값만 남겨 정제 */
   function sanitize(raw){
     const pickV=(arr,v)=> arr.some(o=>o.v===v) ? v : null;
+    const ind = pickV(OPT.industry, raw.industry||raw.i);
+    const fm = (FORM[ind]||[]).some(o=>o.v===(raw.form||raw.fm)) ? (raw.form||raw.fm) : null;
     const ans={}; const a=raw.ans||raw.a||{};
     if(a && typeof a==="object") QUESTIONS.forEach(q=>{ const v=a[q.id];
-      if(v===0||v===1||v===2||v===3||v==="u"||(v==="na"&&q.na)) ans[q.id]=v; });
+      if(v===0||v===1||v===2||v===3||v==="u"||(v==="na"&&qView(q,{industry:ind, form:fm}).na)) ans[q.id]=v; });
     const prepOk=new Set(PREP_ALL.map(p=>p.v));
     return {
       name: typeof raw.name==="string"? raw.name.slice(0,40) : (typeof raw.n==="string"? raw.n.slice(0,40) : ""),
       biztype: String(raw.biztype||raw.bt||"").slice(0,60),
       depth: (raw.depth||raw.dp)==="quick"?"quick":"standard",
       stage: pickV(OPT.stage, raw.stage||raw.s), ctype: pickV(OPT.ctype, raw.ctype||raw.c),
-      industry: pickV(OPT.industry, raw.industry||raw.i), revenue: pickV(OPT.revenue, raw.revenue||raw.r),
+      industry: ind, form: fm, revenue: pickV(OPT.revenue, raw.revenue||raw.r),
       emp: pickV(OPT.emp, raw.emp||raw.e), customer: pickV(OPT.customer, raw.customer||raw.cu),
-      concern: (Array.isArray(raw.concern||raw.co)?(raw.concern||raw.co):[]).filter(v=>OPT.concern.some(o=>o.v===v)).slice(0,3),
+      concern: (Array.isArray(raw.concern||raw.co)?(raw.concern||raw.co):[]).filter(v=>OPT.concern.some(o=>o.v===v)).slice(0,RULES.input.maxConcern),
       prep: (Array.isArray(raw.prep||raw.p)?(raw.prep||raw.p):[]).filter(v=>prepOk.has(v)),
       ans, memo:{overview:"",risk:"",kpiData:[]}
     };
@@ -3536,7 +4026,7 @@ const GAN = (function(){
     const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
     a.download=`성장진단_${(d.name||"결과").replace(/[\\/:*?"<>|\s]+/g,"_").slice(0,30)}_${new Date().toISOString().slice(0,10)}.json`;
     document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500);
-    toast("결과 파일을 저장했습니다 · 90일 후 '재진단'에서 불러오세요");
+    toast(`결과 파일을 저장했습니다 · ${RULES.plan.cycleDays}일 후 '재진단'에서 불러오세요`);
   }
   function importFile(file){
     if(!file) return;
@@ -3564,14 +4054,16 @@ const GAN = (function(){
     if(!ov){ printPDF(); return; }
     const cl=document.getElementById("rep-client");
     if(cl && !cl.value && state.data.name) cl.value=state.data.name;
+    const dt=document.getElementById("rep-date"); if(dt && !dt.value) dt.value=isoDate(new Date());
     ov.classList.add("on"); ov.setAttribute("aria-hidden","false");
   }
   function collectReportInfo(){
     const g=id=>{const e=document.getElementById(id);return e?e.value.trim():"";};
     const client=g("rep-client")||state.data.name||"수신처 미지정";
+    const dv=g("rep-date"); const day = /^\d{4}-\d{2}-\d{2}$/.test(dv) ? new Date(dv+"T00:00:00") : new Date();
     return { client, manager:g("rep-manager"), dept:g("rep-dept"),
       confid:g("rep-confid")||"대외 참고용", purpose:g("rep-purpose")||"경영 진단 참고",
-      docNo: makeDocNo(), date: fmtDate(new Date()) };
+      docNo: makeDocNo(), date: fmtDate(day), dateIso: isoDate(day) };
   }
   function makeDocNo(){
     const d=new Date(); const y=d.getFullYear();
@@ -3579,6 +4071,7 @@ const GAN = (function(){
     return `GVEN-${y}-${seq}`;
   }
   function fmtDate(d){ return `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`; }
+  function isoDate(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
   function bindReportDialog(){
     const ov=document.getElementById("reportOv"); if(!ov||ov._bound) return; ov._bound=true;
     const close=()=>{ ov.classList.remove("on"); ov.setAttribute("aria-hidden","true"); };
@@ -3598,7 +4091,7 @@ const GAN = (function(){
     const d=state.data;
     const indNm=nmOf(OPT.industry,d.industry), stageNm=(STAGE[d.stage]||{}).nm||"-";
     const sc=scoreEngine(d);
-    const toc=["핵심 요약 (Executive Summary)", state.baseline?"재진단 비교":null, `${AREA_KEYS.length}개 영역 진단 결과 (단계 기대수준 비교)`,"영역별 응답 근거와 다음 단계","업종·단계 맞춤 추천활동","우선순위 매트릭스","90일 실행 계획","12개월 성장 로드맵","핵심 지표(KPI) 관리 대시보드","공공 지원과 함께 쓰기","응답 점검 · 리스크 및 유의사항","진단 방법 · 공개 산식 · 근거 출처"].filter(Boolean);
+    const toc=["핵심 요약 (Executive Summary)", state.baseline?"재진단 비교":null, `${AREA_KEYS.length}개 영역 진단 결과 (단계 기대수준 비교)`,"영역별 응답 근거와 다음 단계","업종·단계 맞춤 추천활동","우선순위 매트릭스",`${RULES.plan.cycleDays}일 실행 계획`,"12개월 성장 로드맵","핵심 지표(KPI) 관리 대시보드","공공 지원과 함께 쓰기","응답 점검 · 리스크 및 유의사항","진단 방법 · 공개 산식 · 근거 출처"].filter(Boolean);
     const shell=document.createElement("div");
     shell.id="reportShell"; shell.className="report-shell print-only-block";
     shell.innerHTML=`
@@ -3628,7 +4121,7 @@ const GAN = (function(){
       <section class="rp-docinfo">
         <h2>문서 정보</h2>
         <table class="rp-info-table">
-          <tr><th>진단유형</th><td>기업 성장활동 자가진단 (규칙 기반)</td><th>진단깊이</th><td>${d.depth==="quick"?"간이":"표준"} · ${askedQuestions(d.depth).length}문항</td></tr>
+          <tr><th>진단유형</th><td>기업 성장활동 자가진단 (규칙 기반)</td><th>진단깊이</th><td>${d.depth==="quick"?"간이":"표준"} · ${askedQuestions(d.depth, d.stage).length}문항</td></tr>
           <tr><th>작성일</th><td>${esc(ri.date)}</td><th>기밀등급</th><td>${esc(ri.confid)}</td></tr>
           <tr><th>수신처</th><td>${esc(ri.client)}</td><th>도구 버전</th><td>${esc(APP_VERSION)} (${esc(APP_UPDATED)})</td></tr>
         </table>
@@ -3641,11 +4134,19 @@ const GAN = (function(){
     root.insertBefore(shell, root.firstChild);
     document.body.classList.add("reportmode");
   }
+  /* PDF 저장 — 파일 이름과 본문 각 쪽 머리·바닥글에 상담기업·저장일자(표지를 떼어도 어느 회사 보고서인지 보이게) */
   function printPDF(){
+    const ri=state.reportInfo||collectReportInfo();
+    const clean=x=>String(x||"").replace(/[\\/:*?"<>|\n\r]+/g," ").trim().slice(0,40);
+    const cssTxt=x=>String(x||"").replace(/["\\\n\r]/g,"").slice(0,40);
+    const oldTitle=document.title;
+    document.title=`${clean(ri.client)}_기업성장진단_${(ri.dateIso||isoDate(new Date())).replace(/-/g,"")}`;
+    let rs=document.getElementById("pageRunCfg"); if(!rs){ rs=document.createElement("style"); rs.id="pageRunCfg"; document.head.appendChild(rs); }
+    rs.textContent=`@media print{@page{@top-left{content:"기업 성장활동 진단 보고서 · ${cssTxt(ri.client)}"}@bottom-left{content:"저장일 ${cssTxt((ri.dateIso||"").replace(/-/g,"."))}";font-size:7.5pt;font-family:"Pretendard Variable",Pretendard,sans-serif;color:#8895ab}}@page cover{@top-left{content:none}@bottom-left{content:none}}}`;
     const m=state.mode; state.mode="all"; applyMode();
     const dets=[...document.querySelectorAll("#v-result details")]; const was=dets.map(x=>x.open); dets.forEach(x=>x.open=true);
     // 인쇄창이 닫힌 뒤(afterprint) 화면 상태 복원 — 모바일처럼 print()가 즉시 반환돼도 보고서가 온전히 인쇄되도록
-    const restore=()=>{ state.mode=m; applyMode(); dets.forEach((x,i)=>x.open=was[i]); document.body.classList.remove("reportmode"); };
+    const restore=()=>{ state.mode=m; applyMode(); dets.forEach((x,i)=>x.open=was[i]); document.body.classList.remove("reportmode"); document.title=oldTitle; };
     window.addEventListener("afterprint", restore, {once:true});
     setTimeout(()=>{ window.print(); },200);
   }
@@ -3663,6 +4164,15 @@ const GAN = (function(){
     try{ localStorage.removeItem(STORE_KEY); }catch(e){}
     go("diagnose");
   }
+  /* 결과 요약 복사 — 메일 프로그램이 없는 PC에서도 상담 신청할 수 있게 */
+  function copySummary(){
+    const diag = buildDiagnosisData(state.data, state.isSample);
+    const txt = consultSummary(diag);
+    const done = ()=>toast(`결과 요약을 복사했어요 · ${COMPANY.mail}로 보내거나 ${COMPANY.tel}로 전화 주세요`);
+    try{ navigator.clipboard.writeText(txt).then(done, ()=>fallback()); }catch(e){ fallback(); }
+    function fallback(){ const t=document.createElement("textarea"); t.value=txt; document.body.appendChild(t); t.select();
+      try{ document.execCommand("copy"); done(); }catch(e){ toast("복사하지 못했어요. 전화로 문의해 주세요"); } t.remove(); }
+  }
   function clearSaved(){
     try{ localStorage.removeItem(STORE_KEY); }catch(e){}
     toast("이 브라우저에 임시 저장된 입력을 지웠습니다");
@@ -3672,7 +4182,7 @@ const GAN = (function(){
   const SAMPLE = {name:"그로스샘플 제조 (가상 예시)",depth:"standard",stage:"y13",ctype:"small",industry:"mfg",biztype:"정밀부품 가공·조립",
     revenue:"r15",emp:"e59",customer:"b2b",concern:["cert","customer","rnd"],
     prep:["biz_reg","corp","contracts","bizplan","introdoc","website"],
-    ans:{F1:2,F2:2,F3:1,B1:2,B2:1,B3:1,S1:1,S2:1,S3:2,M2:2,M1:1,M3:1,R1:1,R2:0,R3:1,C1:1,C2:2,C3:0,I1:2,I2:1,I3:1,E1:1,E2:0,E3:"u",D1:1,D2:1,D3:1},
+    ans:{F1:2,F2:2,F3:1,B1:2,B2:1,B3:1,S1:1,S2:1,S3:2,M2:2,M1:1,M3:1,R1:1,R2:0,R3:1,C1:1,C2:2,C3:0,I1:2,I2:1,I3:1,E1:1,E2:0,E3:"u",D1:1,D2:1,D3:1,H1:1,H2:2,H3:0},
     memo:{overview:"",risk:"",kpiData:[]}};
   function loadSample(){
     if(!state.isSample) state.prevData=state.data;     // 사용자가 입력하던 값은 따로 보관(예시가 덮어쓰지 않음)
@@ -3695,6 +4205,7 @@ const GAN = (function(){
       if(d[k]){ const b=document.querySelector(`#${id} .chip-btn[data-v="${d[k]}"]`); if(b){ b.classList.add("sel"); b.setAttribute("aria-pressed","true"); } }
     });
     (d.concern||[]).forEach(v=>{ const b=document.querySelector(`#c-concern .chip-btn[data-v="${v}"]`); if(b){ b.classList.add("sel"); b.setAttribute("aria-pressed","true"); } });
+    buildFormChips();
     (d.prep||[]).forEach(v=>{ const b=document.querySelector(`.tg[data-v="${v}"]`); if(b){ b.classList.add("on"); b.setAttribute("aria-pressed","true"); } });
     renderQuestions();
   }
@@ -3705,7 +4216,8 @@ const GAN = (function(){
       years:copyYears(), brandLine:`${COMPANY.short.replace("㈜","")} · ${COMPANY.brand}`,
       certShort:`중기부 인증 중소기업상담회사 ${COMPANY.certNo}`, certFull:`${COMPANY.certLabel} ${COMPANY.certNo}`};
     const cnt = {areas:AREA_KEYS.length, q:QUESTIONS.length, qQuick:askedQuestions("quick").length, qPer:QUESTIONS.length/AREA_KEYS.length,
-      lv:LV_NM.length, ind:OPT.industry.length, src:Object.keys(SRC).length, minQuick:RULES.minutes.quick, minStd:RULES.minutes.standard};
+      lv:LV_NM.length, ind:OPT.industry.length, src:Object.keys(SRC).length, minQuick:RULES.minutes.quick, minStd:RULES.minutes.standard,
+      cycle:RULES.plan.cycleDays, maxConcern:RULES.input.maxConcern, recall:RULES.recallMonths};
     $$("[data-co]").forEach(el=>{ const v=co[el.dataset.co]; if(v!=null) el.textContent=v; });
     $$("[data-cnt]").forEach(el=>{ const v=cnt[el.dataset.cnt]; if(v!=null) el.textContent=v; });
     $$("a[data-tel]").forEach(a=>{ a.href=telHref(); });
@@ -3746,13 +4258,13 @@ const GAN = (function(){
   function resumeDismiss(){ const b=document.getElementById("resumeBar"); if(b) b.style.display="none"; }
   return {init,go,nextStep,prevStep,skipToResult,toConsult,toggleCol,setMode,share,printPDF,restart,loadSample,clearSaved,resumeDismiss,
           exportFile,importFile,runDiagnosis,getDiagnosisData,getDiagnosisJSON,getNarrative,_track,openReportDialog,
-          _state:()=>state, _sanitize:sanitize, _sanitizeSummary:sanitizeSummary, _buildShareURL:buildShareURL};
+          copySummary, qGo, _state:()=>state, _sanitize:sanitize, _sanitizeSummary:sanitizeSummary, _buildShareURL:buildShareURL};
 })();
 window.GAN = GAN;
 
 /* ===== 메인 성장 시각화 (단계별 우선영역 프로파일) ===== */
 const GVIZ = (function(){
-  const STAGE_NM={pre:"예비창업",y1:"1년 미만",y13:"1~3년",y35:"3~5년",y57:"5~7년",y7:"7년 이상"};
+  const STAGE_NM=Object.fromEntries(OPT.stage.map(o=>[o.v, o.t.replace(/^창업 /,"").replace(/년차$/,"년")]));   // 단계 이름은 OPT.stage 한곳에서
   // 단계별 영역 우선도 = STAGE_RELEVANCE(단계 고유 우선도 신호)를 0~100 정규화
   // BASE_W를 곱하지 않는 이유: 사업모델·고객 base가 높아 단계별 차이가 가려짐. 단계 고유 형태를 그대로 보여줌.
   function profile(st){

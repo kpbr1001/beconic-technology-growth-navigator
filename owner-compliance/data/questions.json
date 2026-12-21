@@ -1,0 +1,853 @@
+{
+ "version": "0.1.0",
+ "note": "기업 프로필 질문(1~3단계). showWhen은 규칙과 같은 DSL이며 결과가 TRUE일 때만 질문을 보여 준다. 이행 질문은 각 규칙의 question에서 만든다.",
+ "steps": [
+  {
+   "id": 1,
+   "title": "회사 기본 정보",
+   "lead": "사업 단계와 업종에 따라 적용되는 의무가 달라져요."
+  },
+  {
+   "id": 2,
+   "title": "함께 일하는 사람",
+   "lead": "직원 수는 노무·보험·안전 의무를 가르는 가장 중요한 기준이에요."
+  },
+  {
+   "id": 3,
+   "title": "영업 방식과 정보 관리",
+   "lead": "판매 방식과 개인정보 처리에 따라 추가 의무가 생겨요."
+  }
+ ],
+ "questions": [
+  {
+   "id": "stage",
+   "step": 1,
+   "type": "single",
+   "label": "지금 사업은 어느 단계인가요?",
+   "options": [
+    {
+     "value": "pre",
+     "label": "개업 준비 중이에요",
+     "hint": "아직 영업을 시작하지 않았어요"
+    },
+    {
+     "value": "operating",
+     "label": "영업하고 있어요"
+    },
+    {
+     "value": "closing",
+     "label": "휴업·폐업을 준비해요",
+     "hint": "폐업 절차 자체는 이번 진단 범위 밖이에요"
+    }
+   ],
+   "short": "사업 단계"
+  },
+  {
+   "id": "entity",
+   "step": 1,
+   "type": "single",
+   "label": "사업자 형태는 무엇인가요?",
+   "options": [
+    {
+     "value": "individual",
+     "label": "개인사업자"
+    },
+    {
+     "value": "stock",
+     "label": "주식회사"
+    },
+    {
+     "value": "other_corp",
+     "label": "그 밖의 법인",
+     "hint": "유한회사·협동조합 등"
+    },
+    {
+     "value": "unknown",
+     "label": "아직 정하지 않았어요"
+    }
+   ],
+   "short": "사업자 형태"
+  },
+  {
+   "id": "industry",
+   "step": 1,
+   "type": "single",
+   "label": "주로 하는 사업은 어디에 가까운가요?",
+   "help": "업종 코드가 아니라 실제로 하는 일을 기준으로 골라 주세요.",
+   "options": [
+    {
+     "value": "food_service",
+     "label": "음식점·카페·제과점"
+    },
+    {
+     "value": "food_mfg",
+     "label": "식품 제조·즉석 판매"
+    },
+    {
+     "value": "manufacturing",
+     "label": "제조(식품 제외)"
+    },
+    {
+     "value": "retail_ecom",
+     "label": "도소매·온라인 판매"
+    },
+    {
+     "value": "it_saas",
+     "label": "IT·소프트웨어·플랫폼"
+    },
+    {
+     "value": "professional_service",
+     "label": "전문 서비스",
+     "hint": "디자인·컨설팅·마케팅 등"
+    },
+    {
+     "value": "general_service",
+     "label": "생활·일반 서비스",
+     "hint": "미용·청소·수리 등"
+    },
+    {
+     "value": "education",
+     "label": "교육"
+    },
+    {
+     "value": "tourism_lodging",
+     "label": "관광·숙박"
+    },
+    {
+     "value": "construction",
+     "label": "건설",
+     "hint": "건설업 특례는 이번 범위에서 확인 필요로 표시해요"
+    },
+    {
+     "value": "logistics",
+     "label": "물류·운수"
+    },
+    {
+     "value": "other",
+     "label": "기타"
+    }
+   ],
+   "short": "주 업종"
+  },
+  {
+   "id": "foodType",
+   "step": 1,
+   "type": "single",
+   "label": "식품 영업은 어떤 형태인가요?",
+   "showWhen": {
+    "field": "industry",
+    "op": "in",
+    "value": [
+     "food_service",
+     "food_mfg"
+    ]
+   },
+   "options": [
+    {
+     "value": "rest_light",
+     "label": "카페·분식 등 휴게음식점",
+     "hint": "음주 행위가 허용되지 않는 형태"
+    },
+    {
+     "value": "rest_general",
+     "label": "일반음식점",
+     "hint": "식사와 함께 음주 가능"
+    },
+    {
+     "value": "bakery",
+     "label": "제과점"
+    },
+    {
+     "value": "instant",
+     "label": "즉석판매제조·가공",
+     "hint": "매장에서 만들어 바로 판매"
+    },
+    {
+     "value": "factory",
+     "label": "식품 제조·가공 공장",
+     "hint": "유통용 제품 생산"
+    },
+    {
+     "value": "other",
+     "label": "기타"
+    },
+    {
+     "value": "unknown",
+     "label": "잘 모르겠어요"
+    }
+   ],
+   "short": "식품 영업 형태"
+  },
+  {
+   "id": "eduType",
+   "step": 1,
+   "type": "single",
+   "label": "교육 사업은 어떤 형태인가요?",
+   "help": "학원법은 30일 이상 과정을 여러 학습자에게 가르치는 곳(원격 포함)을 학원으로 봐요.",
+   "showWhen": {
+    "field": "industry",
+    "op": "eq",
+    "value": "education"
+   },
+   "options": [
+    {
+     "value": "academy",
+     "label": "학원",
+     "hint": "강의실이나 온라인으로 여러 학습자에게 30일 이상 과정을 가르쳐요"
+    },
+    {
+     "value": "tutoring_room",
+     "label": "교습소",
+     "hint": "교습자 1명이 한 과목을 유아·초중고생에게 가르쳐요"
+    },
+    {
+     "value": "private_tutor",
+     "label": "개인과외",
+     "hint": "내 집이나 학생 집에서 유아·초중고생을 가르쳐요"
+    },
+    {
+     "value": "licensed_other",
+     "label": "다른 법으로 인가·등록된 시설",
+     "hint": "평생교육시설·직업훈련시설·사내 연수 시설 등"
+    },
+    {
+     "value": "other",
+     "label": "기타"
+    },
+    {
+     "value": "unknown",
+     "label": "잘 모르겠어요"
+    }
+   ],
+   "short": "교육 사업 형태"
+  },
+  {
+   "id": "eduMinors",
+   "step": 1,
+   "type": "single",
+   "label": "유아나 초·중·고등학생도 가르치나요?",
+   "showWhen": {
+    "all": [
+     {
+      "field": "industry",
+      "op": "eq",
+      "value": "education"
+     },
+     {
+      "field": "eduType",
+      "op": "eq",
+      "value": "academy"
+     }
+    ]
+   },
+   "options": [
+    {
+     "value": "yes",
+     "label": "네"
+    },
+    {
+     "value": "no",
+     "label": "아니요, 성인만 가르쳐요"
+    },
+    {
+     "value": "unknown",
+     "label": "잘 모르겠어요"
+    }
+   ],
+   "short": "유아·초중고생 교습"
+  },
+  {
+   "id": "svcType",
+   "step": 1,
+   "type": "single",
+   "label": "생활 서비스는 어떤 일인가요?",
+   "showWhen": {
+    "field": "industry",
+    "op": "eq",
+    "value": "general_service"
+   },
+   "options": [
+    {
+     "value": "beauty",
+     "label": "미용",
+     "hint": "헤어·피부·네일·메이크업"
+    },
+    {
+     "value": "barber",
+     "label": "이용(이발)"
+    },
+    {
+     "value": "laundry",
+     "label": "세탁"
+    },
+    {
+     "value": "cleaning",
+     "label": "건물 청소·위생관리 대행"
+    },
+    {
+     "value": "bath",
+     "label": "목욕장·찜질"
+    },
+    {
+     "value": "other",
+     "label": "수리·기타 서비스"
+    },
+    {
+     "value": "unknown",
+     "label": "잘 모르겠어요"
+    }
+   ],
+   "short": "생활 서비스 종류"
+  },
+  {
+   "id": "lodgingType",
+   "step": 1,
+   "type": "single",
+   "label": "관광·숙박 사업은 어떤 형태인가요?",
+   "showWhen": {
+    "field": "industry",
+    "op": "eq",
+    "value": "tourism_lodging"
+   },
+   "options": [
+    {
+     "value": "lodging",
+     "label": "숙박업",
+     "hint": "호텔·모텔·여관 등 공중위생관리법상 숙박업"
+    },
+    {
+     "value": "tourist_hotel",
+     "label": "관광호텔·휴양 콘도미니엄",
+     "hint": "관광진흥법상 관광숙박업"
+    },
+    {
+     "value": "minbak",
+     "label": "농어촌민박·외국인관광 도시민박"
+    },
+    {
+     "value": "travel",
+     "label": "여행사(여행업)"
+    },
+    {
+     "value": "other",
+     "label": "기타 관광 서비스"
+    },
+    {
+     "value": "unknown",
+     "label": "잘 모르겠어요"
+    }
+   ],
+   "short": "관광·숙박 형태"
+  },
+  {
+   "id": "constructionType",
+   "step": 1,
+   "type": "single",
+   "label": "어느 규모의 건설공사를 하나요?",
+   "help": "공사예정금액은 재료비를 포함하고, 나눠 계약해도 합산해요. 가스·철강구조물·승강기·난방공사 등은 금액이 작아도 등록 대상이에요.",
+   "showWhen": {
+    "field": "industry",
+    "op": "eq",
+    "value": "construction"
+   },
+   "options": [
+    {
+     "value": "registered",
+     "label": "종합공사 5천만원 이상 또는 전문공사 1천5백만원 이상도 해요"
+    },
+    {
+     "value": "minor",
+     "label": "그보다 작은 경미한 공사만 해요"
+    },
+    {
+     "value": "unknown",
+     "label": "잘 모르겠어요"
+    }
+   ],
+   "short": "건설공사 규모"
+  },
+  {
+   "id": "logisticsType",
+   "step": 1,
+   "type": "single",
+   "label": "물류·운수 사업은 어떤 형태인가요?",
+   "showWhen": {
+    "field": "industry",
+    "op": "eq",
+    "value": "logistics"
+   },
+   "options": [
+    {
+     "value": "truck",
+     "label": "화물차로 남의 화물을 운송하고 운임을 받아요"
+    },
+    {
+     "value": "broker",
+     "label": "화물 운송을 주선(중개)해요"
+    },
+    {
+     "value": "warehouse_large",
+     "label": "물류창고 운영(보관시설 1,000㎡ 이상 또는 보관장소 4,500㎡ 이상)"
+    },
+    {
+     "value": "warehouse_small",
+     "label": "그보다 작은 물류창고 운영"
+    },
+    {
+     "value": "delivery",
+     "label": "택배 대리점·배송 대행"
+    },
+    {
+     "value": "other",
+     "label": "기타"
+    },
+    {
+     "value": "unknown",
+     "label": "잘 모르겠어요"
+    }
+   ],
+   "short": "물류·운수 형태"
+  },
+  {
+   "id": "retailItems",
+   "step": 1,
+   "type": "multi",
+   "label": "이런 품목을 파나요?",
+   "help": "해당하는 것을 모두 골라 주세요. 품목에 따라 영업신고·등록이 따로 필요해요.",
+   "showWhen": {
+    "field": "industry",
+    "op": "eq",
+    "value": "retail_ecom"
+   },
+   "fields": {
+    "hfood": "hfood",
+    "meddev": "meddev",
+    "cosme": "cosme",
+    "tobacco": "tobacco"
+   },
+   "options": [
+    {
+     "value": "hfood",
+     "label": "건강기능식품"
+    },
+    {
+     "value": "meddev",
+     "label": "의료기기",
+     "hint": "혈압계·콘택트렌즈·보청기 등"
+    },
+    {
+     "value": "cosme",
+     "label": "내 브랜드 화장품",
+     "hint": "직접 또는 위탁 제조·수입해서 유통"
+    },
+    {
+     "value": "tobacco",
+     "label": "담배"
+    },
+    {
+     "value": "none",
+     "label": "해당 없음(일반 상품)",
+     "exclusive": true
+    },
+    {
+     "value": "unknown",
+     "label": "잘 모르겠어요",
+     "exclusive": true
+    }
+   ],
+   "short": "취급 품목"
+  },
+  {
+   "id": "mfgItems",
+   "step": 1,
+   "type": "multi",
+   "label": "이런 제품을 만드나요?",
+   "help": "해당하는 것을 모두 골라 주세요. 제품에 따라 제조업 허가·등록이 따로 필요해요.",
+   "showWhen": {
+    "field": "industry",
+    "op": "eq",
+    "value": "manufacturing"
+   },
+   "fields": {
+    "mfgCosme": "mfgCosme",
+    "mfgMeddev": "mfgMeddev",
+    "mfgHfood": "mfgHfood"
+   },
+   "options": [
+    {
+     "value": "mfgCosme",
+     "label": "화장품",
+     "hint": "전부 또는 일부 제조(2차 포장·표시만 하는 경우 제외)"
+    },
+    {
+     "value": "mfgMeddev",
+     "label": "의료기기"
+    },
+    {
+     "value": "mfgHfood",
+     "label": "건강기능식품"
+    },
+    {
+     "value": "none",
+     "label": "해당 없음(그 밖의 제품)",
+     "exclusive": true
+    },
+    {
+     "value": "unknown",
+     "label": "잘 모르겠어요",
+     "exclusive": true
+    }
+   ],
+   "short": "제조 품목"
+  },
+  {
+   "id": "taxType",
+   "step": 1,
+   "type": "single",
+   "label": "부가가치세 과세 유형은 무엇인가요?",
+   "help": "사업자등록증에 적혀 있어요. 예비창업이면 예정 유형을 골라 주세요.",
+   "options": [
+    {
+     "value": "general",
+     "label": "일반과세자"
+    },
+    {
+     "value": "simple",
+     "label": "간이과세자"
+    },
+    {
+     "value": "exempt",
+     "label": "면세사업자",
+     "hint": "학원·의료 등 부가세 면제"
+    },
+    {
+     "value": "unknown",
+     "label": "잘 모르겠어요"
+    }
+   ],
+   "short": "과세 유형"
+  },
+  {
+   "id": "employees",
+   "step": 2,
+   "type": "single",
+   "label": "대표를 빼고 상시 일하는 사람은 몇 명인가요?",
+   "help": "알바·단시간·기간제 직원을 포함해요. 프리랜서·외주는 빼요. 법령마다 인원 세는 방법이 조금씩 달라서 경계 근처라면 결과에서 '확인 필요'로 알려 드려요.",
+   "options": [
+    {
+     "value": "0",
+     "label": "없어요(대표 혼자)"
+    },
+    {
+     "value": "1-4",
+     "label": "1~4명"
+    },
+    {
+     "value": "5-9",
+     "label": "5~9명"
+    },
+    {
+     "value": "10-29",
+     "label": "10~29명"
+    },
+    {
+     "value": "30-49",
+     "label": "30~49명"
+    },
+    {
+     "value": "50-99",
+     "label": "50~99명"
+    },
+    {
+     "value": "100-299",
+     "label": "100~299명"
+    },
+    {
+     "value": "300",
+     "label": "300명"
+    },
+    {
+     "value": "over300",
+     "label": "300명 초과",
+     "hint": "이 진단은 300명 이하 사업장 기준이에요"
+    },
+    {
+     "value": "unknown",
+     "label": "잘 모르겠어요"
+    }
+   ],
+   "short": "상시 인원(대표 제외)"
+  },
+  {
+   "id": "familyOnly",
+   "step": 2,
+   "type": "single",
+   "label": "가족이 아닌 일반 직원이 있나요?",
+   "help": "대부분은 '있어요'예요. 함께 사는 가족만 일하는 곳은 근로기준법 등 일부 법이 적용되지 않아서 확인해요. 따로 사는 가족은 일반 직원과 같게 봐요.",
+   "showWhen": {
+    "field": "employees",
+    "op": "gte",
+    "value": 1
+   },
+   "options": [
+    {
+     "value": "no",
+     "label": "있어요"
+    },
+    {
+     "value": "yes",
+     "label": "없어요, 함께 사는 가족만 일해요"
+    },
+    {
+     "value": "unknown",
+     "label": "잘 모르겠어요"
+    }
+   ],
+   "short": "일반 직원(동거 가족 외)"
+  },
+  {
+   "id": "longTenure",
+   "step": 2,
+   "type": "single",
+   "label": "1년 이상 일했고, 일주일에 15시간 이상 일하는 직원이 있나요?",
+   "help": "퇴직급여 의무를 판단할 때 써요.",
+   "showWhen": {
+    "field": "employees",
+    "op": "gte",
+    "value": 1
+   },
+   "options": [
+    {
+     "value": "yes",
+     "label": "있어요"
+    },
+    {
+     "value": "no",
+     "label": "없어요"
+    },
+    {
+     "value": "unknown",
+     "label": "잘 모르겠어요"
+    }
+   ],
+   "short": "1년·주15시간 이상 근로자"
+  },
+  {
+   "id": "dayLabor",
+   "step": 2,
+   "type": "single",
+   "label": "건설 현장 일용근로자를 채용하나요?",
+   "help": "건설업 기초안전보건교육 이수 확인에 써요.",
+   "showWhen": {
+    "all": [
+     {
+      "field": "industry",
+      "op": "eq",
+      "value": "construction"
+     },
+     {
+      "field": "employees",
+      "op": "gte",
+      "value": 1
+     }
+    ]
+   },
+   "options": [
+    {
+     "value": "yes",
+     "label": "네"
+    },
+    {
+     "value": "no",
+     "label": "아니요"
+    },
+    {
+     "value": "unknown",
+     "label": "잘 모르겠어요"
+    }
+   ],
+   "short": "건설 일용근로자 채용"
+  },
+  {
+   "id": "freelancers",
+   "step": 2,
+   "type": "single",
+   "label": "프리랜서·외주 개인에게 보수를 주나요?",
+   "help": "3.3%를 떼고 주는 경우 등",
+   "options": [
+    {
+     "value": "yes",
+     "label": "네"
+    },
+    {
+     "value": "no",
+     "label": "아니요"
+    },
+    {
+     "value": "unknown",
+     "label": "잘 모르겠어요"
+    }
+   ],
+   "short": "프리랜서 보수 지급"
+  },
+  {
+   "id": "sales",
+   "step": 3,
+   "type": "multi",
+   "label": "누구에게, 어떻게 파시나요?",
+   "help": "해당하는 것을 모두 골라 주세요.",
+   "fields": {
+    "b2b": "b2b",
+    "b2c": "b2c",
+    "online": "online"
+   },
+   "options": [
+    {
+     "value": "b2b",
+     "label": "사업자(기업·기관)에게 팔아요"
+    },
+    {
+     "value": "b2c",
+     "label": "개인 소비자에게 팔아요"
+    },
+    {
+     "value": "online",
+     "label": "온라인(쇼핑몰·앱·SNS)으로 주문을 받아요"
+    },
+    {
+     "value": "unknown",
+     "label": "아직 정하지 않았어요",
+     "exclusive": true
+    }
+   ],
+   "short": "판매 방식"
+  },
+  {
+   "id": "ecomTx",
+   "step": 3,
+   "type": "single",
+   "label": "지난해 온라인 거래는 몇 건 정도였나요?",
+   "help": "통신판매업 신고 면제 기준을 확인할 때 써요. 처음 시작하면 예상치로 골라 주세요.",
+   "showWhen": {
+    "field": "online",
+    "op": "eq",
+    "value": "yes"
+   },
+   "options": [
+    {
+     "value": "under50",
+     "label": "50건 미만"
+    },
+    {
+     "value": "over50",
+     "label": "50건 이상"
+    },
+    {
+     "value": "unknown",
+     "label": "잘 모르겠어요"
+    }
+   ],
+   "short": "온라인 거래 건수(전년)"
+  },
+  {
+   "id": "customerPI",
+   "step": 3,
+   "type": "single",
+   "label": "고객 이름·연락처 같은 개인정보를 모아서 관리하나요?",
+   "help": "회원 가입, 예약 명단, 배송 정보 등",
+   "options": [
+    {
+     "value": "yes",
+     "label": "네"
+    },
+    {
+     "value": "no",
+     "label": "아니요"
+    },
+    {
+     "value": "unknown",
+     "label": "잘 모르겠어요"
+    }
+   ],
+   "short": "고객 개인정보 관리"
+  },
+  {
+   "id": "cctv",
+   "step": 3,
+   "type": "single",
+   "label": "매장·사무실에 CCTV를 설치했나요?",
+   "options": [
+    {
+     "value": "yes",
+     "label": "네"
+    },
+    {
+     "value": "no",
+     "label": "아니요"
+    },
+    {
+     "value": "unknown",
+     "label": "잘 모르겠어요"
+    }
+   ],
+   "short": "CCTV 설치"
+  },
+  {
+   "id": "piOutsource",
+   "step": 3,
+   "type": "single",
+   "label": "배송·급여·고객관리·호스팅 업체에 개인정보 처리를 맡기나요?",
+   "help": "택배사에 주소를 넘기거나 급여 대행을 쓰는 경우 등",
+   "options": [
+    {
+     "value": "yes",
+     "label": "네"
+    },
+    {
+     "value": "no",
+     "label": "아니요"
+    },
+    {
+     "value": "unknown",
+     "label": "잘 모르겠어요"
+    }
+   ],
+   "short": "개인정보 처리 위탁"
+  },
+  {
+   "id": "registryChange",
+   "step": 3,
+   "type": "single",
+   "label": "최근 1년 안에 임원·본점 주소·자본금 등 등기사항이 바뀌었나요?",
+   "showWhen": {
+    "all": [
+     {
+      "field": "entity",
+      "op": "eq",
+      "value": "stock"
+     },
+     {
+      "field": "stage",
+      "op": "ne",
+      "value": "pre"
+     }
+    ]
+   },
+   "options": [
+    {
+     "value": "yes",
+     "label": "네"
+    },
+    {
+     "value": "no",
+     "label": "아니요"
+    },
+    {
+     "value": "unknown",
+     "label": "잘 모르겠어요"
+    }
+   ],
+   "short": "최근 1년 등기 변경"
+  }
+ ]
+}

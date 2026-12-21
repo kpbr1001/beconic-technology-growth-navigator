@@ -305,6 +305,44 @@ test('K-Startup: page·perPage로 요청(numOfRows만 보내면 10건만 옴)', 
   assert.ok(urls.every((u) => /[?&]perPage=100/.test(u)) && urls.some((u) => /[?&]page=5/.test(u)));
 });
 
+test('K-Startup 2.0: Service02 먼저 호출, 모든 페이지 같은 버전', async () => {
+  const urls = [];
+  globalThis.fetch = async (u) => { urls.push(String(u)); return { ok: true, status: 200, json: async () => ({ data: [] }) }; };
+  const ks = await import('../netlify/lib/kstartup.mjs');
+  await ks.collectKstartup('k', { max: 500 });
+  assert.ok(urls.every((u) => u.includes('kisedKstartupService02/getAnnouncementInformation02')));
+  assert.equal(ks.kstartupApiVersion(), 'v2');
+});
+
+test('K-Startup 2.0 실패(미승인 키 등) → 1.0으로 자동 전환', async () => {
+  const urls = [];
+  globalThis.fetch = async (u) => {
+    u = String(u); urls.push(u);
+    if (u.includes('Service02')) return { ok: true, status: 200, json: async () => ({ OpenAPI_ServiceResponse: { cmmMsgHeader: { errMsg: 'SERVICE_KEY_IS_NOT_REGISTERED_ERROR' } } }) };
+    return { ok: true, status: 200, json: async () => ({ data: u.includes('page=1&') ? [{ pbanc_sn: 9, biz_pbanc_nm: '창업 공고', pbanc_rcpt_end_dt: '20261231' }] : [] }) };
+  };
+  const ks = await import('../netlify/lib/kstartup.mjs');
+  const out = await ks.collectKstartup('k', { max: 200 });
+  assert.equal(ks.kstartupApiVersion(), 'v1');
+  assert.equal(out.length, 1);
+  assert.ok(urls.filter((u) => u.includes('Service02')).length === 1, '2.0 실패 후 나머지 페이지는 1.0만');
+});
+
+test('K-Startup: 둘 다 실패하면 오류(조용히 0건 아님)', async () => {
+  globalThis.fetch = async () => ({ ok: false, status: 503 });
+  const ks = await import('../netlify/lib/kstartup.mjs');
+  await assert.rejects(ks.collectKstartup('k', { max: 100 }), /HTTP 503/);
+});
+
+test('K-Startup 2.0: biz_trgt_age(대상 연령)로 대표자 나이 상한', () => {
+  const p = normalizeKstartup({ pbanc_sn: 1, biz_pbanc_nm: '청년창업', biz_trgt_age: '만 20세 이상 ~ 만 39세 이하' });
+  assert.equal(p.representativeAgeMax, 39);
+  // 목록형: 가장 큰 상한, 상한 없는 구간이 있으면 제한 없음
+  assert.equal(normalizeKstartup({ pbanc_sn: 2, biz_pbanc_nm: 'a', biz_trgt_age: '만 20세 미만,만 20세 이상 ~ 만 39세 이하' }).representativeAgeMax, 39);
+  assert.equal(normalizeKstartup({ pbanc_sn: 3, biz_pbanc_nm: 'a', biz_trgt_age: '만 20세 미만,만 20세 이상 ~ 만 39세 이하,만 40세 이상' }).representativeAgeMax, null);
+  assert.equal(normalizeKstartup({ pbanc_sn: 4, biz_pbanc_nm: 'a', biz_trgt_age: '전체' }).representativeAgeMax, null);
+});
+
 test('programs: 스냅샷 없으면 직접 수집·저장, 마감 제외·본문 원문 없음, 이후 외부 API 재호출 없음', async () => {
   _resetCache(); const st = memStore(); _setStore(st);
   const calls = stubFetch({ bizinfo: BIZ, kstartup: KS });
@@ -679,4 +717,13 @@ test('이용 측정: 화면이 보내는 이벤트 이름은 모두 서버 허�
   }
   for (const n of names) assert.ok(EVENTS.includes(n), n);
   assert.match(app, /sendBeacon\('\/api\/e', ev\)/, '이벤트 이름만 전송');
+});
+
+test('시·군·구: [광역시] + 자치구 공고는 대상 지역이 둘이어도(통합특별시 등) 그 광역시·자치구로', () => {
+  const a = enrichLocal({ programName: '[광주] 서구 2026년 소상공인 카드수수료 지원 사업 공고', agency: '전남광주통합특별시', targetRegions: ['광주', '전남'], targetRegionsInferred: false });
+  assert.deepEqual([a.targetRegions, a.targetDistricts], [['광주'], ['서구']]);
+  const b = enrichLocal({ programName: '[부산] 2026년 원부자재 공동구매 지원사업 신청기업 모집 공고', agency: '부산광역시', targetRegions: ['부산'], targetRegionsInferred: false });
+  assert.equal((b.targetDistricts || []).length, 0, "'공동구매'의 '동구'는 자치구 아님");
+  const c = enrichLocal({ programName: '2026 지역 상생 지원 공고', agency: '부산광역시', targetRegions: ['부산', '울산'], targetRegionsInferred: false });
+  assert.equal((c.targetDistricts || []).length, 0, '머리에 [광역시] 없으면 그대로');
 });

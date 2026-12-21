@@ -8,7 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const src = (f) => pathToFileURL(path.join(root, 'design', f)).href;
 const JOBS = [
-  { url: src('og.html'), out: 'assets/og-grant-matching-1200x630.jpg', w: 1200, h: 630, type: 'jpeg' },
+  // OG(카카오톡·SNS 미리보기)는 v3.29.2부터 디자인 원본 이미지 design/og-source.webp를 1200×630 JPEG로 변환해 쓴다(여기서 다시 만들지 않음).
   ...['match', 'consult', 'finance', 'hr', 'tech', 'growth'].map((k) => (
     { url: `${src('kakao-card.html')}#${k}`, out: `assets/kakao/${k}.png`, w: 800, h: 400, type: 'png' })),
   { url: src('icon-maskable.html'), out: 'assets/icon-512-maskable.png', w: 512, h: 512, type: 'png', noText: true }
