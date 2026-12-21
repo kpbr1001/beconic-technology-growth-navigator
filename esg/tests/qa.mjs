@@ -76,14 +76,14 @@ const bodyText = (page) => page.locator('body').innerText();
   await ctx.close();
 }
 
-// 2. 기본 플로우 → 8개 섹션 리포트
+// 2. 기본 플로우 → 10개 섹션 리포트
 {
   const { ctx, page } = await fresh();
   await fillProfile(page, PROFILE);
   const st = await answerAll(page, (n) => [1, 0, 2, 1][n % 4], k1Bill);
   const t = await bodyText(page);
-  check('전체 응답 후 리포트 생성', st === 'done' && !!(await page.$('#s8')), st);
-  check('리포트 8개 섹션', (await page.$$('.rsec')).length === 8);
+  check('전체 응답 후 리포트 생성', st === 'done' && !!(await page.$('#s10')), st);
+  check('리포트 섹션 수 = SECTIONS(10) · 목차 버튼 일치', (await page.$$('.rsec')).length === 10 && (await page.$$('.rep-nav [data-jump]')).length === 10);
   check('리포트에 null·NaN·undefined 없음', !/\bnull\b|NaN|undefined/.test(t));
   const caps = await page.evaluate(() => { const R = ESG.analyze(); return { len: R.P.map((p) => p.length), proj: R.proj }; });
   check('Phase 용량 4/6/6/5 이하', caps.len.every((n, i) => n <= [4, 6, 6, 5][i]), caps.len.join('/'));
@@ -117,6 +117,61 @@ const bodyText = (page) => page.locator('body').innerText();
   check('A4 PDF 생성', pages >= 3, `${pages}쪽`);
   await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
   await page.emulateMedia({ media: 'screen' });
+  await ctx.close();
+}
+
+// 2-1. v2.3: 우선 과제 기한·완료 기준, 90일 실행표, 고객사 질의서 대응, 지원사업·상담 신청서, 응답 품질, 재진단 비교
+{
+  const { ctx, page } = await fresh();
+  await fillProfile(page, PROFILE);
+  await answerAll(page, (n) => [1, 0, 2, 1][n % 4], k1Bill);
+  const v = await page.evaluate(() => ({
+    top3: [...document.querySelectorAll('#s1 .act')].map((a) => a.textContent),
+    plan: [...document.querySelectorAll('.plan90 tbody tr')].map((r) => [...r.cells].map((c) => c.textContent.trim())),
+    scq: document.querySelectorAll('#s7 tbody tr').length, scqTxt: document.querySelector('#s7').textContent,
+    progs: document.querySelectorAll('#s9 tbody tr').length, qc: document.querySelectorAll('.qc tbody tr').length,
+    code: ESG.analyze().code, code2: ESG.analyze().code, cmp: !!document.querySelector('.cmp'), ics: !!document.querySelector('#ics') }));
+  check('우선 실행 3가지: 담당·기한·완료 기준 표시', v.top3.length > 0 && v.top3.every((t) => /담당/.test(t) && /기한 \d{4}\.\d+\.\d+/.test(t) && t.includes('완료 기준')), v.top3.length + '개');
+  const P = await page.evaluate(() => { const R = ESG.analyze(); return R.P[0].length + R.P[1].length; });
+  check('90일 실행표 = Phase 1·2 과제 수 · 담당·기한·완료 기준·체크칸', v.plan.length === P && v.plan.every((c) => c.length === 6 && c[2] && /\d{4}\.\d+\.\d+/.test(c[3]) && c[4].length > 5 && c[5] === '☐'), `${v.plan.length}/${P}`);
+  check('고객사 질의서 대응: 항목별 상태·답변 초안·근거', v.scq >= 7 && /제출 가능|보완 후 제출|준비 필요/.test(v.scqTxt) && v.scqTxt.includes('당사는') && v.scqTxt.includes('공급망 대응 K-ESG'), v.scq + '항목');
+  check('지원사업 연계: 결과 기반 제도 유형 · 공고 확인 안내', v.progs >= 2 && (await page.textContent('#s9')).includes('공고'), v.progs + '건');
+  check('응답 품질 점검 5항목 · 결과 코드 재계산 동일', v.qc === 5 && v.code === v.code2 && v.code.length >= 6, v.code);
+  check('첫 진단: 비교 카드 없음 · 재진단 일정(.ics) 버튼', !v.cmp && v.ics);
+  // 상담 신청서: 동의 없으면 차단, 동의 후 메일 작성
+  await page.click('#consult');
+  check('상담 신청서: 결과 기반 주제 자동 선택 · 동의 안내', (await page.$$('[data-topic][aria-pressed="true"]')).length >= 1 && (await page.textContent('#mBox')).includes('보유 기간'));
+  await page.fill('#cName', '홍길동'); await page.fill('#cContact', '010-1234-5678');
+  await page.click('[data-mb="0"]');
+  check('상담 신청서: 동의 없으면 보내지 않음', (await page.textContent('#cErr')).includes('동의') && !(await page.$eval('#modal', (m) => m.hidden)));
+  await page.click('[data-mb="1"]');
+  check('상담 신청서: 동의 없으면 복사도 차단', (await page.textContent('#cErr')).includes('동의'));
+  await page.check('#cAgree');
+  const nav = page.waitForEvent('request', { predicate: (r) => r.url().startsWith('mailto:'), timeout: 3000 }).then((r) => r.url()).catch(() => '');
+  await page.click('[data-mb="0"]');
+  const mail = decodeURIComponent(await nav);
+  check('상담 신청서: 동의 후 진단 요약·동의 기록 포함 메일 작성', (mail === '' && await page.$eval('#modal', (m) => m.hidden)) || (mail.includes('결과 코드') && mail.includes('동의: 예')), mail ? 'mailto' : 'modal closed');
+  // 재진단 비교: 100일 전 기록을 넣고 다시 계산
+  await page.evaluate(() => { const h = JSON.parse(localStorage.getItem('beconic_esg_hist') || '[]'); const cur = h[h.length - 1]; const old = { ...cur, t: Date.now() - 100 * 864e5, code: 'OLD', overall: cur.overall - 12, evidence: cur.evidence - 10, hi: cur.hi + 1, risks: [...cur.risks, 'R9'], docs: 10, dom: Object.fromEntries(Object.entries(cur.dom).map(([k, x]) => [k, x == null ? null : Math.max(0, x - 10)])) }; localStorage.setItem('beconic_esg_hist', JSON.stringify([old, cur])); });
+  await page.click('[data-go="result"]');
+  const c = await page.evaluate(() => { const el = document.querySelector('.cmp'); return el ? el.textContent : ''; });
+  check('재진단: 지난 진단 대비 종합·영역·증빙·서류·리스크 변화와 해소 리스크', c.includes('+12') && c.includes('100일') && c.includes('해소된 리스크') && c.includes('개인정보 유출'), c.slice(0, 60));
+  await page.click('[data-go="result"]');
+  check('재진단: 같은 결과 다시 보기는 이력 중복 저장 안 함', (await page.evaluate(() => JSON.parse(localStorage.getItem('beconic_esg_hist')).length)) === 2);
+  await page.click('#homeBtn');
+  check('시작 화면: 지난 진단 기록 안내', (await bodyText(page)).includes('지난 진단 기록이 있어요'));
+  await ctx.close();
+}
+// 2-2. 일률 응답 경고 · 보안 헤더
+{
+  const { ctx, page } = await fresh();
+  await fillProfile(page, PROFILE);
+  await answerAll(page, () => 2, k1Bill);
+  check('일률 응답(전부 같은 단계) → 응답 패턴 확인 경고', (await bodyText(page)).includes('응답 패턴 확인'));
+  await page.click('#homeBtn'); await page.click('#sampleBtn');
+  check('예시 리포트(K1 추정 포함): null·NaN·undefined 없음', !/\bnull\b|NaN|undefined/.test(await bodyText(page)));
+  const toml = readFileSync(path.join(here, '..', 'netlify.toml'), 'utf8');
+  check('보안 헤더: CSP connect-src none · HSTS · COOP · nosniff · frame DENY', /connect-src 'none'/.test(toml) && /Strict-Transport-Security/.test(toml) && /Cross-Origin-Opener-Policy/.test(toml) && /nosniff/.test(toml) && /X-Frame-Options = "DENY"/.test(toml));
   await ctx.close();
 }
 
