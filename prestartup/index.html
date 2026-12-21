@@ -541,10 +541,48 @@ main{max-width:1180px;margin:0 auto;padding:24px 20px 40px}
   .ta{border:1px solid #d1d6db;min-height:60pt}
   a{text-decoration:none}
 }
+/* v1.7.0: 실행 계획·안내 규칙·입력 점검·비교표·상담 신청서 */
+.skip{position:absolute;left:12px;top:-60px;z-index:100;background:var(--primary);color:#fff;padding:10px 16px;border-radius:10px;font-weight:800;text-decoration:none}
+.skip:focus{top:12px}
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.nrule{display:block;margin-top:4px;font-size:11.5px;color:var(--muted);font-weight:600}
+.ichk{border:1px dashed var(--line);border-radius:14px;padding:12px 14px;margin-top:10px;font-size:13.5px;color:var(--sub)}
+.ichk-h{display:flex;justify-content:space-between;gap:8px;margin-bottom:4px}.ichk-h b{color:var(--ink)}
+.ichk-f{margin:6px 0 0;padding-left:18px;color:var(--warn)}.ichk .ok{color:var(--ok);margin-top:4px}
+.pri{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.pri li{display:flex;gap:12px;border:1px solid var(--line);border-radius:14px;padding:14px}
+.pri-n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--primary);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+.pri-b{min-width:0;flex:1}.pri-b b{font-size:15.5px}
+.pri dl{display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 8px;margin:8px 0 0;font-size:13.5px}
+.pri dt{color:var(--muted);font-weight:700}.pri dd{margin:0;color:var(--ink-2)}
+.ptag{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px;background:var(--fill);color:var(--muted);vertical-align:1px}
+.ptag.lg{background:var(--primary-soft);color:var(--primary-strong)}
+.road{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rph{border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.rph-h{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}.rph-h span{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.rph ul{margin:0;padding-left:18px;font-size:13.5px;display:grid;gap:4px}
+@media(max-width:767px){.road{grid-template-columns:1fr}}
+.rtbl td{font-size:13px}.rtbl td:first-child{white-space:normal;min-width:120px}
+.cmp{min-width:640px}.cmp th[scope=row]{font-size:13.5px;color:var(--ink);font-weight:700}
+.cmp .me{background:var(--primary-soft);color:var(--primary-strong);font-weight:700}
+.uqb{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:var(--primary);border-radius:6px;padding:1px 6px;margin-left:4px}
+.dlg{border:0;border-radius:20px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 32px);color:var(--ink)}
+.dlg::backdrop{background:rgba(0,27,55,.45)}
+.dlg form{padding:22px;display:grid;gap:4px}
+.dlg-h{display:flex;justify-content:space-between;align-items:center}.dlg-h h2{font-size:20px;font-weight:800}
+.dlg-x{border:0;background:var(--fill);width:36px;height:36px;border-radius:50%;font-size:15px}
+.dlg .form-q{margin-bottom:12px}.dlg .inp{width:100%;min-width:0}
+.csum{background:var(--fill);border-radius:12px;padding:10px 12px;font-size:12.5px}.csum pre{margin:4px 0 0;white-space:pre-wrap;font-family:inherit;color:var(--sub)}
+.consent summary{font-size:13px;font-weight:700;cursor:pointer;margin-top:8px}.consent p{margin-top:6px;color:var(--sub);line-height:1.6}
+.agree{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:700;margin-top:8px}.agree input{width:20px;height:20px}
+.cerr{color:var(--red);font-size:13px;min-height:18px;margin:2px 0}
+.dlg-a{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.dlg-a .btn{padding:0 10px;font-size:14.5px}
+@media(max-width:480px){.dlg-a{grid-template-columns:1fr 1fr}.dlg-a .btn-primary{grid-column:1/-1}}
+@media print{.ptag{border:1px solid #ccd}.road{grid-template-columns:1fr 1fr 1fr}.pri li,.rph{break-inside:avoid}}
 </style>
 </head>
 <body>
-<a class="sr" href="#main">본문 바로가기</a>
+<a class="skip" href="#main" data-skip>본문 바로가기</a>
 <header class="top" role="banner">
   <div class="top-in">
     <a class="brand" href="#/" aria-label="창업 준비 가이드 홈"><img src="assets/logo.png" alt="" width="30" height="30"><span><small>BECONIC</small><b>창업 준비 가이드</b></span></a>

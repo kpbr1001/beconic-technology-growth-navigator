@@ -4,7 +4,7 @@
 'use strict';
 (function(){
 const D = window.PS_DATA;
-const VERSION = '1.6.5';
+const VERSION = '1.7.0';
 const CONTACT = {tel:'02-6124-5960', email:'start@gven.kr', kakao:'https://pf.kakao.com/_WjMxeG/chat', web:'https://www.beconic.kr/',
   addr:'서울시 구로구 디지털로27길 24, 209호', cert:'제2025-684호', company:'그로스벤처스 주식회사'};
 const MATCH_URL = 'https://beconic-grant-matching.netlify.app/';
@@ -248,7 +248,7 @@ const CALC_RULES = [
   ['실행 계획 우선순위', '① 첫 필수 인허가(없으면 진행 순서 첫 단계) ② 사업자등록(또는 정정) ③ 필수 서류 — 담당·기한·완료 기준은 법정 순서·기한에서 가져옴', '법정 기한 카드와 같은 근거'],
   ['추천 연계 진단', '예비창업자: 아이템 발굴→PMF→(매장)상권→재무→사업계획서→대출 / 기창업자: 기업성장 종합진단부터, 음식점·매장 업종이면 외식·상권 진단 추가', 'BECONIC 31 연결 지도·추천 엔진'],
   ['지원사업 유형', '예비창업자 → 예비창업자 / 기창업자: 제조 → 소공인, 매장·음식·도소매·개인서비스·숙박 → 소상인, 그 밖 → 중소기업', 'BECONIC 지원사업 MATCH 유형'],
-  ['업종 고르기 도우미', '무엇을 파나요 일치 +10 · 어디서 일치 +5 · 키워드 검색 순위 +8~+2, 점수 높은 순', '공개 점수 규칙']
+  ['업종 고르기 도우미', '무엇을 파나요 일치 +10 · 어디서 일치 +5 · 키워드 검색 순위 +8~+2, 합계 높은 순', '공개 가중치 규칙']
 ];
 // 입력 점검: 빈 항목(해당 안내는 빠짐)과 함께 보면 조심할 조합
 const ME_SHORT = {biz:'사업자등록', age:'나이', region:'지역', space:'사업장', rev:'예상 매출', prior:'업종 이력', female:'여성 대표'};
@@ -351,7 +351,7 @@ function renderHome(){
   mount(`
   ${stepper('pick')}
   <section class="hero">
-    <div class="eyebrow">예비창업자용 · 회원가입 없음 · 무료</div>
+    <div class="eyebrow">예비창업자·업종 추가 · 회원가입 없음 · 무료 · ⏱ 약 5분(3단계)</div>
     <h1 class="h-xl">업종만 고르면<br>창업 준비물을 정리해 드려요</h1>
     <p class="lead">준비 서류, 인허가·신고 순서, 업종코드, 세금 혜택까지 한 화면에. 체크하면서 하나씩 끝내 보세요.</p>
     <div class="basebar" title="세제 정보 ${TAX_BASE} 법령 기준 · 업종코드 ${CODE_Y}년 귀속 연계표"><i></i>자료 기준일 ${BASE}</div>
@@ -375,6 +375,10 @@ function renderHome(){
     <div class="value"><div class="vn">기준일 표기</div><b>언제 기준 정보인지 밝혀요</b><p>세제는 ${TAX_BASE} 법령, 업종코드는 ${CODE_Y}년 귀속 연계표 기준. 점검 주기가 지나면 화면에서 알려 드려요.</p></div>
     <div class="value"><div class="vn">이어서 준비</div><b>체크하면 이 기기에 남아요</b><p>가입 없이 진행률이 저장되고, 링크·PDF로 공유할 수 있어요. 입력값은 서버로 보내지 않아요.</p></div>
   </div>
+  <div class="sec-title"><h2>공공·민간 서비스와 비교</h2><span class="small muted">${esc(D.meta.compareBase)}</span></div>
+  <div class="card cmpc"><div class="tscroll"><table class="tbl cmp"><thead><tr><th scope="col">기능</th>${D.compare.cols.map((c,i)=>`<th scope="col" class="${i===0?'me':''}">${esc(c)}</th>`).join('')}</tr></thead>
+    <tbody>${D.compare.rows.map(r=>`<tr class="${r.unique?'uq':''}"><th scope="row">${esc(r.f)}${r.unique?' <span class="uqb">대체 불가</span>':''}</th>${r.v.map((v,i)=>`<td class="${i===0?'me':''}">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <p class="note">${esc(D.compare.note)}</p></div>
   <div class="card" style="margin-top:12px"><div class="expert">
     <div class="et"><b style="font-size:16px">업종코드만 알고 싶다면</b><p class="small muted" style="margin-top:4px">국세청 업종코드 ${NTS_UNIQUE.toLocaleString()}개를 업종명·코드로 바로 찾아 복사할 수 있어요.</p></div>
     <a class="btn btn-soft" href="#/search">업종코드 찾기</a></div></div>`, 'home');
@@ -431,9 +435,9 @@ function renderGroup(g){
 
 /* 입력은 단계(① 업종 → ② 내 상황 → ③ 결과), 결과는 탭(준비물 · 혜택·지원 · 저장·상담) */
 const GSTEPS = [
-  {k:'prepare', n:1, l:'준비물', d:'진행 순서 · 준비 서류 · 인허가', secs:['me','deadline','steps','docs','license','ask','pit']},
+  {k:'prepare', n:1, l:'준비물', d:'실행 계획 · 법정 기한 · 서류 · 인허가', secs:['me','plan','deadline','steps','docs','license','ask','pit']},
   {k:'benefit', n:2, l:'혜택·지원', d:'업종코드 · 세금 혜택 · 지원사업', secs:['code','tax','support','expand']},
-  {k:'finish',  n:3, l:'저장·상담', d:'PDF · 추천 연계 진단 · 신청 사이트', secs:['finish','next','sites','memo','about']}
+  {k:'finish',  n:3, l:'저장·상담', d:'PDF · 추천 연계 진단 · 신청 사이트', secs:['finish','next','sites','memo','rules','about']}
 ];
 const JOURNEY = [['pick','업종 고르기'],['me','내 상황'],['result','결과 보기']];
 function stepState(id){
@@ -455,8 +459,8 @@ function stepper(cur, id, group){
 }
 const NAV_EXTRA = [['me','맞춤 안내']];
 const SECS = [
-  ['deadline','법정 기한'],['steps','진행 순서'],['docs','준비 서류'],['license','인허가·신고'],['code','업종코드'],['tax','세금 혜택'],['support','지원사업'],
-  ['ask','미리 답할 질문'],['pit','놓치기 쉬운 점'],['expand','함께 등록·확장'],['next','추천 연계 진단'],['sites','신청 사이트'],['memo','내 메모'],['about','자료 기준']
+  ['plan','실행 계획'],['deadline','법정 기한'],['steps','진행 순서'],['docs','준비 서류'],['license','인허가·신고'],['code','업종코드'],['tax','세금 혜택'],['support','지원사업'],
+  ['ask','미리 답할 질문'],['pit','놓치기 쉬운 점'],['expand','함께 등록·확장'],['next','추천 연계 진단'],['sites','신청 사이트'],['memo','내 메모'],['rules','안내 규칙'],['about','자료 기준']
 ];
 function renderGuide(id, step){
   const it=BY_ID[id];
@@ -522,10 +526,16 @@ function renderGuide(id, step){
 
       ${notes.length?`<section class="card sec" id="sec-me" aria-label="내 상황 맞춤 안내"><div class="sec-h"><span class="sn">★</span><h2>내 상황 맞춤 안내</h2><a class="btn btn-soft btn-sm no-print" href="#/me?next=${it.id}">내 상황 수정</a></div>
         <div class="row mechips">${meChips().map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div>
-        ${notes.map(([c,i,t])=>`<div class="notice ${c}"><span class="ni" aria-hidden="true">${i}</span><span>${t}</span></div>`).join('')}
-        <p class="note">입력하신 내용으로 확인할 점을 골라 보여 드리는 안내예요. 적용 여부는 관할 기관·전문가 확인이 필요해요.</p></section>`
+        ${notes.map(([c,i,t,r])=>`<div class="notice ${c}"><span class="ni" aria-hidden="true">${i}</span><span>${t}${NOTE_RULES[r]?`<small class="nrule">규칙: ${esc(NOTE_RULES[r].when)} · 근거: ${esc(NOTE_RULES[r].law)}</small>`:''}</span></div>`).join('')}
+        ${chkHTML(it)}
+        <p class="note">입력하신 내용으로 확인할 점을 공개된 규칙(저장·상담 탭 '안내 규칙')으로 골라 보여 드려요. 적용 여부는 관할 기관·전문가 확인이 필요해요.</p></section>`
       :`<section class="card sec no-print" id="sec-me"><div class="expert"><div class="et"><b style="font-size:16px">내 상황을 넣으면 맞춤 안내가 붙어요</b><p class="small muted" style="margin-top:4px">나이·지역·사업장·예상 매출 — 30초, 전부 선택이에요. 세액감면 청년 기준, 자택 등록 가능 여부, 사업자등록 기한을 알려 드려요.</p></div>
         <a class="btn btn-soft" href="#/me?next=${it.id}">30초 입력</a></div></section>`}
+
+      <section class="card sec" id="sec-plan" aria-label="실행 계획">${secHead('plan', `<span class="cnt">우선순위 3 · 90일</span>`)}
+        <p class="sec-d">무엇을 누가 언제까지, 무엇이 되면 끝인지 정리했어요. <b>법정</b>은 법령에 정해진 순서·기한, <b>권장</b>은 순서를 맞추기 위한 제안이에요.${S.me.open?'':' 개업 예정일을 넣으면 날짜로 바꿔 드려요.'}</p>
+        ${planHTML(it)}
+      </section>
 
       <section class="card sec" id="sec-deadline" aria-label="법정 기한">${secHead('deadline', S.me.open?`<span class="cnt">${OWN()?'업종 추가':'개업'} ${ymd(new Date(S.me.open+'T00:00:00'))} 기준</span>`:`<a class="link-btn no-print" href="#/me?next=${id}">개업 예정일 넣기</a>`)}
         <p class="sec-d">법령에 정해진 순서와 마감만 담았어요. 처리에 며칠 걸리는지는 기관마다 달라 넣지 않았어요.${S.me.open?'':' 개업 예정일을 넣으면 날짜로 바꿔 드려요.'}</p>
@@ -617,16 +627,23 @@ function renderGuide(id, step){
         <div class="fin no-print">
           <button class="fcard" type="button" data-act="print"><b>① ${IN_APP?'체크리스트 복사':'PDF로 저장'}</b><span>${IN_APP?'나와의 채팅에 붙여 넣어 보관':'한눈에 보기 + 남은 할 일 + 전체 체크리스트'}</span></button>
           <a class="fcard" href="${esc(matchUrl(it))}" target="_blank" rel="noopener"><b>② 지원사업 찾기 ↗</b><span>${PERSONA_L[matchPersona(it)]}·이 업종${S.me.region?'·'+esc(S.me.region):''} 조건으로 접수 중 공고 확인</span></a>
-          <a class="fcard" href="${CONTACT.kakao}" target="_blank" rel="noopener"><b>③ 전문가에게 확인</b><span>서류·세금 요건을 카카오톡으로 물어보기 · ${CONTACT.tel}</span></a>
+          <button class="fcard" type="button" data-act="consult"><b>③ 상담 신청서</b><span>이 결과를 담아 전문가에게 신청 · 동의 후 메일·복사 · ${CONTACT.tel}</span></button>
         </div>
         <div class="print-only pcontact"><b>전문가 확인이 필요하면</b> ${CONTACT.company}(중소벤처기업부 인증 중소기업상담회사 ${CONTACT.cert}) · ${CONTACT.tel} · ${CONTACT.email} · 카카오톡 채널 'BECONIC' · www.beconic.kr<br>지원사업 찾기: beconic-grant-matching.netlify.app · 이 가이드 다시 보기: ${esc(shareLink(id).replace(/^https?:\/\//,''))}</div>
+      </section>
+
+      <section class="card sec no-print" id="sec-rules" aria-label="안내 규칙">${secHead('rules', `<span class="cnt">공개</span>`)}
+        <p class="sec-d">이 가이드의 맞춤 안내·기한·추천은 아래 규칙으로만 만들어요. 평가하지 않고, 같은 입력이면 같은 결과가 나와요(결과 코드 <b class="mono">${resultCode(it)}</b>).</p>
+        ${rulesHTML()}
       </section>
 
       <section class="card sec disc" id="sec-about">${secHead('about')}
         <p><b>기준일</b> 이 가이드의 자료 기준일은 <b>${BASE}</b>, 세제 수치는 <b>${TAX_BASE} 법령</b>, 업종코드는 <b>${esc(D.meta.codeBase)}</b> 기준이에요. 다음 세제 점검 예정은 ${TAX_NEXT}이에요.</p>
         <p><b>자료의 성격</b> 업종별 준비 사항을 미리 살펴보도록 정리한 참고 자료예요. 세무·법률·행정상 확정 자문이 아니며, 진단·평가를 하지 않아요. ${reviewed?'':'이 업종 자료는 BECONIC 내부 정리 자료로 업종별 전문가 검수 전이에요. '}</p>
         <p><b>달라질 수 있는 것</b> 인허가 요건·세액감면·지원사업 자격은 사업 형태, 대표자 요건, 소재지, 업력, 관계 법령·공고에 따라 달라지고 수시로 바뀌어요. 중요한 결정 전에는 관할 기관과 세무사·행정사 등 전문가에게 확인하세요.</p>
-        <p><b>개인정보</b> 입력한 상황·체크·메모는 이 기기 브라우저에만 저장되고 서버로 보내지 않아요. '내 준비함'에서 언제든 지울 수 있어요.</p>
+        <p><b>개인정보</b> 입력한 상황·체크·메모는 이 기기 브라우저에만 저장되고 서버로 보내지 않아요. '내 준비함'에서 언제든 지울 수 있어요. 상담 신청서도 서버로 보내지 않고, 동의한 뒤 메일 앱으로 넘기거나 복사만 해요.</p>
+        <p><b>보안</b> 서버 API·인증키를 쓰지 않는 정적 사이트라 외부에서 호출하거나 키가 새어 나갈 통로가 없어요. 보안 헤더(CSP·HSTS·프레임 차단·교차 출처 차단)를 적용했어요.</p>
+        <p><b>재현성</b> 결과 코드 <b class="mono">${resultCode(it)}</b> — 같은 업종·입력·버전이면 같은 코드와 같은 안내가 나와요.</p>
       </section>
 
       ${stepNav(G, id)}
@@ -647,6 +664,108 @@ function renderGuide(id, step){
   const memo=$('#memo');
   memo.addEventListener('input', ()=>{ S.memo[id]=memo.value.slice(0,2000); if(!S.memo[id]) delete S.memo[id]; save(); });
   setupSpy();
+}
+/* ---------- 실행 계획: 우선순위 3 + 담당·기한·완료 기준 + 90일 로드맵 (법정 순서·기한에서 만듦, 추정 소요기간 없음) ---------- */
+function mustLic(it){ return it.license.filter(l=>!/통신판매|위생교육/.test(l.name) && !LIC_NONE.test(l.name) && !LIC_COND.test(l.name)); }
+function chkHTML(it){
+  const c=inputCheck(it);
+  return `<div class="ichk"><div class="ichk-h"><b>입력 점검</b><span>${c.filled}/${c.total}개 입력</span></div>
+    ${c.missing.length?`<p>입력하지 않은 항목: ${esc(c.missing.join(', '))} — 해당 맞춤 안내는 빠지고 일반 안내만 보여요.</p>`:'<p>모든 항목을 입력했어요.</p>'}
+    ${c.flags.length?`<ul class="ichk-f">${c.flags.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`:'<p class="ok">함께 보면 어긋나는 입력 조합은 없어요.</p>'}</div>`;
+}
+function planOf(it){
+  const open=S.me.open, od=open?new Date(open+'T00:00:00'):null, own=OWN(), lic=mustLic(it), p=S.prog[it.id]||{d:{},s:{}};
+  const must=it.docs.map((d,i)=>[d,i]).filter(([d])=>docTag(d)[0]==='must'), mustDone=must.filter(([,i])=>p.d[i]).length;
+  const steps=(it.licenseProcess||[]).map(stripNum);
+  const pr=[];
+  if(lic.length) pr.push({t:`인허가 받기 · ${lic[0].name}${lic.length>1?` 외 ${lic.length-1}건`:''}`, who:`대표 → ${lic[0].org&&lic[0].org!=='-'?lic[0].org:'관할 기관'}`, due:'사업자등록 신청 전', legal:true, done:'신고증·등록증·허가증 수령'});
+  else pr.push({t:steps[0]||'업종 요건 확인', who:'대표', due:'개업 전', legal:false, done:'진행 순서 1단계 체크'});
+  pr.push(own
+    ? {t:'사업자등록 정정 · 업종 추가', who:'대표(홈택스) · 필요 시 세무사', due: od?`${ymd(od)} 새 업종 시작 후 지체 없이`:'새 업종 시작 후 지체 없이', legal:true, done:'정정 신고 처리 완료(업종 추가 확인)'}
+    : {t:'사업자등록 신청', who:'대표(홈택스·세무서) · 필요 시 세무사', due: od?`${ymd(bizRegDue(open))}까지`:`사업 시작일부터 ${RULE.bizRegDays}일 안에`, legal:true, done:'사업자등록증 발급'});
+  pr.push({t:`필수 서류 ${must.length}종 준비`, who:'대표', due:'인허가 신청 전', legal:false, done:`필수 서류 ${must.length}종 체크 완료 (지금 ${mustDone}/${must.length})`});
+  const vat=deadlines(it).find(x=>/부가가치세/.test(x.t)), fx=nextSteps(it, bizOf())[0];
+  const ph=(a,b)=>od?`${a!=null?ymd(addDays(open,a)):''} ~ ${ymd(addDays(open,b))}`:'';
+  const road=[
+    {k:'개업 전', when: od?`~ ${ymd(addDays(open,-1))}`:'개업 전', items:[
+      ...(hasIn(it,/위생교육/)?[['위생교육 이수',true]]:[]),
+      ...lic.map(l=>[`${l.name}`,true]),
+      ...((STORE_IDS.has(it.id)||S.me.space==='rent')?[['임대차 계약 전 건축물 용도 확인(세움터)',false]]:[]),
+      [`필수 서류 ${must.length}종 준비`,false]]},
+    {k:'개업 ~ 30일', when: ph(0,30), items:[
+      [own?'사업자등록 정정(업종 추가)':`사업자등록 신청${od?` (${ymd(bizRegDue(open))}까지)`:''}`,true],
+      ...(hasIn(it,/통신판매/)?[['통신판매업 신고(온라인 판매 전)',true]]:[]),
+      [`지원사업 확인 — ${PERSONA_L[matchPersona(it)]} 조건`,false]]},
+    {k:'31 ~ 90일', when: ph(31,90), items:[
+      [`첫 부가세 신고 준비 — ${vat?vat.when.split(' · ')[0]:'신고 기한 확인'}`,true],
+      ['장부·증빙(세금계산서·카드 매출) 정리 체계 만들기',false],
+      ...(fx?[['저장·상담 탭의 추천 연계 1순위 확인',false]]:[])]}
+  ];
+  return {pr, road};
+}
+function planHTML(it){
+  const {pr, road}=planOf(it), tag=l=>`<span class="ptag ${l?'lg':''}">${l?'법정':'권장'}</span>`;
+  return `<ol class="pri">${pr.map((x,i)=>`<li><span class="pri-n">${i+1}</span><div class="pri-b"><b>${esc(x.t)}</b>
+      <dl><dt>담당</dt><dd>${esc(x.who)}</dd><dt>기한</dt><dd>${esc(x.due)} ${tag(x.legal)}</dd><dt>완료 기준</dt><dd>${esc(x.done)}</dd></dl></div></li>`).join('')}</ol>
+    <div class="sub-h">90일 로드맵</div>
+    <div class="road">${road.map(r=>`<div class="rph"><div class="rph-h"><b>${esc(r.k)}</b>${r.when?`<span>${esc(r.when)}</span>`:''}</div><ul>${r.items.map(([t,l])=>`<li>${esc(t)} ${tag(l)}</li>`).join('')}</ul></div>`).join('')}</div>`;
+}
+function rulesHTML(){
+  return `<div class="tscroll"><table class="tbl rtbl"><thead><tr><th>입력·조건</th><th>나오는 안내</th><th>근거</th></tr></thead><tbody>
+    ${Object.entries(NOTE_RULES).map(([k,r])=>`<tr><td>${esc(r.when)}</td><td>맞춤 안내 · ${esc(NOTE_TITLE[k]||k)}</td><td>${esc(r.law)}</td></tr>`).join('')}
+    ${CALC_RULES.map(([n,f,b])=>`<tr><td>${esc(n)}</td><td>${esc(f)}</td><td>${esc(b)}</td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+const NOTE_TITLE = {'biz':'사업자등록 정정·창업 범위','age-y':'청년 세액감면','age-m':'병역 기간 차감','reg-c':'수도권 감면율','reg-n':'비수도권 감면율','sp-home-x':'자택 등록 어려움','sp-home':'임대주택 동의','sp-rent':'건축물 용도 확인','sp-shared':'공유오피스 확인','sp-own':'자가 세금·비용','rev-l':'간이과세 가능성','rev-g':'일반과세','prior':'창업 인정 여부','female':'여성기업 확인','open-own':'정정신고 시점','open-late':'사업자등록 기한 지남','open':'사업자등록 기한'};
+
+/* ---------- 상담 신청서(동의 포함) — 서버 전송 없음: 메일 앱으로 넘기거나 복사 ---------- */
+const CONSULT_TOPICS = ['인허가·영업신고','사업자등록·세무','지원사업·정책자금','상권·임대차','업종코드 확인'];
+function consultSummary(it){
+  const pr=progressOf(it.id), {pr:pri}=planOf(it), chips=meChips();
+  return [`업종: ${it.name} (${it.group})`, `결과 코드: ${resultCode(it)} · 가이드 v${VERSION} · 자료 기준일 ${BASE}`,
+    `내 상황: ${chips.length?chips.join(' · '):'입력 안 함'}`, `준비 진행률: ${pr.pct}% (순서 ${pr.ds}/${pr.ns} · 서류 ${pr.dd}/${pr.nd})`,
+    `우선순위: ${pri.map((x,i)=>`${i+1}) ${x.t}`).join(' / ')}`];
+}
+function openConsult(it){
+  const pre=[...(mustLic(it).length?['인허가·영업신고']:[]),'사업자등록·세무',...(STORE_IDS.has(it.id)?['상권·임대차']:[])];
+  let dlg=$('#consult'); if(dlg) dlg.remove();
+  document.body.insertAdjacentHTML('beforeend', `<dialog id="consult" class="dlg" aria-labelledby="cTitle"><form id="cForm" novalidate>
+    <div class="dlg-h"><h2 id="cTitle">상담 신청서</h2><button type="button" class="dlg-x" data-cact="close" aria-label="닫기">✕</button></div>
+    <p class="small muted">이 가이드 결과가 자동으로 함께 들어가요. ${esc(CONTACT.company)} 전문가가 연락드려요.</p>
+    <div class="form-q"><label class="ql" for="cName">이름</label><input class="inp" id="cName" autocomplete="name" maxlength="40"></div>
+    <div class="form-q"><label class="ql" for="cContact">연락처 (전화 또는 이메일)</label><input class="inp" id="cContact" autocomplete="tel" maxlength="80"></div>
+    <div class="form-q" role="group" aria-labelledby="cTop"><div class="ql" id="cTop">상담 주제 <span class="opt-l">결과 기준 추천 선택됨</span></div>
+      <div class="opts">${CONSULT_TOPICS.map(t=>`<button type="button" class="opt" data-topic="${esc(t)}" aria-pressed="${pre.includes(t)}">${esc(t)}</button>`).join('')}</div></div>
+    <div class="form-q" role="group" aria-labelledby="cTm"><div class="ql" id="cTm">희망 연락 시간</div>
+      <div class="opts">${['오전','오후','무관'].map((t,i)=>`<button type="button" class="opt" data-time="${t}" aria-pressed="${i===2}">${t}</button>`).join('')}</div></div>
+    <div class="csum"><b>함께 보내는 내용</b><pre>${esc(consultSummary(it).join('\n'))}</pre></div>
+    <details class="consent"><summary>개인정보 수집·이용 안내</summary><p class="small">수집 항목: 이름, 연락처, 업종·내 상황·준비 진행률(위 내용) · 목적: 상담 일정 회신과 상담 진행 · 보유 기간: 상담 종료 후 1년(요청 시 즉시 파기) · 수집자: ${esc(CONTACT.company)}<br>
+      동의하지 않아도 돼요. 그때는 전화(${esc(CONTACT.tel)})나 카카오톡으로 상담할 수 있어요. 이 화면은 내용을 서버로 보내지 않고, 메일 앱으로 넘기거나 복사만 해요.</p></details>
+    <label class="agree"><input type="checkbox" id="cAgree"> <span>[필수] 개인정보 수집·이용에 동의해요</span></label>
+    <p class="cerr" id="cErr" role="alert"></p>
+    <div class="dlg-a"><button type="button" class="btn btn-primary" data-cact="mail">메일로 신청하기</button><button type="button" class="btn btn-line" data-cact="copy">내용 복사</button>
+      <a class="btn btn-gray" href="${CONTACT.kakao}" target="_blank" rel="noopener">카카오톡 상담 ↗</a></div>
+  </form></dialog>`);
+  dlg=$('#consult');
+  dlg.querySelectorAll('[data-topic]').forEach(b=>b.addEventListener('click', ()=>b.setAttribute('aria-pressed', b.getAttribute('aria-pressed')!=='true')));
+  dlg.querySelectorAll('[data-time]').forEach(b=>b.addEventListener('click', ()=>dlg.querySelectorAll('[data-time]').forEach(x=>x.setAttribute('aria-pressed', x===b?'true':'false'))));
+  dlg.addEventListener('click', async e=>{
+    const a=e.target.closest('[data-cact]'); if(!a) return;
+    if(a.dataset.cact==='close'){ dlg.close(); return; }
+    const nm=$('#cName').value.trim(), ct=$('#cContact').value.trim(), err=$('#cErr');
+    if(!nm||!ct){ err.textContent='이름과 연락처를 입력해 주세요.'; return; }
+    if(!/^[0-9+\-\s()]{8,}$/.test(ct) && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(ct)){ err.textContent='연락처는 전화번호나 이메일 형식으로 입력해 주세요.'; return; }
+    if(!$('#cAgree').checked){ err.textContent='개인정보 수집·이용에 동의해야 신청서를 보낼 수 있어요.'; return; }
+    err.textContent='';
+    const topics=[...dlg.querySelectorAll('[data-topic][aria-pressed="true"]')].map(b=>b.dataset.topic), tm=(dlg.querySelector('[data-time][aria-pressed="true"]')||{}).dataset||{};
+    const today=ymd(new Date());
+    const body=['[창업 준비 가이드 상담 신청]', `이름: ${nm}`, `연락처: ${ct}`, `상담 주제: ${topics.join(', ')||'미선택'}`, `희망 연락 시간: ${tm.time||'무관'}`, `개인정보 수집·이용 동의: 예 (${today})`, '', '— 가이드 결과 —', ...consultSummary(it)].join('\n');
+    if(a.dataset.cact==='copy'){ const ok=await copyText(body); toast(ok?`신청 내용을 복사했어요. ${CONTACT.email}로 보내 주세요.`:'복사가 안 되는 환경이에요. 메일로 신청을 눌러 주세요.'); return; }
+    location.href=`mailto:${CONTACT.email}?subject=${encodeURIComponent('[창업 준비 가이드 상담 신청] '+it.name)}&body=${encodeURIComponent(body)}`;
+    dlg.close(); toast('메일 앱에서 보내기를 눌러 주세요.');
+  });
+  if(dlg.showModal) dlg.showModal(); else dlg.setAttribute('open','');
+  $('#cName').focus();
 }
 function nextHTML(it, biz){   // 추천 연계 진단: 연결 버튼 + 업종·업태별 추천 이유(주소는 표기하지 않음)
   return `<div class="nx">${nextSteps(it, biz).map((x,i)=>`<a class="nxb" href="${esc(x.url)}" target="_blank" rel="noopener"><span class="nx-n">${i+1}</span><b>${esc(x.n)}</b><i aria-hidden="true">↗</i>${x.why?`<span class="nx-w">${esc(x.why)}</span>`:''}</a>`).join('')}</div>`;
@@ -677,7 +796,7 @@ function resultSummary(it, notes){
       ${S.me.open&&!OWN()?`<div class="${duePassed(S.me.open)?'rs-late':''}"><span>사업자등록 기한</span><b>${ymd(bizRegDue(S.me.open))}까지${duePassed(S.me.open)?' · 지남':''}</b></div>`:''}
       <div><span>내 상황 · 맞춤 안내</span><b>${hasMe()?`${chips.slice(0,3).map(esc).join(' · ')}${chips.length>3?' 외':''}<br>안내 ${notes.length}개 <button type="button" class="link-btn" data-go="sec-me">보기</button> · <a class="link-btn" href="#/me?next=${it.id}">수정</a>`:`<a class="link-btn" href="#/me?next=${it.id}">내 상황 넣기</a>`}</b></div>
     </div>
-    <p class="rs-m">📅 자료 기준일 <b>${BASE}</b> · 세제 ${TAX_BASE} 법령 · 업종코드 ${CODE_Y}년 귀속 연계표 · <span title="BECONIC 내부 정리 자료">${reviewed?'✓ 전문가 검수':'내부 정리·검수 전'}</span></p>
+    <p class="rs-m">📅 자료 기준일 <b>${BASE}</b> · 세제 ${TAX_BASE} 법령 · 업종코드 ${CODE_Y}년 귀속 연계표 · <span title="BECONIC 내부 정리 자료">${reviewed?'✓ 전문가 검수':'내부 정리·검수 전'}</span> · 결과 코드 <span class="mono">${resultCode(it)}</span></p>
   </section>`;
 }
 // 마지막 탭의 주 버튼: 예비창업자 → 지원사업 찾기 · 기창업자 → 추천 연계 진단의 첫 단계(기업성장 종합진단)
@@ -897,6 +1016,7 @@ function renderMy(){
 
 /* ---------- 공통 이벤트(위임) ---------- */
 document.addEventListener('click', async e=>{
+  const sk=e.target.closest('[data-skip]'); if(sk){ e.preventDefault(); const m=$('#main'); m.focus(); m.scrollIntoView(); return; }
   const c=e.target.closest('[data-copy]');
   if(c){ const ok=await copyText(c.dataset.copy); toast(ok?`업종코드 ${c.dataset.copy}를 복사했어요.`:'복사가 안 되는 환경이에요. 길게 눌러 복사해 주세요.'); return; }
   const del=e.target.closest('[data-del]');
@@ -919,6 +1039,7 @@ document.addEventListener('click', async e=>{
   const a=e.target.closest('[data-act]');
   if(a && id){
     if(a.dataset.act==='share'){ const ok=await copyText(shareLink(id)); toast(ok?'가이드 링크를 복사했어요. 체크 내용은 링크에 담기지 않아요.':'복사가 안 되는 환경이에요.'); }
+    if(a.dataset.act==='consult'){ openConsult(BY_ID[id]); return; }
     if(a.dataset.act==='print'){
       if(IN_APP){ const ok=await copyText(summary(id)); toast(ok?'앱 안 브라우저는 PDF 저장이 안 돼요. 체크리스트를 복사했으니 나와의 채팅에 붙여 넣어 보관하세요.':'다른 브라우저로 열어 PDF로 저장해 주세요.'); }
       else printGuide(id);
@@ -956,5 +1077,5 @@ window.addEventListener('hashchange', ()=>{ render(); afterNav(); });
 render();
 
 /* QA용 읽기 전용 노출 */
-window.PS = {finderRank, deadlines, nextSteps, matchPersona, VERSION, RULE, CODE_Y, BY_ID, searchGuides, searchCodes, progressOf, situationNotes, matchUrl, docTag, taxExpired, sanitizeMe, summary, NTS_UNIQUE, get S(){ return S; }};
+window.PS = {finderRank, deadlines, planOf, inputCheck, resultCode, NOTE_RULES, CALC_RULES, nextSteps, matchPersona, VERSION, RULE, CODE_Y, BY_ID, searchGuides, searchCodes, progressOf, situationNotes, matchUrl, docTag, taxExpired, sanitizeMe, summary, NTS_UNIQUE, get S(){ return S; }};
 })();
