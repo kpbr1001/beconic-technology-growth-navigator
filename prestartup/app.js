@@ -218,27 +218,78 @@ function matchUrl(it){
 
 /* ---------- 내 상황 맞춤 안내 (사실 안내만, 판정·점수 없음) ---------- */
 const FACILITY_GROUPS = ['음식점업','제조업','숙박업','교육서비스업','보건업'];
+/* ---------- 안내 규칙(공개) — 맞춤 안내는 아래 규칙으로만 만든다(입력 → 안내 → 근거). 같은 입력이면 같은 결과 ---------- */
+const NOTE_RULES = {
+  'biz':      {when:'사업자등록 = 있어요(기창업자)', law:'부가가치세법 시행령 제14조 · 조세특례제한법 제6조'},
+  'age-y':    {when:`나이 = 만 ${RULE.youthTaxAgeMax}세 이하`, law:'조세특례제한법 제6조'},
+  'age-m':    {when:`나이 = 만 ${RULE.youthTaxAgeMax+1}~${RULE.youthSupportAgeMax}세`, law:'조세특례제한법 시행령(병역 기간 차감)'},
+  'reg-c':    {when:'지역 = 서울·경기·인천', law:'조세특례제한법 제6조(지역별 감면율)'},
+  'reg-n':    {when:'지역 = 그 밖의 시·도', law:'조세특례제한법 제6조(지역별 감면율)'},
+  'sp-home-x':{when:'사업장 = 자택 + 시설 기준 업종(음식점·제조·숙박·교육·보건)', law:'업종별 인허가 근거 법령의 시설 기준'},
+  'sp-home':  {when:'사업장 = 자택(그 밖의 업종)', law:'임대차 계약 조건(법령 아님)'},
+  'sp-rent':  {when:'사업장 = 임차', law:'건축법(건축물 용도) · 업종별 인허가 기준'},
+  'sp-shared':{when:'사업장 = 공유오피스·비상주', law:'관할 세무서 사업장 확인 실무'},
+  'sp-own':   {when:'사업장 = 자가', law:'지방세법(취득세·재산세) · 소득세법(필요경비)'},
+  'rev-l':    {when:'첫해 매출 = 1억원 미만', law:'부가가치세법 제61조(간이과세)'},
+  'rev-g':    {when:'첫해 매출 = 1억원 이상', law:'부가가치세법 제61조(간이과세)'},
+  'prior':    {when:'같은 업종 사업 이력 = 있어요', law:'조세특례제한법 제6조(창업의 범위)'},
+  'female':   {when:'여성 대표 = 네', law:'여성기업지원에 관한 법률'},
+  'open-own': {when:'사업자등록 있음 + 날짜 입력', law:LAW_REF('bizFix')},
+  'open-late':{when:`개업 예정일 + ${RULE.bizRegDays}일 < 오늘(예비창업자)`, law:LAW_REF('bizReg')},
+  'open':     {when:'개업 예정일 입력(예비창업자)', law:LAW_REF('bizReg')}
+};
+function LAW_REF(k){ return D.meta.deadlineLaws[k]; }
+// 계산·추천 규칙(화면의 '안내 규칙' 표에 그대로 공개)
+const CALC_RULES = [
+  ['사업자등록 기한', `개업 예정일 + ${RULE.bizRegDays}일 (기창업자는 업종 추가 시 지체 없이 정정)`, `${LAW_REF('bizReg')} · ${LAW_REF('bizFix')}`],
+  ['첫 부가세 신고', `일반과세: 1~6월 개업 → 그해 ${RULE.vatGeneralH1Due.replace('-','/')}, 7~12월 → 다음 해 ${RULE.vatGeneralH2Due.replace('-','/')} · 간이: 다음 해 ${RULE.vatSimpleDue.replace('-','/')}`, `${LAW_REF('vatGeneral')} · ${LAW_REF('vatSimple')}`],
+  ['첫 종합소득세', `개업 다음 해 ${RULE.incomeTaxDue.replace('-','/')} (성실신고확인 ${RULE.incomeTaxFaithfulDue.replace('-','/')})`, LAW_REF('incomeTax')],
+  ['준비 서류 분류', '서류 이름에 신청서·신고서·허가·면허·등록증·임대차 등 → 필수 / 사업계획·포트폴리오·실적 등 → 권장 / "(해당 시)" → 해당 시', '업종 자료 + 공개 분류 규칙'],
+  ['실행 계획 우선순위', '① 첫 필수 인허가(없으면 진행 순서 첫 단계) ② 사업자등록(또는 정정) ③ 필수 서류 — 담당·기한·완료 기준은 법정 순서·기한에서 가져옴', '법정 기한 카드와 같은 근거'],
+  ['추천 연계 진단', '예비창업자: 아이템 발굴→PMF→(매장)상권→재무→사업계획서→대출 / 기창업자: 기업성장 종합진단부터, 음식점·매장 업종이면 외식·상권 진단 추가', 'BECONIC 31 연결 지도·추천 엔진'],
+  ['지원사업 유형', '예비창업자 → 예비창업자 / 기창업자: 제조 → 소공인, 매장·음식·도소매·개인서비스·숙박 → 소상인, 그 밖 → 중소기업', 'BECONIC 지원사업 MATCH 유형'],
+  ['업종 고르기 도우미', '무엇을 파나요 일치 +10 · 어디서 일치 +5 · 키워드 검색 순위 +8~+2, 점수 높은 순', '공개 점수 규칙']
+];
+// 입력 점검: 빈 항목(해당 안내는 빠짐)과 함께 보면 조심할 조합
+const ME_SHORT = {biz:'사업자등록', age:'나이', region:'지역', space:'사업장', rev:'예상 매출', prior:'업종 이력', female:'여성 대표'};
+function inputCheck(it){
+  const m=S.me, missing=ME_Q.filter(q=>!m[q.k]).map(q=>ME_SHORT[q.k]||q.k);
+  if(!m.open) missing.push('개업 예정일');
+  const total=ME_Q.length+1, filled=total-missing.length, flags=[];
+  if(m.biz!=='own' && m.open && duePassed(m.open)) flags.push('개업 예정일이 지났는데 사업자등록이 없다고 하셨어요. 이미 개업했다면 바로 등록하고, 아니면 날짜를 고쳐 주세요.');
+  if(m.age==='u34' && m.prior==='yes') flags.push('청년 나이 요건은 맞지만 같은 업종 이력이 있어 창업 세액감면이 안 될 수 있어요.');
+  if(m.rev==='lt1' && (it.group==='제조업' || /도매/.test(it.name))) flags.push('간이과세(1억원 미만)를 고르셨지만 제조·도매 업종은 간이과세가 배제될 수 있어요.');
+  if(m.space==='home' && FACILITY_GROUPS.includes(it.group)) flags.push(`자택 사업장과 ${it.group}(시설 기준 업종)은 함께 성립하기 어려워요.`);
+  if(m.biz==='own' && m.prior==='no' && m.age==='u34') flags.push('이미 사업 중이라면 새 업종 추가는 창업 세액감면의 "창업"으로 보지 않는 경우가 많아요.');
+  return {filled, total, missing, flags};
+}
+// 결과 코드: 업종·입력·버전·자료 기준일로 계산 — 같은 입력이면 같은 코드(재현성 확인용)
+function resultCode(it){
+  const me=Object.keys(S.me).sort().map(k=>k+'='+S.me[k]).join('&');
+  let h=2166136261; for(const ch of `${VERSION}|${D.meta.guideBaseDate}|${it.id}|${me}`){ h^=ch.charCodeAt(0); h=Math.imul(h,16777619)>>>0; }
+  return 'PS-'+h.toString(36).toUpperCase().padStart(7,'0').slice(-7);
+}
 function situationNotes(it){
   const m=S.me, out=[];
-  if(m.biz==='own') out.push(['blue','🧾','<b>이미 사업자등록이 있다면</b> 새로 등록하지 않고 기존 사업자에 업종을 추가(사업자등록 정정신고)할 수 있어요. 다만 같은 사업을 이어 가거나 업종만 늘리는 경우는 창업 세액감면의 \'창업\'으로 보지 않을 수 있어요.']);
-  if(m.age==='u34') out.push(['blue','🎯',`<b>세액감면 '청년' 기준(창업일 기준 만 15~${RULE.youthTaxAgeMax}세)</b>에 해당할 수 있어요. ${RULE.startupTaxFrom} 이후 창업분은 창업 지역에 따라 감면율이 ${RULE.startupTaxYouthRange}로 달라져요. 만 ${RULE.youthSupportAgeMax}세 이하 대상 청년 창업지원사업도 함께 살펴보세요.`]);
-  if(m.age==='u39') out.push(['','🎯',`세액감면의 청년 기준(만 ${RULE.youthTaxAgeMax}세)은 넘지만 <b>병역을 이행했다면 최대 ${RULE.militaryDeductMaxYears}년을 빼고</b> 나이를 계산해요. 만 ${RULE.youthSupportAgeMax}세 이하 대상 청년 창업지원사업(예: 청년창업사관학교)은 해당될 수 있어요.`]);
-  if(m.region && CAPITAL.includes(m.region)) out.push(['warn','📍',`<b>${esc(m.region)}(수도권)</b>은 같은 시·도 안에서도 과밀억제권역인지, 인구감소지역인지에 따라 창업중소기업 세액감면율이 달라요. 사업장 주소를 정하기 전에 세무서·세무사에게 확인하세요.`]);
-  else if(m.region) out.push(['','📍',`<b>${esc(m.region)}(비수도권)</b>은 ${RULE.startupTaxFrom} 이후 창업분 기준 청년 창업 세액감면율이 가장 높은 구간(${RULE.startupTaxNonCapitalYouth})이에요. 청년 외에는 율이 낮아요.`]);
-  if(m.space==='home' && FACILITY_GROUPS.includes(it.group)) out.push(['warn','🏠',`<b>${esc(it.group)}</b>은 시설 기준이 있어 <b>자택으로는 영업신고·등록이 어려운 경우가 많아요.</b> 사업장 후보부터 정해 주세요.`]);
-  else if(m.space==='home') out.push(['','🏠','자택을 사업장으로 등록할 수 있는 업종이에요. 다만 임대주택·오피스텔은 계약상 사업자등록이 제한될 수 있어 집주인 동의를 확인하세요.']);
-  if(m.space==='rent') out.push(['warn','📑','<b>임대차 계약 전에 건축물대장 용도</b>(세움터)를 확인하세요. 용도가 업종과 맞지 않으면 영업신고·등록이 반려돼요. 계약서에 \'인허가 불가 시 계약 해제\' 특약을 넣는 것도 방법이에요.']);
-  if(m.space==='shared') out.push(['warn','🏢','공유오피스·비상주 사무실은 업종에 따라 사업자등록이 안 되거나 세무서가 실제 사업장 확인을 요구할 수 있어요. 지원사업도 \'사업장 소재지\' 요건을 따로 봐요.']);
-  if(m.space==='own') out.push(['','🏠','자가 사업장은 취득세·재산세와 감가상각·이자 비용 처리를 함께 검토하세요. 주거와 함께 쓰면 비용을 나눠 처리해야 해요.']);
-  if(m.rev==='lt1') out.push(['','💵',`첫해 매출이 연 ${RULE.simpleVatLimit} 미만이면 <b>간이과세</b>로 시작할 수 있어요. 다만 일부 업종(전문직 서비스·일정 제조업 등)과 지역은 안 되고, 세금계산서를 받는 거래처가 많다면 일반과세가 나을 수 있어요.`]);
-  if(m.rev==='gt1') out.push(['','💵','연 매출 1억원 이상이면 <b>일반과세자</b>로 시작하는 게 보통이에요. 매입 세금계산서를 꼼꼼히 받아 두면 부가세를 줄일 수 있어요.']);
-  if(m.prior==='yes') out.push(['warn','⚠️','같은 업종 사업 이력이 있으면 <b>창업중소기업 세액감면의 \'창업\'으로 인정되지 않을 수 있어요</b>(사업 승계·이전·같은 업종 재개 등). 등록 전에 세무사에게 확인하세요.']);
-  if(m.female==='y') out.push(['','👩‍💼','여성 대표는 사업 개시 후 <b>여성기업 확인</b>(여성기업종합정보포털)을 받으면 여성창업 지원사업·공공구매 우대를 받을 수 있어요.']);
+  if(m.biz==='own') out.push(['blue','🧾','<b>이미 사업자등록이 있다면</b> 새로 등록하지 않고 기존 사업자에 업종을 추가(사업자등록 정정신고)할 수 있어요. 다만 같은 사업을 이어 가거나 업종만 늘리는 경우는 창업 세액감면의 \'창업\'으로 보지 않을 수 있어요.','biz']);
+  if(m.age==='u34') out.push(['blue','🎯',`<b>세액감면 '청년' 기준(창업일 기준 만 15~${RULE.youthTaxAgeMax}세)</b>에 해당할 수 있어요. ${RULE.startupTaxFrom} 이후 창업분은 창업 지역에 따라 감면율이 ${RULE.startupTaxYouthRange}로 달라져요. 만 ${RULE.youthSupportAgeMax}세 이하 대상 청년 창업지원사업도 함께 살펴보세요.`,'age-y']);
+  if(m.age==='u39') out.push(['','🎯',`세액감면의 청년 기준(만 ${RULE.youthTaxAgeMax}세)은 넘지만 <b>병역을 이행했다면 최대 ${RULE.militaryDeductMaxYears}년을 빼고</b> 나이를 계산해요. 만 ${RULE.youthSupportAgeMax}세 이하 대상 청년 창업지원사업(예: 청년창업사관학교)은 해당될 수 있어요.`,'age-m']);
+  if(m.region && CAPITAL.includes(m.region)) out.push(['warn','📍',`<b>${esc(m.region)}(수도권)</b>은 같은 시·도 안에서도 과밀억제권역인지, 인구감소지역인지에 따라 창업중소기업 세액감면율이 달라요. 사업장 주소를 정하기 전에 세무서·세무사에게 확인하세요.`,'reg-c']);
+  else if(m.region) out.push(['','📍',`<b>${esc(m.region)}(비수도권)</b>은 ${RULE.startupTaxFrom} 이후 창업분 기준 청년 창업 세액감면율이 가장 높은 구간(${RULE.startupTaxNonCapitalYouth})이에요. 청년 외에는 율이 낮아요.`,'reg-n']);
+  if(m.space==='home' && FACILITY_GROUPS.includes(it.group)) out.push(['warn','🏠',`<b>${esc(it.group)}</b>은 시설 기준이 있어 <b>자택으로는 영업신고·등록이 어려운 경우가 많아요.</b> 사업장 후보부터 정해 주세요.`,'sp-home-x']);
+  else if(m.space==='home') out.push(['','🏠','자택을 사업장으로 등록할 수 있는 업종이에요. 다만 임대주택·오피스텔은 계약상 사업자등록이 제한될 수 있어 집주인 동의를 확인하세요.','sp-home']);
+  if(m.space==='rent') out.push(['warn','📑','<b>임대차 계약 전에 건축물대장 용도</b>(세움터)를 확인하세요. 용도가 업종과 맞지 않으면 영업신고·등록이 반려돼요. 계약서에 \'인허가 불가 시 계약 해제\' 특약을 넣는 것도 방법이에요.','sp-rent']);
+  if(m.space==='shared') out.push(['warn','🏢','공유오피스·비상주 사무실은 업종에 따라 사업자등록이 안 되거나 세무서가 실제 사업장 확인을 요구할 수 있어요. 지원사업도 \'사업장 소재지\' 요건을 따로 봐요.','sp-shared']);
+  if(m.space==='own') out.push(['','🏠','자가 사업장은 취득세·재산세와 감가상각·이자 비용 처리를 함께 검토하세요. 주거와 함께 쓰면 비용을 나눠 처리해야 해요.','sp-own']);
+  if(m.rev==='lt1') out.push(['','💵',`첫해 매출이 연 ${RULE.simpleVatLimit} 미만이면 <b>간이과세</b>로 시작할 수 있어요. 다만 일부 업종(전문직 서비스·일정 제조업 등)과 지역은 안 되고, 세금계산서를 받는 거래처가 많다면 일반과세가 나을 수 있어요.`,'rev-l']);
+  if(m.rev==='gt1') out.push(['','💵','연 매출 1억원 이상이면 <b>일반과세자</b>로 시작하는 게 보통이에요. 매입 세금계산서를 꼼꼼히 받아 두면 부가세를 줄일 수 있어요.','rev-g']);
+  if(m.prior==='yes') out.push(['warn','⚠️','같은 업종 사업 이력이 있으면 <b>창업중소기업 세액감면의 \'창업\'으로 인정되지 않을 수 있어요</b>(사업 승계·이전·같은 업종 재개 등). 등록 전에 세무사에게 확인하세요.','prior']);
+  if(m.female==='y') out.push(['','👩‍💼','여성 대표는 사업 개시 후 <b>여성기업 확인</b>(여성기업종합정보포털)을 받으면 여성창업 지원사업·공공구매 우대를 받을 수 있어요.','female']);
   if(m.open){
     const due=bizRegDue(m.open);
-    if(OWN()) out.push(['blue','🗓️',`새 업종 시작 예정일 <b>${esc(ymd(new Date(m.open+'T00:00:00')))}</b> — 시작하면 지체 없이 홈택스에서 <b>사업자등록 정정신고(업종 추가)</b>를 하세요. 인허가가 필요한 업종은 허가·신고증을 먼저 받아야 해요.`]);
-    else if(duePassed(m.open)) out.push(['warn','⏰',`<b>사업자등록 기한(${ymd(bizRegDue(m.open))})이 지났어요.</b> ${PASSED_MSG.replace('이미 지난 기한이에요. ','')}`]);
-    else out.push(['blue','🗓️',`개업 예정일 <b>${esc(ymd(new Date(m.open+'T00:00:00')))}</b> 기준, 사업자등록은 <b>${ymd(due)}까지</b> 신청하세요(사업 시작일부터 ${RULE.bizRegDays}일 이내 · 시작 전에도 신청 가능). 인허가가 필요한 업종은 허가·신고증을 먼저 받아야 해요.`]);
+    if(OWN()) out.push(['blue','🗓️',`새 업종 시작 예정일 <b>${esc(ymd(new Date(m.open+'T00:00:00')))}</b> — 시작하면 지체 없이 홈택스에서 <b>사업자등록 정정신고(업종 추가)</b>를 하세요. 인허가가 필요한 업종은 허가·신고증을 먼저 받아야 해요.`,'open-own']);
+    else if(duePassed(m.open)) out.push(['warn','⏰',`<b>사업자등록 기한(${ymd(bizRegDue(m.open))})이 지났어요.</b> ${PASSED_MSG.replace('이미 지난 기한이에요. ','')}`,'open-late']);
+    else out.push(['blue','🗓️',`개업 예정일 <b>${esc(ymd(new Date(m.open+'T00:00:00')))}</b> 기준, 사업자등록은 <b>${ymd(due)}까지</b> 신청하세요(사업 시작일부터 ${RULE.bizRegDays}일 이내 · 시작 전에도 신청 가능). 인허가가 필요한 업종은 허가·신고증을 먼저 받아야 해요.`,'open']);
   }
   return out;
 }
