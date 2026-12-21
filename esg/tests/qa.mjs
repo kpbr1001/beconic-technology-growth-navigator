@@ -200,22 +200,23 @@ const bodyText = (page) => page.locator('body').innerText();
       if (sc.hist) { await page.evaluate(() => { const h = JSON.parse(localStorage.getItem('beconic_esg_hist')); const c = h[h.length - 1]; localStorage.setItem('beconic_esg_hist', JSON.stringify([{ ...c, t: Date.now() - 90 * 864e5, code: 'O', overall: c.overall - 7 }, c])); }); await page.click('[data-go="result"]'); }
     }
     await page.emulateMedia({ media: 'print' });
+    await page.setViewportSize({ width: 703, height: 1000 });   // A4(210mm) − 좌우 여백 24mm = 186mm ≈ 703px: 실제 인쇄 폭에서 잘림 측정
     await page.evaluate(() => { document.body.classList.add('op'); window.dispatchEvent(new Event('beforeprint')); });
     const v = await page.evaluate(() => {
       const R = ESG.analyze(), op = document.getElementById('onepage'), t = op.innerText, r = op.getBoundingClientRect();
       const vis = [...document.querySelectorAll('#app > *, header.top, footer.site')].filter((e) => e.id !== 'onepage' && getComputedStyle(e).display !== 'none').length;
       const clipped = [...op.querySelectorAll('*')].some((e) => e.getBoundingClientRect().bottom > r.bottom + 1 || e.getBoundingClientRect().right > r.right + 1);
-      return { score: op.querySelector('.score b').textContent === String(R.overall), proj: t.includes(R.proj[4] + '점'), risks: op.querySelectorAll('.ob:nth-child(2) tr').length === Math.min(5, R.risks.length), top: op.querySelectorAll('.ob tbody tr').length - op.querySelectorAll('.g2 tbody tr').length === Math.min(3, R.P[0].length), code: t.includes(R.code), others: vis === 0, clipped, bad: /\bnull\b|NaN|undefined/.test(t), prev: !!document.querySelector('.cmp') === /지난 진단 \d+점 대비/.test(t) };
+      return { score: op.querySelector('.score b').textContent === String(R.overall), proj: t.includes(R.proj[4] + '점'), risks: op.querySelectorAll('.rk tr').length === Math.min(4, R.risks.length), top: op.querySelectorAll('.tp tbody tr').length === Math.min(3, R.P[0].length), scq: op.querySelectorAll('.qg span').length === document.querySelectorAll('#s7 tbody tr').length, code: t.includes(R.code), others: vis === 0, clipped, bad: /\bnull\b|NaN|undefined/.test(t), prev: !!document.querySelector('.cmp') === /지난 진단 \d+점 대비/.test(t) };
     });
     const pdf = await page.pdf({ path: path.join(OUT, `onepage-${SC.findIndex((x) => x[0] === name)}.pdf`), format: 'A4', printBackground: true, preferCSSPageSize: true });
     const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
-    const ok = pages === 1 && v.score && v.proj && v.risks && v.top && v.code && v.others && !v.clipped && !v.bad && v.prev;
+    const ok = pages === 1 && v.scq && v.score && v.proj && v.risks && v.top && v.code && v.others && !v.clipped && !v.bad && v.prev;
     if (!ok) fails.push(`${name}: ${pages}쪽 ${JSON.stringify(v)}`);
     await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
     if (await page.evaluate(() => document.body.classList.contains('op'))) fails.push(name + ': 인쇄 후 op 해제 안 됨');
     await ctx.close();
   }
-  check(`1쪽 요약: ${SC.length}개 시나리오 A4 1쪽 · 점수·전망·리스크·과제·결과 코드 = 전체 리포트 · 잘림·다른 화면 섞임 없음`, fails.length === 0, fails.join(' || ') || SC.map((x) => x[0]).join(', '));
+  check(`1쪽 요약: ${SC.length}개 시나리오 A4 1쪽 · 점수·전망·리스크·과제·질의서·결과 코드 = 전체 리포트 · 잘림·다른 화면 섞임 없음`, fails.length === 0, fails.join(' || ') || SC.map((x) => x[0]).join(', '));
   // 상세 리포트 인쇄에는 1쪽 요약이 섞이지 않음
   const { ctx, page } = await fresh();
   await page.click('#sampleBtn'); await page.emulateMedia({ media: 'print' });
