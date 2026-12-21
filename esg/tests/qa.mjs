@@ -98,7 +98,7 @@ const bodyText = (page) => page.locator('body').innerText();
   await page.screenshot({ path: path.join(OUT, 'report-desktop.png'), fullPage: true });
   // 이어하기: 새로고침 후 저장값
   await page.reload();
-  check('새로고침 후 이어하기 안내', (await bodyText(page)).includes('진행 중이던 진단이 있어요'));
+  check('새로고침 후 완료 진단 → 리포트 보기 안내', (await bodyText(page)).includes('최근 진단 리포트가 저장돼 있어요') && (await page.textContent('#resumeBtn')).includes('리포트 보기'));
   await page.click('#resumeBtn');
   check('이어하기 → 완료 진단은 리포트로', !!(await page.$('#s1')));
   // 인쇄: 참조 숨김, 산출 방식표 펼침, 인쇄 머리말
@@ -160,7 +160,7 @@ const bodyText = (page) => page.locator('body').innerText();
   await page.click('[data-go="result"]');
   check('재진단: 같은 결과 다시 보기는 이력 중복 저장 안 함', (await page.evaluate(() => JSON.parse(localStorage.getItem('beconic_esg_hist')).length)) === 2);
   await page.click('#homeBtn');
-  check('시작 화면: 지난 진단 기록 안내', (await bodyText(page)).includes('지난 진단 기록이 있어요'));
+  check('시작 화면: 완료 진단은 리포트 보기 + 누적 진단 횟수 안내(중복 카드 없음)', (await bodyText(page)).includes('누적 2회 진단') && !(await bodyText(page)).includes('지난 진단 기록이 있어요'));
   await ctx.close();
 }
 // 2-2. 일률 응답 경고 · 보안 헤더

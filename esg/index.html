@@ -228,12 +228,12 @@ td .sub{display:block;color:var(--ink-3);font-size:12px;margin-top:2px}
 .radar text{font-size:13px}
 details.ref>summary{cursor:pointer;font-size:12.5px;color:var(--ink-3);list-style:none;display:inline-flex;align-items:center;gap:6px}
 details.ref>summary::-webkit-details-marker{display:none}
-details.ref>summary::before{content:"▸";font-size:10px;transition:transform .15s}
+details.ref>summary::before{content:"▸";font-size:14px;transition:transform .15s}
 details.ref[open]>summary::before{transform:rotate(90deg)}
 details.ref.card>summary{font-size:14px;font-weight:600;color:var(--ink-2)}
 details.fold>summary{cursor:pointer;font-size:12.5px;color:var(--ink-3);list-style:none;display:inline-flex;align-items:center;gap:6px}
 details.fold>summary::-webkit-details-marker{display:none}
-details.fold>summary::before{content:"▸";font-size:10px;transition:transform .15s}
+details.fold>summary::before{content:"▸";font-size:14px;transition:transform .15s}
 details.fold[open]>summary::before{transform:rotate(90deg)}
 @media print{.ref,.top,.rep-nav,.btn,.deep,.linkbtn,.cta .tel button,.toast{display:none!important}body{background:#fff}.card,.phase,tr{break-inside:avoid}details.fold>summary{display:none}}
 .brand .logo{display:flex;align-items:center;gap:8px;min-width:0}
@@ -509,7 +509,7 @@ details.ref>summary,details.fold>summary,.consent summary{min-height:44px}
 <script>
 (function(){
 /* ================= 운영 설정 (여기서만 수정) ================= */
-const APP_VERSION='v2.4.1', APP_UPDATED='2026.12.21';   // package.json version 과 같아야 함 (QA 검사)
+const APP_VERSION='v2.4.2', APP_UPDATED='2026.12.21';   // package.json version 과 같아야 함 (QA 검사)
 const APP_NAME='ESG 경영준비도 진단';
 const SITE='https://beconic-diagnosis-esg.netlify.app/';   // <head> og:url·og:image 와 같아야 함 (QA 검사)
 const COMPANY={name:'그로스벤처스 주식회사',brand:'BECONIC',tel:'02-6124-5960',mail:'start@gven.kr',web:'www.beconic.kr',
@@ -923,10 +923,13 @@ function rStart(){
   const sv=S.sample?null:loadSaved();
   const nAns=sv?Object.keys(sv.S.a||{}).length:0, svDate=sv?new Date(sv.t):null;
   const hl=loadHist(), hLast=hl[hl.length-1];
+  // 저장본이 모든 문항에 응답한 완료 진단이면 '이어하기' 대신 '리포트 보기'
+  let svDone=false; if(sv){ const keep=S; S={...blank(),...sv.S}; svDone=flow().every(q=>q.kind?!!(S.k1&&S.k1.mode):!!S.a[q.id]); S=keep; }
   app.innerHTML=`
-  ${sv?`<section class="card resume"><b>진행 중이던 진단이 있어요</b><span class="tiny">${esc(sv.S.p.company||'회사명 미입력')} · ${nAns}문항 응답 · ${svDate.getMonth()+1}월 ${svDate.getDate()}일 저장</span>
-    <div class="row"><button class="btn" id="resumeBtn">이어하기</button><button class="btn btn-ghost" id="freshBtn">새로 시작</button></div></section>`:''}
-  ${hLast?`<section class="card resume"><b>지난 진단 기록이 있어요</b><span class="tiny">${fmtD(new Date(hLast.t))} · ${hLast.overall}점 · 높음 리스크 ${hLast.hi}건${hl.length>1?` · 누적 ${hl.length}회`:''}</span>
+  ${sv?`<section class="card resume"><b>${svDone?'최근 진단 리포트가 저장돼 있어요':'진행 중이던 진단이 있어요'}</b><span class="tiny">${esc(sv.S.p.company||'회사명 미입력')} · ${nAns}문항 응답 · ${svDate.getMonth()+1}월 ${svDate.getDate()}일 저장</span>
+    ${svDone&&hl.length>1?`<span class="tiny">누적 ${hl.length}회 진단 · 다시 진단하면 지난 결과와 변화를 비교해 드려요.</span>`:''}
+    <div class="row"><button class="btn" id="resumeBtn">${svDone?'리포트 보기':'이어하기'}</button><button class="btn btn-ghost" id="freshBtn">${svDone?'다시 진단하기':'새로 시작'}</button></div></section>`:''}
+  ${hLast&&!svDone?`<section class="card resume"><b>지난 진단 기록이 있어요</b><span class="tiny">${fmtD(new Date(hLast.t))} · ${hLast.overall}점 · 높음 리스크 ${hLast.hi}건${hl.length>1?` · 누적 ${hl.length}회`:''}</span>
     <span class="tiny">다시 진단하면 영역별 점수·리스크·서류 확보율 변화를 비교해 드려요.</span></section>`:''}
   <section class="card hero">
     <div class="eyebrow">중소기업·스타트업 ${APP_NAME}</div>
