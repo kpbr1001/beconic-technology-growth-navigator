@@ -1,15 +1,17 @@
 // BECONIC IR 진단 v2 — 화면. 입력 내용과 업로드한 파일은 이 브라우저 안에서만 처리하며 서버로 보내지 않는다.
-import { CATEGORIES, QUESTIONS, STAGES, INDUSTRIES, WEIGHTS, GRADES, CMAP, MODEL_VERSION, SOURCES, N_Q, EFFORT, INDUSTRY_ADJ, LENSES,
+import { CATEGORIES, QUESTIONS, STAGES, INDUSTRIES, WEIGHTS, GRADES, CMAP, MODEL_VERSION, SOURCES, QSRC, N_Q, EFFORT, INDUSTRY_ADJ, LENSES,
   estMinutes, bandColor, SCALE_MAX, UNKNOWN_AS, SCORE_FACTOR, STRONG_MIN, WEAK_MAX, GOAL_FLOOR, TOP_N, ROADMAP_BUCKETS, FIN_YEARS_GOOD } from './model.js';
 import { evaluate, SCORE_VERSION } from './score.js';
 import { ACCOUNTS, CORE, SLOTS, slotLabel, parseFile, mergeParsed, normalizeFin, filledYears, parseWon, fmtWon } from './fin.js';
 import { blank, load, save, clear, hasLegacy, today, validate } from './store.js';
 import { sampleState } from './sample.js';
 import { gauge, radar, trend, lineChart, dots } from './charts.js';
-import { renderReport, reportId } from './report.js';
+import { renderReport, renderOnePage, reportId } from './report.js';
+import { nextSteps, matchUrl, matchWhy, COMPARE, LINKS_CHECKED } from './beconic31.js';
+import { snapshot, addSnapshot, compare, rediagnoseDate, icsText, HISTORY_KEY, HISTORY_ON_KEY, REDIAGNOSE_DAYS } from './history.js';
 import { COMPANY, telHref } from './contact.js';
 
-export const APP = { version: 'v2.3.2', updated: '2026-11-02' };
+export const APP = { version: 'v2.4.0', updated: '2026-12-21' };
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const nb = (t) => esc(t).replace(/·/g, '⁠·⁠');
@@ -87,6 +89,8 @@ function homeHtml() {
     <div class="panel no-p"><h3>점수의 의미</h3><ul><li>대표 응답과 제출한 재무제표를 바탕으로 한 자가진단이에요</li><li>투자 유치 여부나 기업가치를 판단·보장하지 않아요</li><li>투자 단계(예비창업~시리즈A 이상)에 따라 영역 비중이 달라요</li><li>근거 자료 확보율을 점수와 함께 보여 드려요</li></ul></div>
   </section>
 
+  <section class="wrap"><h2 class="sec-t">다른 방법과 무엇이 다른가요</h2><div class="tw cmpt"><table><thead><tr><th>방법</th><th>무엇을 보나</th><th>근거</th><th>결과물</th></tr></thead><tbody>${COMPARE.map((c, i) => `<tr${i === 0 ? ' class="me"' : ''}><th scope="row">${esc(c.name)}</th><td>${esc(c.what)}</td><td>${esc(c.basis)}</td><td>${esc(c.out)}</td></tr>`).join('')}</tbody></table></div></section>
+
   <section class="wrap steps"><h2 class="sec-t">진행 순서</h2><ol>
     <li><b>기본 정보 ${START_FIELDS.length}가지</b><span>${START_FIELDS.join('·')} (30초)</span></li><li><b>${N_Q}문항 진단</b><span>한 화면에 한 문항 (약 ${estMinutes()}분)</span></li>
     <li><b>재무제표 올리기</b><span>표준재무제표 PDF 또는 직접 입력 (선택)</span></li><li><b>결과·PDF</b><span>대시보드와 결과 보고서</span></li></ol></section>
@@ -125,6 +129,7 @@ function questionHtml(n) {
     <button role="radio" aria-checked="${a.v === 0}" class="opt unk ${a.v === 0 ? 'on' : ''}" data-act="pick" data-v="0">잘 모르겠어요${a.v === 0 ? ' · 선택됨' : ''}</button>
   </div>
   <label class="evtog"><input type="checkbox" data-act="ev" ${a.ev ? 'checked' : ''}><span>이 내용을 보여 줄 문서·데이터가 있어요</span><small>선택</small></label>
+  <p class="qsrc">평가 기준 출처: ${(QSRC[q.id] || []).map((k) => `${esc(SOURCES[k].publisher)} 「${esc(SOURCES[k].title)}」`).join(' · ')}</p>
   <p class="hint qhint">${typeof a.v === 'number' ? '선택했어요. "다음"을 누르거나 같은 보기를 한 번 더 누르면 넘어가요.' : `가장 가까운 문장을 골라 주세요.<span class="pc-only"> 키보드 1~${SCALE_MAX}, Enter로도 돼요.</span>`}</p></main>
   <div class="bottom-bar"><div class="wrap narrow bb"><a class="btn ghost" href="/" data-go="answers">전체 문항</a><button class="btn ${typeof a.v === 'number' ? 'primary' : 'ghost'}" data-act="next">${i === N_Q - 1 ? '재무제표 단계로 ›' : '다음 ›'}</button></div></div>`;
 }
@@ -158,7 +163,7 @@ function financeHtml() {
 }
 
 // ───────────────────────── 결과 — 대표가 읽는 순서: 결론 → 투자자 눈 → 영역 → 재무 → 물어볼 질문 → 할 일 → 서류 → 상세
-const RNAV = [['r-sum', '요약'], ['r-lens', '투자자 관점'], ['r-cat', '영역 점수'], ['r-sw', '강점·보완'], ['r-fin', '재무'], ['r-ask', '나올 질문'], ['r-road', '로드맵'], ['r-room', '준비 서류'], ['r-detail', '영역 상세']];
+const RNAV = [['r-sum', '요약'], ['r-lens', '투자자 관점'], ['r-cat', '영역 점수'], ['r-sw', '강점·보완'], ['r-fin', '재무'], ['r-ask', '나올 질문'], ['r-road', '로드맵'], ['r-room', '준비 서류'], ['r-detail', '영역 상세'], ['r-hist', '지난 결과'], ['r-next', '다음 진단'], ['r-consult', '상담']];
 const ROOM_STATE = { ready: ['ok', '준비됨'], partial: ['info', '보완 필요'], todo: ['warn', '준비 전'] };
 const yl = (l) => (l.match(/(\d{4})년/) || [])[1] || l.replace(/\(.*\)/, ''); // 차트용 짧은 연도 라벨
 const pctTxt = (v) => (v === null || v === undefined ? '—' : `${v}%`);
@@ -201,6 +206,56 @@ function detailSummary(r) {
   return `<div class="dsum"><div><span>단계 기대 충족</span><b>${met}/${sc.length}</b><small>영역</small></div><div><span>가장 강한 영역</span><b>${nb(best.c.name)}</b><small>${best.score}점</small></div><div><span>가장 시급한 영역</span><b>${nb(worst.c.name)}</b><small>${worst.gap < 0 ? `기대보다 ${-worst.gap}점 낮음` : `${worst.score}점`}</small></div>
   <p>${worst.gap < 0 ? `${esc(worst.c.name)} 영역부터 보완하세요. ${worst.actions[0] ? `첫 할 일은 <b>${esc(worst.actions[0].q.title)}</b>을(를) "${esc(worst.actions[0].action)}" 수준으로 만드는 거예요.` : ''}` : '모든 영역이 단계 기대 수준을 넘었어요. 근거 자료를 갖춰 강점을 증명하세요.'}</p></div>`;
 }
+// ───────────────────────── 재진단 비교(켠 경우에만 이 브라우저에 기록)
+const lsGet = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+const lsSet = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* 저장 불가 */ } };
+const histOn = () => lsGet(HISTORY_ON_KEY) === '1';
+const histList = () => { try { const v = JSON.parse(lsGet(HISTORY_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+function histState(r) {
+  const snap = snapshot(r, { date: today(), appVersion: APP.version, model: MODEL_VERSION });
+  if (!histOn() || st.meta.synthetic) return { snap, cmp: null, list: [] };
+  const list = addSnapshot(histList(), snap); lsSet(HISTORY_KEY, JSON.stringify(list));
+  return { snap, cmp: compare(list, snap), list };
+}
+const sgn = (d) => (d === null ? '—' : d > 0 ? `+${d}` : `${d}`);
+function histSection(r) {
+  const { cmp, list } = histState(r); const nextDate = rediagnoseDate(today());
+  const head = `<p class="hint">같은 회사를 ${REDIAGNOSE_DAYS}일 뒤 다시 진단하면 점수가 어떻게 바뀌었는지 비교해 드려요. 기록은 이 브라우저에만 남고 회사명·답변 원문·재무 금액은 넣지 않아요.</p>`;
+  const tog = `<label class="evtog hist-tog"><input type="checkbox" data-act="hist-on" ${histOn() ? 'checked' : ''}${st.meta.synthetic ? ' disabled' : ''}><span>이 브라우저에 진단 기록 남기기${st.meta.synthetic ? '(합성 예시는 기록하지 않아요)' : ''}</span><small>선택</small></label>`;
+  const acts = `<div class="res-act"><button class="btn white sm" data-act="ics">${REDIAGNOSE_DAYS}일 뒤 재진단 일정 받기(${nextDate})</button>${list.length ? '<button class="link danger" data-act="hist-clear">진단 기록 지우기</button>' : ''}</div>`;
+  let body = '';
+  if (cmp) {
+    body = `<div class="cmp"><div class="cmp-h"><b>${esc(cmp.prevDate)} → 오늘</b><span>${cmp.days}일 만의 재진단${cmp.sameModel ? '' : ' · 문항 기준이 바뀌어 영역별 비교는 참고용'}${cmp.sameStage ? '' : ' · 투자 단계가 달라 기대 수준이 바뀜'}</span></div>
+      <div class="kpis"><div class="kpi ${cmp.overall.delta > 0 ? 'good' : cmp.overall.delta < 0 ? 'warn' : ''}"><span>종합 점수</span><b>${cmp.overall.prev ?? '—'} → ${cmp.overall.now ?? '—'}</b><small>${sgn(cmp.overall.delta)}점${cmp.gradePrev ? ` · 지난 등급 ${esc(cmp.gradePrev)}` : ''}</small></div>
+        <div class="kpi"><span>경계 신호</span><b>${cmp.flags.prev} → ${cmp.flags.now}</b><small>${sgn(cmp.flags.now - cmp.flags.prev)}개</small></div>
+        <div class="kpi"><span>준비된 서류</span><b>${cmp.ready.prev} → ${cmp.ready.now}</b><small>${sgn(cmp.ready.now - cmp.ready.prev)}개</small></div></div>
+      <div class="tw"><table class="ytbl"><thead><tr><th>영역</th><th>지난</th><th>지금</th><th>변화</th></tr></thead><tbody>${cmp.cats.map((c) => `<tr><th scope="row">${nb(CMAP[c.id].name)}</th><td>${c.prev ?? '—'}</td><td>${c.now ?? '—'}</td><td class="${c.delta > 0 ? 'pos' : c.delta < 0 ? 'neg' : ''}">${sgn(c.delta)}</td></tr>`).join('')}</tbody></table></div>
+      <p class="sm">${cmp.improved.length ? `좋아진 영역: ${cmp.improved.map((c) => `${esc(CMAP[c.id].name)}(${sgn(c.delta)})`).join(', ')}. ` : ''}${cmp.worse.length ? `낮아진 영역: ${cmp.worse.map((c) => `${esc(CMAP[c.id].name)}(${sgn(c.delta)})`).join(', ')}.` : ''}${!cmp.improved.length && !cmp.worse.length ? '영역 점수 변화가 없어요.' : ''}</p></div>`;
+  } else if (histOn()) body = '<div class="stat info">오늘 결과를 첫 기록으로 남겼어요. 다시 진단하면 여기에서 변화를 비교해 드려요.</div>';
+  return `<section class="card" id="r-hist"><h3>지난 진단과 비교</h3>${head}${tog}${body}${acts}</section>`;
+}
+function nextSection(r) {
+  const nx = nextSteps(r);
+  return `<section class="card" id="r-next"><h3>다음에 해 볼 진단 <span class="muted sm">BECONIC 31</span></h3><p class="hint">이번 결과에서 부족했던 부분을 더 깊게 보는 진단이에요. 입력한 내용은 넘어가지 않아요(주소 확인 ${LINKS_CHECKED}).</p>
+    <div class="nx">${nx.map((x) => `<a class="nxc" href="${esc(x.url)}" target="_blank" rel="noopener"><b>${esc(x.name)} ↗</b><span>${esc(x.why)}</span></a>`).join('')}
+    <a class="nxc match" href="${esc(matchUrl(r))}" target="_blank" rel="noopener"><b>지원사업 MATCH ↗</b><span>${esc(matchWhy(r))}</span></a></div></section>`;
+}
+function consultBody(r, withName) {
+  const L = [`[IR 진단 결과 상담 신청]`, withName && st.meta.company ? `회사명: ${st.meta.company}` : '회사명: (상담 때 알려 드릴게요)', `투자 단계·업종: ${r.stageLabel} · ${st.meta.industry || '업종 미선택'}`,
+    `종합 IR 준비도: ${r.overall}점(${r.grade?.g}등급) · 보고서 ID ${reportId(st)}`, `단계 기대 미달 영역: ${r.gaps.map((c) => `${c.name}(${c.gap})`).join(', ') || '없음'}`,
+    `먼저 보완할 점: ${r.weaknesses.map((w) => w.q.title).join(', ') || '없음'}`, `재무제표: ${r.fin.has ? `${r.fin.years}개년 반영` : '미반영'}`,
+    '', '상담받고 싶은 내용: (예: IR 덱 구성, 재무 자료 정리, 투자 유치 전략)', '연락 가능한 시간: ', '',
+    '※ 이 메일은 진단 결과 요약을 담아 대표님이 직접 보내는 상담 신청이에요. 보내기 전까지 어디에도 전송되지 않아요.'];
+  return L.join('\n');
+}
+function consultSection() {
+  return `<section class="card consult-card" id="r-consult"><h3>결과 맞춤 상담 신청</h3>
+    <p class="hint">진단 결과를 바탕으로 IR 덱·재무 자료·투자 전략을 함께 설계해 드려요. 아래에 동의하면 결과 요약이 담긴 메일 초안이 열려요(대표님 메일 앱에서 직접 보내기 전까지 전송되지 않아요).</p>
+    <label class="evtog"><input type="checkbox" data-act="consult-name"><span>메일에 회사명도 넣기</span><small>선택</small></label>
+    <label class="evtog"><input type="checkbox" data-act="consult-ok"><span>종합 점수·부족 영역·먼저 보완할 점을 상담 메일에 담는 데 동의해요</span><small>필수</small></label>
+    <div class="res-act"><button class="btn primary" data-act="consult-mail" disabled>상담 신청 메일 쓰기</button><a class="btn white" href="${telHref}">${PHONE_ICON}상담전화 ${COMPANY.tel}</a></div>
+    <p class="sm muted">${COMPANY.name} · 중소벤처기업부 인증 중소기업상담회사(${COMPANY.cert}) · 받는 메일 ${COMPANY.email}</p></section>`;
+}
 function resultHtml() {
   const r = evaluate(st);
   if (!r.answered) return `${headerHtml()}<main class="wrap narrow"><div class="card" style="margin-top:24px;text-align:center"><h3>아직 응답이 없어요</h3><p class="hint">${N_Q}문항에 답하면 결과를 보여 드려요.</p><a class="btn primary" href="/" data-go="q/1">진단 시작하기</a></div></main>`;
@@ -214,12 +269,12 @@ function resultHtml() {
   return `${headerHtml()}<main class="wrap">
   ${st.meta.synthetic ? '<div class="syn-band">합성 예시 결과예요. 실제 기업 자료가 아니에요.</div>' : ''}
   <div class="res-h"><div><small>${esc(stage)} · ${esc(st.meta.industry || '업종 미선택')} · ${today()}</small><h1>${esc(st.meta.company)} IR 진단 결과</h1></div>
-    <div class="res-act" style="margin:0"><button class="btn primary" data-act="print">결과 보고서 PDF</button><a class="btn white" href="/" data-go="answers">답변 수정</a></div></div>
+    <div class="res-act" style="margin:0"><button class="btn primary" data-act="print1">핵심 요약 PDF(1쪽)</button><button class="btn white" data-act="print">상세 보고서 PDF</button><a class="btn white" href="/" data-go="answers">답변 수정</a></div></div>
   <nav class="rnav" aria-label="결과 바로 가기">${RNAV.map(([id, t]) => `<button data-act="jump" data-to="${id}">${t}</button>`).join('')}</nav>
 
   <section class="card" id="r-sum"><div class="sum-card"><div class="ch-wrap">${gauge(r.overall, r.grade, { size: 250 })}</div>
     <div><ul class="sum-lines">${r.summary.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-    <div class="badges"><span class="bdg ${r.complete ? 'ok' : 'warn'}">응답 ${r.answered}/${N_Q}</span><span class="bdg info">근거 자료 ${r.evidenceRate}%</span><span class="bdg ${r.fin.has ? 'ok' : 'warn'}">${r.fin.has ? `재무제표 ${r.fin.years}개년 반영` : '재무제표 미반영'}</span><span class="bdg info">준비 서류 ${ready}/${room.length}</span>${r.unknown.length ? `<span class="bdg warn">모르겠어요 ${r.unknown.length}</span>` : ''}${r.flags.length ? `<span class="bdg bad">경계 신호 ${r.flags.length}</span>` : ''}</div></div></div></section>
+    <div class="badges"><span class="bdg ${r.complete ? 'ok' : 'warn'}">응답 ${r.answered}/${N_Q}</span><span class="bdg info">근거 자료 ${r.evidenceRate}%</span><span class="bdg ${r.fin.has ? 'ok' : 'warn'}">${r.fin.has ? `재무제표 ${r.fin.years}개년 반영` : '재무제표 미반영'}</span><span class="bdg info">준비 서류 ${ready}/${room.length}</span>${r.unknown.length ? `<span class="bdg warn">모르겠어요 ${r.unknown.length}</span>` : ''}${r.flags.length ? `<span class="bdg bad">경계 신호 ${r.flags.length}</span>` : ''}</div>${r.reliability.level === 'caution' ? `<p class="rel">응답 신뢰도 확인: ${esc(r.reliability.notes.join(' · '))}. 결과는 그대로 계산했지만 해석할 때 참고하세요.</p>` : ''}</div></div></section>
 
   ${r.flags.length ? sec('r-flag', '투자자가 멈칫할 수 있는 부분', '투자 검토에서 질문이 몰리는 지점이에요. 미팅 전에 먼저 정리해 두세요.', `<ul class="chk-l">${r.flags.map((f) => `<li class="warn">${esc(f.text)}${f.qid ? ` <a href="/" data-go="q/${qn(f.qid)}">응답 보기</a>` : ''}</li>`).join('')}</ul>`, 'flags') : ''}
 
@@ -261,10 +316,13 @@ function resultHtml() {
   <section class="card method"><h3>점수는 이렇게 계산해요</h3>
     <p>문항은 1~${SCALE_MAX}점(잘 모르겠어요 = ${UNKNOWN_AS}점), 영역 점수 = 문항 평균 × ${SCORE_FACTOR}, 종합 = 투자 단계별 영역 비중(기술 집약 업종은 기술역량 비중 보정)으로 가중 평균해요. 대표 응답과 제출한 재무제표 기반의 자가진단이며, 투자 유치 여부나 기업가치를 판단·보장하지 않아요.</p>
     <div class="tw"><table><thead><tr><th>등급</th>${GRADES.map((g) => `<th>${g.g}</th>`).join('')}</tr></thead><tbody><tr><td>기준</td>${GRADES.map((g) => `<td>${g.min}+</td>`).join('')}</tr></tbody></table></div>
-    <p class="sm">영역 구성은 ${Object.values(SOURCES).slice(0, 2).map((x) => `${esc(x.publisher)} 「${esc(x.title)}」`).join(', ')}의 투자 설명 항목을 참고했어요. 가중치·단계 기대 수준·업종 보정은 비코닉 설계값(실증 검증 전)이에요.</p></section>
+    <p class="sm">문항마다 아래 공개 가이드·법령·공식 제도 중 근거를 표시했어요(기관이 이 진단을 승인·인증한 것이 아님). 가중치·단계 기대 수준·업종 보정은 비코닉 설계값(실증 검증 전)이에요. 같은 입력이면 언제나 같은 결과가 나와요.</p>
+    <ul class="srcl">${Object.values(SOURCES).map((x) => `<li><span class="bdg">${esc(x.kind)}</span> <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.publisher)} 「${esc(x.title)}」</a> <small>${x.checked ? `주소 확인 ${esc(x.checked)}` : '주소 확인 전'}</small></li>`).join('')}</ul></section>
 
-  <div class="res-act"><button class="btn primary" data-act="print">결과 보고서 PDF</button><a class="btn white" href="/" data-go="finance">재무 ${r.fin.has ? '수정' : '올리기'}</a><button class="btn white" data-act="export">결과 파일 저장</button><label class="btn white file">결과 파일 열기<input type="file" accept="application/json,.json" data-act="import" hidden></label><button class="link danger" data-act="reset">모두 지우기</button></div>
-  <section class="consult" style="margin-top:24px"><div class="cbox"><div><b>보완 항목을 함께 준비하고 싶다면</b><p>진단 결과를 바탕으로 IR 덱·재무 자료·투자 전략을 함께 설계해 드려요.</p></div><div class="cbtn"><a class="btn primary" href="${telHref}">${PHONE_ICON}상담전화 ${COMPANY.tel}</a><a class="btn ghost" href="mailto:${COMPANY.email}?subject=IR 진단 결과 상담">이메일 상담</a></div></div></section>
+  <div class="res-act"><button class="btn primary" data-act="print1">핵심 요약 PDF(1쪽)</button><button class="btn white" data-act="print">상세 보고서 PDF</button><a class="btn white" href="/" data-go="finance">재무 ${r.fin.has ? '수정' : '올리기'}</a><button class="btn white" data-act="export">결과 파일 저장</button><label class="btn white file">결과 파일 열기<input type="file" accept="application/json,.json" data-act="import" hidden></label><button class="link danger" data-act="reset">모두 지우기</button></div>
+  ${histSection(r)}
+  ${nextSection(r)}
+  ${consultSection()}
   </main>${footerHtml()}`;
 }
 const qByCatLocal = (cid) => QUESTIONS.filter((q) => q.cat === cid);
@@ -361,6 +419,8 @@ document.addEventListener('change', async (e) => {
   const el = e.target;
   if (el.dataset.act === 'ev') { const q = QUESTIONS[(Number(route()[1]) || 1) - 1]; st.answers[q.id] = { ...(st.answers[q.id] || {}), ev: el.checked }; commit(); return; }
   if (el.dataset.act === 'fin-file' && el.files.length) { const fs = [...el.files]; el.value = ''; await handleFiles(fs); return; } // 같은 파일을 다시 골라도 읽도록 비움
+  if (el.dataset.act === 'hist-on') { if (el.checked) lsSet(HISTORY_ON_KEY, '1'); else { lsSet(HISTORY_ON_KEY, null); lsSet(HISTORY_KEY, null); } render(); toast(el.checked ? '진단 기록을 켰어요. 오늘 결과를 남겼어요.' : '진단 기록을 끄고 지웠어요.'); return; }
+  if (el.dataset.act === 'consult-ok') { const b = $('[data-act=consult-mail]'); if (b) b.disabled = !el.checked; return; }
   if (el.dataset.act === 'fin-y0') { render(); return; } // 머리글(연도) 갱신
   if (el.dataset.fin) { const v = parseWon(el.value); if (typeof v === 'number' && !Number.isNaN(v)) el.value = v.toLocaleString('ko-KR'); return; } // 다시 그리지 않음(Tab으로 다음 칸 이동 유지)
   if (el.dataset.act === 'import' && el.files[0]) {
@@ -398,6 +458,10 @@ document.addEventListener('click', (e) => {
     case 'fin-manual': st.fin = finBlank('manual'); commit(); render(); break;
     case 'fin-clear': if (confirm('재무 정보를 모두 지울까요?')) { st.fin = null; commit(); render(); } break;
     case 'print': printReport(); break;
+    case 'print1': printReport({ onePage: true }); break;
+    case 'ics': { const d = rediagnoseDate(today()); const blob = new Blob([icsText({ date: d, url: 'https://beconic-diagnosis-ir.netlify.app/', title: 'BECONIC IR 진단 재진단' })], { type: 'text/calendar' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `BECONIC_IR재진단_${d}.ics`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); toast(`${d} 재진단 일정 파일을 받았어요.`); break; }
+    case 'hist-clear': if (confirm('이 브라우저에 남긴 IR 진단 기록을 지울까요?')) { lsSet(HISTORY_KEY, null); lsSet(HISTORY_ON_KEY, null); render(); toast('진단 기록을 지웠어요.'); } break;
+    case 'consult-mail': { const r = evaluate(st); const withName = !!$('[data-act=consult-name]')?.checked; location.href = `mailto:${COMPANY.email}?subject=${encodeURIComponent('IR 진단 결과 상담 신청')}&body=${encodeURIComponent(consultBody(r, withName))}`; break; }
     case 'jump': { const t = document.getElementById(b.dataset.to); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); break; } // 주소(#)를 바꾸지 않고 이동
     case 'export': {
       const blob = new Blob([JSON.stringify(st, null, 2)], { type: 'application/json' }); const a = document.createElement('a');
@@ -408,14 +472,16 @@ document.addEventListener('click', (e) => {
   }
 });
 
-export async function printReport() {
+export async function printReport({ onePage = false } = {}) {
   const r = evaluate(st); const id = reportId(st);
   const pr = $('#print-root');
-  pr.innerHTML = `<style>@page{@bottom-left{content:"${id} · BECONIC IR 진단";font-size:8pt;color:#6b7684;font-family:'Pretendard',sans-serif}@bottom-right{content:counter(page) " / " counter(pages);font-size:8pt;color:#6b7684;font-family:'Pretendard',sans-serif}}</style>${renderReport(st, r, { id, date: today(), version: APP.version })}`;
+  if (onePage) { const hs = histState(r); pr.innerHTML = `<style>@page{margin:10mm 11mm}</style>${renderOnePage(st, r, { id, date: today(), version: APP.version, cmp: hs.cmp, next: nextSteps(r), match: { url: matchUrl(r), why: matchWhy(r) } })}`; }
+  else pr.innerHTML = `<style>@page{@bottom-left{content:"${id} · BECONIC IR 진단";font-size:8pt;color:#6b7684;font-family:'Pretendard',sans-serif}@bottom-right{content:counter(page) " / " counter(pages);font-size:8pt;color:#6b7684;font-family:'Pretendard',sans-serif}}</style>${renderReport(st, r, { id, date: today(), version: APP.version })}`;
   const prev = document.title; const safe = (st.meta.company || 'company').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 40);
-  document.title = `BECONIC_IR진단_결과보고서_${safe}_${today()}`;
+  document.title = `BECONIC_IR진단_${onePage ? '1쪽요약' : '결과보고서'}_${safe}_${today()}`;
   document.body.classList.add('printing');
-  const done = () => { document.body.classList.remove('printing'); document.title = prev; window.removeEventListener('afterprint', done); };
+  document.body.classList.toggle('op', onePage);
+  const done = () => { document.body.classList.remove('printing', 'op'); document.title = prev; window.removeEventListener('afterprint', done); };
   window.addEventListener('afterprint', done);
   // 글꼴(Pretendard)은 쓰인 글자만 나눠 받는 방식이라, 인쇄 전에 보고서 글자·굵기를 모두 받아 둔다(대체 글꼴로 찍히는 것 방지)
   try { const txt = pr.textContent; await Promise.race([Promise.all([400, 500, 600, 700, 800].map((w) => document.fonts.load(`${w} 12px Pretendard`, txt))), new Promise((ok) => setTimeout(ok, 4000))]); await document.fonts.ready; } catch { /* 글꼴 대기 실패 시 그대로 인쇄 */ }

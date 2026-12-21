@@ -1,6 +1,6 @@
 // 결과 보고서(HTML → 브라우저 인쇄 PDF) — 약 10쪽. 대표가 읽고 투자자 미팅을 준비하는 순서로 구성한다.
 // 1 한눈에 보는 결과 · 2 핵심 진단 · 3 투자자 관점 · 4 영역별 점수 · 5~6 영역별 상세 · 7 재무 · 8 투자자가 물어볼 질문 · 9 로드맵·준비 서류 · 10 부록
-import { CATEGORIES, QUESTIONS, STAGES, WEIGHTS, GRADES, CMAP, MODEL_VERSION, SOURCES, N_Q, EFFORT, INDUSTRY_ADJ, ASKS, LENS_VERDICT,
+import { CATEGORIES, QUESTIONS, STAGES, WEIGHTS, GRADES, CMAP, MODEL_VERSION, SOURCES, QSRC, N_Q, EFFORT, INDUSTRY_ADJ, ASKS, LENS_VERDICT,
   bandColor, SCALE_MAX, UNKNOWN_AS, SCORE_FACTOR, STRONG_MIN, WEAK_MAX, GOAL_FLOOR, TOP_N, ROADMAP_BUCKETS, qByCat, FIN_YEARS_GOOD } from './model.js';
 import { SCORE_VERSION } from './score.js';
 import { ACCOUNTS, SLOTS, slotLabel, fmtWon, finBandSummary } from './fin.js';
@@ -133,16 +133,50 @@ export function renderReport(st, r, { id, date, version }) {
   ${end}
 
   ${pg(10, '부록: 문항별 응답·진단 방법', '')}
-  <table class="r-tbl r-qtbl"><thead><tr><th>영역</th><th>문항</th><th>응답(가장 가까운 문장)</th><th class="r-c">점수</th><th class="r-c">근거</th></tr></thead><tbody>
-  ${QUESTIONS.map((q) => { const a = st.answers[q.id] || {}; return `<tr><td class="r-nw">${esc(CMAP[q.cat].name)}</td><td><b>${esc(q.title)}</b></td><td>${typeof a.v !== 'number' ? '미응답' : a.v === 0 ? `잘 모르겠어요(${UNKNOWN_AS}점으로 계산)` : esc(q.opts[a.v - 1])}</td><td class="r-c r-nw">${rdots(a.v)}</td><td class="r-c">${a.ev ? '있음' : '—'}</td></tr>`; }).join('')}
+  <table class="r-tbl r-qtbl"><thead><tr><th>영역</th><th>문항</th><th>응답(가장 가까운 문장)</th><th class="r-c">점수</th><th class="r-c">근거</th><th>평가 기준 출처</th></tr></thead><tbody>
+  ${QUESTIONS.map((q) => { const a = st.answers[q.id] || {}; return `<tr><td class="r-nw">${esc(CMAP[q.cat].name)}</td><td><b>${esc(q.title)}</b></td><td>${typeof a.v !== 'number' ? '미응답' : a.v === 0 ? `잘 모르겠어요(${UNKNOWN_AS}점으로 계산)` : esc(q.opts[a.v - 1])}</td><td class="r-c r-nw">${rdots(a.v)}</td><td class="r-c">${a.ev ? '있음' : '—'}</td><td class="r-src">${(QSRC[q.id] || []).map((k) => esc(SOURCES[k].publisher)).join(' · ')}</td></tr>`; }).join('')}
   </tbody></table>
   <h3>진단 방법</h3>
   <p class="r-note">점수 = 대표 응답(1~${SCALE_MAX}점, 잘 모르겠어요 = ${UNKNOWN_AS}점) 영역 평균 × ${SCORE_FACTOR}, 종합 = 투자 단계별 영역 비중 가중 평균(기술 집약 업종은 기술역량 비중 보정).</p>
   <table class="r-tbl"><thead><tr><th>투자 단계</th>${CATEGORIES.map((x) => `<th class="r-c">${esc(x.short)}</th>`).join('')}</tr></thead><tbody>
   ${STAGES.map((s) => `<tr${s.id === r.stage ? ' class="r-pri"' : ''}><td class="r-nw">${esc(s.label)}</td>${CATEGORIES.map((x) => `<td class="r-c">${WEIGHTS[s.id][x.id]}%</td>`).join('')}</tr>`).join('')}</tbody></table>
   <p class="r-note"><b>등급</b> ${GRADES.map((g) => `${g.g} ${g.min}점 이상(${esc(g.label)})`).join(' · ')}</p>
-  <p class="r-note">영역 구성 참고: ${Object.values(SOURCES).map((s) => `${esc(s.publisher)} 「${esc(s.title)}」`).join(' · ')} (기관이 이 진단을 승인·인증한 것이 아님). 가중치·업종 보정·단계 기대 수준·등급 구간은 비코닉 설계값(실증 검증 전), 문항 ${MODEL_VERSION} · 점수 ${SCORE_VERSION} · 앱 ${esc(version)}.</p>
+  <p class="r-note">평가 기준 출처: ${Object.values(SOURCES).map((s) => `${esc(s.publisher)} 「${esc(s.title)}」(${esc(s.kind)}${s.checked ? `, 주소 확인 ${esc(s.checked)}` : ''})`).join(' · ')} — 기관이 이 진단을 승인·인증한 것이 아님. 가중치·업종 보정·단계 기대 수준·등급 구간은 비코닉 설계값(실증 검증 전), 문항 ${MODEL_VERSION} · 점수 ${SCORE_VERSION} · 앱 ${esc(version)}.</p>
   <div class="r-foot">이 보고서는 대표 응답과 제출한 재무제표를 바탕으로 한 IR 준비도 자가진단 결과입니다. 투자 권유, 투자 유치 여부·기업가치 판단, 회계감사, 법률 의견이 아닙니다. 보고서 ID ${esc(id)}는 입력 내용의 지문으로 원본 일치 확인용입니다.<br>${COMPANY.name} · 중소벤처기업부 인증 중소기업상담회사 ${COMPANY.cert} · ${COMPANY.tel} · ${COMPANY.email} · ${COMPANY.web}</div>
   ${end}
+  </article>`;
+}
+
+/** 1쪽 핵심 요약(A4 1장) — 상세 보고서와 같은 계산값(r)만 쓴다. 별도 계산 없음 */
+export function renderOnePage(st, r, { id, date, version, cmp, next = [], match }) {
+  const stage = STAGES.find((s) => s.id === r.stage)?.label || '';
+  const met = CATEGORIES.filter((c) => r.cats[c.id].gap !== null && r.cats[c.id].gap >= 0).length;
+  const ready = r.dataRoom.filter((d) => d.state === 'ready').length;
+  const sg = (d) => (d > 0 ? `+${d}` : `${d}`);
+  const now = r.roadmap[ROADMAP_BUCKETS[0].key].slice(0, TOP_N);
+  const tone = (t) => (t === 'good' ? 'ok' : t === 'warn' ? 'warn' : t ? 'mid' : '');
+  const tl = (t) => (t === 'good' ? '양호' : t === 'warn' ? '주의' : t ? '보통' : '자료 없음');
+  return `<article class="r-doc op1">
+  ${st.meta.synthetic ? '<div class="r-water">합성 예시 — 실제 기업 자료 아님</div>' : ''}
+  <div class="o-head"><img src="/assets/shield.png" alt="" class="r-logo"><div class="o-ht"><div class="r-brand">BECONIC IR 진단 <span>by Growth Ventures</span></div><h1>IR 준비도 1쪽 핵심 요약</h1></div>
+    <div class="r-head-m"><b>${esc(st.meta.company)}</b><span>${esc(stage)} · ${esc(st.meta.industry || '업종 미선택')}</span><span>${esc(date)} · ${esc(id)}</span></div></div>
+  <div class="o-top"><div class="o-g">${gauge(r.overall, r.grade, { size: 200 })}</div>
+    <div><p class="o-verdict">${esc(r.summary[0] || '')}</p><ul class="o-lines">${r.summary.slice(1, 4).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+    <div class="r-bdg"><span class="${r.complete ? 'ok' : 'warn'}">응답 ${r.answered}/${N_Q}</span><span>근거 자료 ${r.evidenceRate}%</span><span class="${r.fin.has ? 'ok' : 'warn'}">${r.fin.has ? `재무제표 ${r.fin.years}개년` : '재무제표 미반영'}</span>${r.reliability.level === 'caution' ? '<span class="warn">응답 신뢰도 확인</span>' : '<span class="ok">응답 신뢰도 양호</span>'}${cmp ? `<span class="${cmp.overall.delta > 0 ? 'ok' : cmp.overall.delta < 0 ? 'warn' : ''}">지난 진단(${esc(cmp.prevDate)}) 대비 ${sg(cmp.overall.delta ?? 0)}점</span>` : ''}</div></div></div>
+  <div class="r-tiles"><div><span>종합 IR 준비도</span><b>${r.overall ?? '—'}점 · ${esc(r.grade?.g || '')}</b><small>${esc(r.grade?.label || '')}</small></div>
+    <div><span>단계 기대 충족</span><b>${met}/${CATEGORIES.length}</b><small>${esc(stage)} 기준 영역</small></div>
+    <div><span>재무제표</span><b>${r.fin.has ? `${r.fin.years}개년` : '미반영'}</b><small>${r.fin.has ? '표준재무제표 반영' : '응답만으로 판단'}</small></div>
+    <div><span>투자 준비 서류</span><b>${ready}/${r.dataRoom.length}</b><small>준비됨으로 판단</small></div></div>
+  <div class="o-2"><div><h3>영역별 점수 <span class="r-note">세로선 = 단계 기대 수준</span></h3>${hbars(CATEGORIES.map((x) => ({ name: x.name, score: r.cats[x.id].score, expect: r.cats[x.id].expect })), { width: 360, row: 17, label: 112, color: bandColor })}</div>
+    <div><h3>투자자 질문 ${r.lenses.length}가지 <span class="r-note">점선 = 판단 기준</span></h3>${hbars(r.lenses.map((l) => ({ name: l.name, score: l.score })), { width: 360, row: 21, label: 112, marks: LENS_VERDICT.filter((v) => v.min).map((v) => v.min), color: bandColor })}</div></div>
+  <div class="o-2"><div><h3>투자자에게 먼저 보여 줄 강점</h3>${r.strengths.length ? `<ul class="o-ul">${r.strengths.map((x) => `<li><b>${esc(x.q.title)}</b> ${rdots(x.v)} — ${esc(x.text)}</li>`).join('')}</ul>` : `<p class="r-note">${STRONG_MIN}점 이상 문항이 아직 없어요.</p>`}</div>
+    <div><h3>먼저 보완할 ${TOP_N}가지</h3>${r.weaknesses.length ? `<ul class="o-ul">${r.weaknesses.map((w) => `<li><b>${esc(w.q.title)}</b> ${rdots(w.v)} → ${esc(w.next)} <span class="r-note">(+${w.gainTo}점)</span></li>`).join('')}</ul>` : `<p class="r-note">${WEAK_MAX}점 이하 문항이 없어요.</p>`}
+    ${r.uplift.top > 0 ? `<p class="o-up">${TOP_N}가지를 목표 단계로 올리면 종합 ${r.overall} → <b>${r.uplift.topTo}점</b>(계산상)</p>` : ''}</div></div>
+  <div class="o-2"><div><h3>재무 4대 영역</h3>${r.fin.has ? `<div class="o-fa">${r.finAreas.map((a) => `<div><b>${a.name}</b><span class="r-st ${tone(a.tone)}">${tl(a.tone)}</span><small>${esc(a.items.map((x) => `${x.label} ${x.value === null ? (x.text || '—') : `${x.value}${x.unit}`}`).join(' · ') || '—')}</small></div>`).join('')}</div>` : '<p class="r-note">재무제표가 반영되지 않아 재무·자금 점수는 응답만으로 계산했어요. 홈택스 표준재무제표증명(최근 3개년)을 올리면 성장성·수익성·안정성·유동성이 더해져요.</p>'}</div>
+    <div><h3>투자자가 멈칫할 수 있는 부분</h3>${r.flags.length ? `<ul class="o-ul warnl">${r.flags.slice(0, TOP_N).map((f) => `<li>${esc(f.text)}</li>`).join('')}${r.flags.length > TOP_N ? `<li class="r-note">외 ${r.flags.length - TOP_N}개 — 상세 보고서 참고</li>` : ''}</ul>` : '<p class="r-note">두드러진 경계 신호는 없어요.</p>'}</div></div>
+  <div class="o-2"><div><h3>${esc(ROADMAP_BUCKETS[0].label)} 할 일</h3><ol class="o-ul">${now.map((x) => `<li>${x.q ? `<b>${esc(x.q.title)}</b> — ` : ''}${esc(x.action)} <span class="r-note">(만들 자료: ${esc(x.doc)})</span></li>`).join('') || '<li>없음</li>'}</ol>
+    ${r.uplift.full > 0 ? `<p class="o-up">${esc(ROADMAP_BUCKETS[0].label)} 할 일 완료 시 ${r.uplift.nowTo}점 · 로드맵 전체 완료 시 ${r.uplift.fullTo}점(계산상, 투자 결과 아님)</p>` : ''}</div>
+    <div><h3>다음 단계</h3><ul class="o-ul">${next.slice(0, 2).map((x) => `<li><b>${esc(x.name)}</b> — ${esc(x.why)}</li>`).join('')}${match ? `<li><b>지원사업 MATCH</b> — ${esc(match.why)}</li>` : ''}<li><b>상담</b> — ${COMPANY.tel} · ${COMPANY.email}</li></ul></div></div>
+  <div class="o-foot">대표 응답과 제출한 재무제표 기반의 IR 준비도 자가진단이에요. 투자 유치 여부·기업가치를 판단·보장하지 않아요. 산식·출처·문항별 응답은 상세 보고서에 있어요. ${esc(id)} · 앱 ${esc(version)} · 문항 ${MODEL_VERSION} · 점수 ${SCORE_VERSION}<br>${COMPANY.name} · 중소벤처기업부 인증 중소기업상담회사 ${COMPANY.cert} · ${COMPANY.web}</div>
   </article>`;
 }
