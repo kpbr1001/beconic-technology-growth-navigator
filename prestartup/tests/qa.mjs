@@ -54,8 +54,8 @@ await page.goto(BASE);
   check('가이드: 기준일·세제 기준·업종코드 귀속연도 표기', g.includes('2026.11.19') && g.includes('2026.01') && g.includes('2025년 귀속'));
   check('가이드: 검수 상태 정직 표기(검수 전)', g.includes('검수 전'));
   // 가이드 자체는 진단하지 않음 — 다른 BECONIC 진단으로 이어 주는 '추천 연계 진단' 섹션(이름·라벨)만 예외
-  const gOwn = await page.evaluate(() => { const m = document.querySelector('main').cloneNode(true); m.querySelector('#sec-next')?.remove(); return m.innerText; });
-  check('가이드: 진단 표현 없음(추천 연계 진단 섹션 제외)', !/진단|점수|등급/.test(gOwn.replace(/진단·평가를 하지 않아요/, '').replace(/건강진단/g, '').replace(/추천 연계 진단/g, '')), (gOwn.match(/.{0,20}(진단|점수|등급).{0,20}/) || [])[0]);
+  const gOwn = await page.evaluate(() => { const m = document.querySelector('main').cloneNode(true); m.querySelectorAll('#sec-next, #sec-rules').forEach((x) => x.remove()); return m.innerText; });
+  check('가이드: 진단 표현 없음(추천 연계 진단·안내 규칙 표 제외)', !/진단|점수|등급/.test(gOwn.replace(/진단·평가를 하지 않아요/, '').replace(/건강진단/g, '').replace(/추천 연계 진단/g, '')), (gOwn.match(/.{0,20}(진단|점수|등급).{0,20}/) || [])[0]);
   check('세제 점검 시점 경과 판정: 2026-12 정상, 2027-01부터 경고', await page.evaluate(() => !window.PS.taxExpired(new Date(2026, 11, 31)) && window.PS.taxExpired(new Date(2027, 0, 1))));
 }
 
@@ -392,7 +392,7 @@ for (const [w, h] of [[320, 640], [375, 812], [768, 1024], [1280, 900]]) {
     await page.goto(BASE + '#/guide/cafe/' + st); await page.waitForTimeout(80);
     heads.push(...(await page.evaluate(() => [...document.querySelectorAll('.gbody .sec:not(.stepoff)')].filter((s) => s.querySelector('.sec-h .sn') && /^\d+$/.test(s.querySelector('.sec-h .sn').textContent)).map((s) => [s.id, s.querySelector('.sec-h h2').textContent]))));
   }
-  const want = { 'sec-deadline': '법정 기한', 'sec-steps': '진행 순서', 'sec-docs': '준비 서류', 'sec-license': '인허가·신고', 'sec-ask': '미리 답할 질문', 'sec-pit': '놓치기 쉬운 점', 'sec-code': '업종코드', 'sec-tax': '세금 혜택', 'sec-support': '지원사업', 'sec-expand': '함께 등록·확장', 'sec-next': '추천 연계 진단', 'sec-sites': '신청 사이트', 'sec-memo': '내 메모', 'sec-about': '자료 기준' };
+  const want = { 'sec-plan': '실행 계획', 'sec-rules': '안내 규칙', 'sec-deadline': '법정 기한', 'sec-steps': '진행 순서', 'sec-docs': '준비 서류', 'sec-license': '인허가·신고', 'sec-ask': '미리 답할 질문', 'sec-pit': '놓치기 쉬운 점', 'sec-code': '업종코드', 'sec-tax': '세금 혜택', 'sec-support': '지원사업', 'sec-expand': '함께 등록·확장', 'sec-next': '추천 연계 진단', 'sec-sites': '신청 사이트', 'sec-memo': '내 메모', 'sec-about': '자료 기준' };
   check('세 탭 모두 섹션 제목이 내용과 일치', heads.length >= 13 && heads.every(([id, h]) => want[id] === h), JSON.stringify(heads.filter(([id, h]) => want[id] !== h)));
   await page.evaluate(() => localStorage.removeItem('beconic_prestartup_v1'));
 }
@@ -454,6 +454,43 @@ for (const [w, h] of [[320, 640], [375, 812], [768, 1024], [1280, 900]]) {
     const r = await m.evaluate(() => [...document.querySelectorAll('.stepnav .btn')].map((x) => [x.innerText.trim(), x.scrollWidth <= x.clientWidth + 1]));
     check(`360px 하단 바 글자 잘림 없음(${biz})`, r.length === 2 && r.every((x) => x[1]) && r[1][0].startsWith(biz === 'own' ? '기업성장' : '지원사업'), JSON.stringify(r)); }
   await m.context().close();
+  await page.evaluate(() => localStorage.removeItem('beconic_prestartup_v1'));
+}
+
+// 11-14. v1.7.0 — 실행 계획·안내 규칙(공개)·입력 점검·결과 코드·비교표·상담 신청서·소요 시간
+{
+  await page.goto(BASE); await page.evaluate(() => localStorage.setItem('beconic_prestartup_v1', JSON.stringify({ me: { biz: 'pre', age: 'u34', region: '서울', space: 'home', rev: 'lt1', prior: 'yes', open: '2027-03-02' } }))); await page.goto('about:blank');
+  await page.goto(BASE + '#/guide/cafe/prepare'); await page.waitForTimeout(150);
+  const pl = await page.evaluate(() => { const s = document.querySelector('#sec-plan'); return { vis: !!s && getComputedStyle(s).display !== 'none', pri: [...s.querySelectorAll('.pri > li')].map((li) => [...li.querySelectorAll('dt')].map((d) => d.textContent).join('/')), ph: s.querySelectorAll('.rph').length, t: s.innerText }; });
+  check('실행 계획: 우선순위 3개 각각 담당·기한·완료 기준', pl.vis && pl.pri.length === 3 && pl.pri.every((x) => x === '담당/기한/완료 기준'), JSON.stringify(pl.pri));
+  check('실행 계획: 90일 로드맵 3구간(개업 전 · ~30일 · 31~90일) + 날짜·법정/권장 표시', pl.ph === 3 && pl.t.includes('2027.03.22') && pl.t.includes('2027.05.31') && pl.t.includes('법정') && pl.t.includes('권장') && !/\d+일 소요|D-\d/.test(pl.t));
+  const me = await page.locator('#sec-me').innerText();
+  check('맞춤 안내마다 규칙·근거 표시', (me.match(/규칙: /g) || []).length >= 6 && me.includes('근거: 조세특례제한법 제6조') && me.includes('부가가치세법 제61조'));
+  check('입력 점검: 입력 개수·미입력 항목·어긋나는 조합', me.includes('7/8개 입력') && me.includes('여성 대표') && me.includes('같은 업종 이력') && me.includes('자택 사업장과 음식점업'), me.slice(-400));
+  const rc = await page.evaluate(() => { const P = window.PS, it = P.BY_ID.cafe, a = P.resultCode(it), b = P.resultCode(it); const keep = { ...P.S.me }; P.S.me = { ...keep, age: 'o40' }; const c = P.resultCode(it); P.S.me = keep; return { a, b, c, show: document.querySelector('.rsum .rs-m').innerText.includes(a) }; });
+  check('결과 코드: 같은 입력=같은 코드, 입력이 바뀌면 다른 코드, 요약에 표시', rc.a === rc.b && rc.a !== rc.c && /^PS-[0-9A-Z]{7}$/.test(rc.a) && rc.show, JSON.stringify(rc));
+  await page.goto(BASE + '#/guide/cafe/finish'); await page.waitForTimeout(150);
+  const ru = await page.evaluate(() => { const t = document.querySelector('#sec-rules').innerText; return { n: document.querySelectorAll('#sec-rules tbody tr').length, rules: Object.keys(window.PS.NOTE_RULES).length + window.PS.CALC_RULES.length, t }; });
+  check('안내 규칙 공개: 맞춤 안내 규칙 전부 + 계산·추천 규칙 표', ru.n === ru.rules && ru.n >= 20 && ru.t.includes('사업자등록 기한') && ru.t.includes('부가가치세법 제8조'), JSON.stringify({ n: ru.n, rules: ru.rules }));
+  // 상담 신청서
+  await page.click('[data-act="consult"]'); await page.waitForTimeout(120);
+  const open1 = await page.evaluate(() => document.querySelector('#consult')?.open === true);
+  await page.click('[data-cact="mail"]'); const e1 = await page.locator('#cErr').innerText();
+  await page.fill('#cName', '홍길동'); await page.fill('#cContact', 'abc'); await page.click('[data-cact="mail"]'); const e2 = await page.locator('#cErr').innerText();
+  await page.fill('#cContact', '010-1234-5678'); await page.click('[data-cact="mail"]'); const e3 = await page.locator('#cErr').innerText();
+  const sum = await page.locator('.csum').innerText();
+  check('상담 신청서: 열림·이름/연락처 검사·동의 필수·결과 자동 첨부', open1 && e1.includes('이름과 연락처') && e2.includes('형식') && e3.includes('동의') && sum.includes('카페·커피전문점') && sum.includes('결과 코드') && sum.includes('우선순위'), JSON.stringify([e1, e2, e3]));
+  const pre = await page.evaluate(() => [...document.querySelectorAll('#consult [data-topic][aria-pressed="true"]')].map((b) => b.dataset.topic));
+  check('상담 주제: 결과 기준 추천 선택(인허가·세무·상권)', pre.includes('인허가·영업신고') && pre.includes('사업자등록·세무') && pre.includes('상권·임대차'), pre.join());
+  await page.keyboard.press('Escape'); await page.waitForTimeout(80);
+  check('상담 신청서: Esc로 닫힘 · 서버 전송 코드 없음', await page.evaluate(() => !document.querySelector('#consult').open) && !/fetch\(|XMLHttpRequest|sendBeacon/.test(await (await fetch(BASE + 'app.js')).text()));
+  // 홈 비교표·소요 시간·건너뛰기
+  await page.goto(BASE); await page.waitForTimeout(120);
+  const h = await page.evaluate(() => ({ cols: [...document.querySelectorAll('.cmp thead th')].map((x) => x.textContent), uq: document.querySelectorAll('.cmp .uqb').length, eb: document.querySelector('.hero .eyebrow').textContent, skip: !!document.querySelector('a.skip[data-skip]') }));
+  check('홈: 공공(홈택스·정부24·창업넷)·민간 비교표 + 대체 불가 2개 이상', h.cols.length === 5 && h.cols.some((c) => c.includes('공공')) && h.cols.some((c) => c.includes('민간')) && h.uq >= 2, JSON.stringify(h));
+  check('홈: 소요 시간 표시 · 본문 건너뛰기 링크', h.eb.includes('약 5분') && h.skip);
+  const own = await page.evaluate(() => { const P = window.PS, S = P.S, keep = S.me; S.me = { biz: 'own' }; const r = P.planOf(P.BY_ID.cafe); S.me = keep; return { k: r.road.map((x) => x.k), p2: r.pr[1].t }; });
+  check('기창업자 실행 계획: 업종 추가 기준(구간 이름·정정 신고)', own.k[0] === '업종 추가 전' && own.k[1] === '업종 추가 ~ 30일' && own.p2.includes('정정'), JSON.stringify(own));
   await page.evaluate(() => localStorage.removeItem('beconic_prestartup_v1'));
 }
 
