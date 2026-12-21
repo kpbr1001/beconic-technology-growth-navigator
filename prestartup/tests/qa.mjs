@@ -195,6 +195,10 @@ for (const [w, h] of [[320, 640], [375, 812], [768, 1024], [1280, 900]]) {
   const css = await page.evaluate(() => [...document.styleSheets].flatMap((ss) => { try { return [...ss.cssRules].map((r) => r.cssText); } catch { return []; } }).join(' '));
   check('인쇄: 쪽 번호·바닥글(@page 여백 상자)', /counter\(pages\)/.test(css));
   await page.emulateMedia({ media: 'screen' });
+  await page.goto(BASE + '#/guide/cafe/finish'); await page.waitForTimeout(300); await page.click('[data-act="consult"]'); await page.emulateMedia({ media: 'print' });
+  check('인쇄: 상담 신청서를 연 채 인쇄해도 PDF에 대화상자 제외', await page.evaluate(() => getComputedStyle(document.querySelector('#consult')).display) === 'none');
+  await page.emulateMedia({ media: 'screen' }); await page.keyboard.press('Escape'); await page.goto(BASE + '#/guide/cafe');
+  await page.emulateMedia({ media: 'screen' });
   const title = await page.evaluate(() => { let t = ''; const o = window.print; window.print = () => { t = document.title; }; document.querySelector('[data-act="print"]').click(); window.print = o; return t; });
   check('PDF 파일 이름 = 창업준비체크리스트_업종_날짜', /^창업준비체크리스트_카페커피전문점_\d{8}$/.test(title), title);
 }
