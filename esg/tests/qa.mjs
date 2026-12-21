@@ -309,6 +309,11 @@ const bodyText = (page) => page.locator('body').innerText();
   await page.goto(BASE); await page.click('#sampleBtn'); await note('리포트');
   check('모바일 320px: 가로 스크롤·작은 버튼(44px 미만)·12px 미만 글자 없음', issues.length === 0, issues.slice(0, 4).join(' | ') || '0건');
   check('모바일 320px: 하단 이전·다음 버튼 한 줄', nav);
+  const tb = await page.evaluate(() => ({
+    scroll: [...document.querySelectorAll('.tbl')].filter((t) => t.scrollWidth > t.clientWidth + 1).map((t) => (t.closest('.rsec') || {}).id),
+    label: [...document.querySelectorAll('table.mcard td:not(.lead-cell)')].filter((td) => getComputedStyle(td).display !== 'none').every((td) => td.dataset.label),
+    sum: [...document.querySelectorAll('summary')].filter((s) => s.getBoundingClientRect().height && s.getBoundingClientRect().height < 44).length }));
+  check('모바일 320px: 리포트 표 가로 잘림 없음(카드 배치·칸 이름) · 접힘 메뉴 44px', tb.scroll.length === 0 && tb.label && tb.sum === 0, JSON.stringify(tb));
   await ctx.close();
 }
 

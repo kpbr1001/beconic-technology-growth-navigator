@@ -398,6 +398,23 @@ td.chk{text-align:center;font-size:18px;color:var(--ink-3)}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .qtitle:focus{outline:none}
 @media print{.plan90 td.chk{font-size:16px}.cmp{break-inside:avoid}}
+
+/* v2.3.1 모바일: 넓은 표는 휴대폰에서 카드(항목명: 값)로 — 가로 스크롤로 답변 초안·완료 기준이 가려지지 않게 */
+@media screen and (max-width:600px){
+  .tbl:has(table.mcard){overflow:visible;border:0;background:transparent}
+  table.mcard{min-width:0!important;border-collapse:separate}
+  table.mcard thead{display:none}
+  table.mcard tr{display:block;background:var(--surface);border-radius:16px;padding:12px 14px;margin-bottom:8px}
+  table.mcard td{display:block;position:relative;padding:5px 0 5px 5.6em!important;border:0!important;text-align:left!important;white-space:normal!important;min-height:1.6em}
+  table.mcard td::before{content:attr(data-label);position:absolute;left:0;top:6px;width:5.2em;font-size:12.5px;font-weight:600;color:var(--ink-3);line-height:1.4}
+  table.plan90.mcard td:first-child{display:none}
+  .card table.mcard tr{background:var(--surface-2)}
+  table.mcard td.chk{text-align:left!important}
+  table.mcard td.lead-cell{display:block;padding-left:0!important;padding-bottom:8px!important;margin-bottom:4px;border-bottom:1px solid var(--line)!important;font-size:15px}
+  table.mcard td.lead-cell::before{content:none}
+  table.mcard td.chk{font-size:16px}
+}
+details.ref>summary,details.fold>summary,.consent summary{min-height:44px}
 </style>
 </head>
 <body>
@@ -422,7 +439,7 @@ td.chk{text-align:center;font-size:18px;color:var(--ink-3)}
 <script>
 (function(){
 /* ================= 운영 설정 (여기서만 수정) ================= */
-const APP_VERSION='v2.3.0', APP_UPDATED='2026.12.21';   // package.json version 과 같아야 함 (QA 검사)
+const APP_VERSION='v2.3.1', APP_UPDATED='2026.12.21';   // package.json version 과 같아야 함 (QA 검사)
 const APP_NAME='ESG 경영준비도 진단';
 const SITE='https://beconic-diagnosis-esg.netlify.app/';   // <head> og:url·og:image 와 같아야 함 (QA 검사)
 const COMPANY={name:'그로스벤처스 주식회사',brand:'BECONIC',tel:'02-6124-5960',mail:'start@gven.kr',web:'www.beconic.kr',
@@ -1422,6 +1439,11 @@ function rResult(){
   <div class="row"><button class="btn" id="pdf">PDF 저장·인쇄</button><button class="btn btn-ghost" id="edit">응답 수정</button><button class="btn btn-ghost" id="again">처음부터 다시</button></div>
   <p class="disc">본 리포트는 공식 ESG 평가등급·인증이 아닌 실행 준비도 자가진단이며, 법률·노무·회계 자문을 대신하지 않아요. 문항 설계는 K-ESG 가이드라인 v2.0 범주를 참고했고, 리스크 등급과 점수 전망은 응답 기반 추정이에요.</p>`;
 
+  // 휴대폰 카드 표: 넓은 표(최소 너비가 있는 표)에 칸 이름을 붙임. 첫 칸이 제목형(굵은 글씨)이면 카드 머리로
+  app.querySelectorAll('.tbl table').forEach(t=>{ if(/^0/.test(t.style.minWidth)) return; t.classList.add('mcard');
+    const hs=[...t.querySelectorAll('thead th')].map(th=>th.textContent.trim());
+    const leadIdx=[...(t.querySelector('tbody tr')||{cells:[]}).cells].findIndex(td=>td.querySelector('b'));
+    t.querySelectorAll('tbody tr').forEach(tr=>[...tr.cells].forEach((td,i)=>{ td.dataset.label=hs[i]||''; if(i===leadIdx&&i<2) td.classList.add('lead-cell'); })); });
   app.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.jump).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
   document.getElementById('pdf').onclick=()=>window.print();
   const fb=document.getElementById('fixBtn');
