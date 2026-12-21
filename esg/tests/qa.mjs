@@ -176,6 +176,52 @@ const bodyText = (page) => page.locator('body').innerText();
   await ctx.close();
 }
 
+// 2-3. 1쪽 핵심 요약: 여러 응답 시나리오에서 A4 정확히 1쪽 · 전체 리포트와 같은 값 · 잘림 없음
+{
+  const big = { industry: '제조', size: '50~299인', mfg: '예', export: '예', big: '예', asked: '예', invest: '예' };
+  const SC = [
+    ['예시 리포트', null],
+    ['혼합 응답 + 지난 진단', { prof: PROFILE, ans: (n) => [1, 0, 2, 1][n % 4], k1: k1Bill, hist: true }],
+    ['최악(전부 미흡·노출 최대·긴 회사명)', { prof: big, ans: () => 0, k1: async (p) => { await p.click('[data-mode="none"]'); await p.click('[data-none="later"]'); }, co: '주식회사 아주아주긴이름의그린에너지정밀산업기술연구소' }],
+    ['전부 체계(리스크·과제 없음)', { prof: big, ans: () => 3, k1: async (p) => { await p.click('[data-mode="exact"]'); await p.fill('#kwh', '50000'); } }],
+    ['1인 기업', { prof: { industry: '서비스', size: '1인·프리랜서', mfg: '아니오', export: '아니오', big: '예', asked: '아니오', invest: '아니오' }, ans: () => 1, k1: k1Bill }],
+  ];
+  const fails = [];
+  for (const [name, sc] of SC) {
+    const { ctx, page } = await fresh();
+    if (!sc) { await page.click('#sampleBtn'); }
+    else {
+      await page.click('#startBtn');
+      if (sc.co) await page.fill('#co', sc.co);
+      for (const [k, v] of Object.entries(sc.prof)) await page.click(`.chip[data-k="${k}"][data-v="${v}"]`);
+      await page.click('#next');
+      if (await page.$('#modal:not([hidden])')) await page.click('[data-mb="0"]');
+      await answerAll(page, sc.ans, sc.k1);
+      if (sc.hist) { await page.evaluate(() => { const h = JSON.parse(localStorage.getItem('beconic_esg_hist')); const c = h[h.length - 1]; localStorage.setItem('beconic_esg_hist', JSON.stringify([{ ...c, t: Date.now() - 90 * 864e5, code: 'O', overall: c.overall - 7 }, c])); }); await page.click('[data-go="result"]'); }
+    }
+    await page.emulateMedia({ media: 'print' });
+    await page.evaluate(() => { document.body.classList.add('op'); window.dispatchEvent(new Event('beforeprint')); });
+    const v = await page.evaluate(() => {
+      const R = ESG.analyze(), op = document.getElementById('onepage'), t = op.innerText, r = op.getBoundingClientRect();
+      const vis = [...document.querySelectorAll('#app > *, header.top, footer.site')].filter((e) => e.id !== 'onepage' && getComputedStyle(e).display !== 'none').length;
+      const clipped = [...op.querySelectorAll('*')].some((e) => e.getBoundingClientRect().bottom > r.bottom + 1 || e.getBoundingClientRect().right > r.right + 1);
+      return { score: op.querySelector('.score b').textContent === String(R.overall), proj: t.includes(R.proj[4] + '점'), risks: op.querySelectorAll('.ob:nth-child(2) tr').length === Math.min(5, R.risks.length), top: op.querySelectorAll('.ob tbody tr').length - op.querySelectorAll('.g2 tbody tr').length === Math.min(3, R.P[0].length), code: t.includes(R.code), others: vis === 0, clipped, bad: /\bnull\b|NaN|undefined/.test(t), prev: !!document.querySelector('.cmp') === /지난 진단 \d+점 대비/.test(t) };
+    });
+    const pdf = await page.pdf({ path: path.join(OUT, `onepage-${SC.findIndex((x) => x[0] === name)}.pdf`), format: 'A4', printBackground: true, preferCSSPageSize: true });
+    const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
+    const ok = pages === 1 && v.score && v.proj && v.risks && v.top && v.code && v.others && !v.clipped && !v.bad && v.prev;
+    if (!ok) fails.push(`${name}: ${pages}쪽 ${JSON.stringify(v)}`);
+    await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+    if (await page.evaluate(() => document.body.classList.contains('op'))) fails.push(name + ': 인쇄 후 op 해제 안 됨');
+    await ctx.close();
+  }
+  check(`1쪽 요약: ${SC.length}개 시나리오 A4 1쪽 · 점수·전망·리스크·과제·결과 코드 = 전체 리포트 · 잘림·다른 화면 섞임 없음`, fails.length === 0, fails.join(' || ') || SC.map((x) => x[0]).join(', '));
+  // 상세 리포트 인쇄에는 1쪽 요약이 섞이지 않음
+  const { ctx, page } = await fresh();
+  await page.click('#sampleBtn'); await page.emulateMedia({ media: 'print' });
+  check('상세 리포트 인쇄에 1쪽 요약 미포함 · 화면에서도 숨김', await page.$eval('#onepage', (e) => getComputedStyle(e).display === 'none'));
+  await ctx.close();
+}
 // 3. 레드팀 회귀
 {
   const base = { industry: '서비스', mfg: '아니오', export: '아니오', big: '아니오', asked: '아니오', invest: '아니오' };
