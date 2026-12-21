@@ -423,6 +423,55 @@ td.chk{text-align:center;font-size:18px;color:var(--ink-3)}
   table.mcard td.chk{font-size:16px}
 }
 details.ref>summary,details.fold>summary,.consent summary{min-height:44px}
+
+/* v2.4.0 1쪽 핵심 요약(A4 1장) — 화면에서는 숨기고, '1쪽 요약 PDF'로 인쇄할 때만 이 영역만 출력. 다크 모드와 무관하게 흰 바탕 고정 */
+#onepage{display:none}
+@media print{
+  body:not(.op) #onepage{display:none!important}
+  body.op .top,body.op footer.site,body.op #app>*:not(#onepage),body.op .toast,body.op .modal{display:none!important}
+  body.op #onepage{display:flex!important}
+  body.op main,body.op .wrap{padding:0!important;margin:0!important;max-width:none!important}
+}
+.op1{--o-ink:#191f28;--o-ink2:#4e5968;--o-ink3:#8b95a1;--o-line:#e5e8eb;--o-soft:#f2f4f6;--o-pri:#1b64da;--o-good:#03a94d;--o-warn:#e07800;--o-bad:#e42939;
+  color:var(--o-ink);background:#fff;font-size:12px;line-height:1.5;height:266mm;overflow:hidden;flex-direction:column;gap:12px}
+.op1 *{break-inside:avoid}
+.op1 .oh{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--o-ink);padding-bottom:8px}
+.op1 .oh img{width:26px;height:26px;vertical-align:middle;margin-right:7px}
+.op1 .oh b{font-size:18px;letter-spacing:-.02em}
+.op1 .oh small{color:var(--o-ink3);font-size:11px}
+.op1 .om{color:var(--o-ink3);font-size:11px}
+.op1 h4{font-size:13.5px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.op1 h4 em{font-style:normal;font-weight:500;color:var(--o-ink3);font-size:11px}
+.op1 .ob{border:1px solid var(--o-line);border-radius:10px;padding:11px 13px}
+.op1 .top2{display:grid;grid-template-columns:170px 1fr;gap:12px}
+.op1 .score{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:var(--o-soft);border-radius:10px;padding:10px}
+.op1 .score b{font-size:54px;line-height:1;letter-spacing:-.03em}
+.op1 .score .lv{margin-top:6px;font-weight:700;color:var(--o-pri);font-size:13px}
+.op1 .score .to{margin-top:4px;font-size:11.5px;color:var(--o-ink2)}
+.op1 .kp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.op1 .kp div{background:var(--o-soft);border-radius:8px;padding:7px 9px}
+.op1 .kp b{display:block;font-size:19px;line-height:1.25}
+.op1 .kp span{font-size:10.5px;color:var(--o-ink2)}
+.op1 .sum{margin:0;font-size:12px;color:var(--o-ink2);line-height:1.6}
+.op1 .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.op1 .dr{display:grid;grid-template-columns:84px 1fr 58px;gap:8px;align-items:center;margin:7px 0}
+.op1 .dr .br{position:relative;height:11px;background:var(--o-soft);border-radius:6px}
+.op1 .dr .br i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+.op1 .dr .br em{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--o-good)}
+.op1 .dr b{text-align:right;font-size:12.5px}
+.op1 table{width:100%;border-collapse:collapse;font-size:11.5px}
+.op1 th{text-align:left;color:var(--o-ink3);font-weight:600;border-bottom:1px solid var(--o-line);padding:4px 5px}
+.op1 td{border-bottom:1px solid var(--o-line);padding:5px 5px;vertical-align:top}
+.op1 tr:last-child td{border-bottom:0}
+.op1 .pl{display:inline-block;border-radius:5px;padding:1px 6px;font-weight:700;font-size:10.5px;color:#fff;white-space:nowrap}
+.op1 .c-bad{background:var(--o-bad)} .op1 .c-warn{background:var(--o-warn)} .op1 .c-good{background:var(--o-good)}
+.op1 .nw{white-space:nowrap}
+.op1 .ms{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.op1 .ms div{border-top:3px solid var(--o-pri);background:var(--o-soft);border-radius:0 0 8px 8px;padding:7px 9px}
+.op1 .ms b{display:block;font-size:12px}
+.op1 .ms span{font-size:11px;color:var(--o-ink2)}
+.op1 .of{margin-top:auto;border-top:1px solid var(--o-line);padding-top:8px;display:flex;justify-content:space-between;gap:12px;font-size:11px;color:var(--o-ink2)}
+.op1 .of b{color:var(--o-ink)}
 </style>
 </head>
 <body>
@@ -447,7 +496,7 @@ details.ref>summary,details.fold>summary,.consent summary{min-height:44px}
 <script>
 (function(){
 /* ================= 운영 설정 (여기서만 수정) ================= */
-const APP_VERSION='v2.3.2', APP_UPDATED='2026.12.21';   // package.json version 과 같아야 함 (QA 검사)
+const APP_VERSION='v2.4.0', APP_UPDATED='2026.12.21';   // package.json version 과 같아야 함 (QA 검사)
 const APP_NAME='ESG 경영준비도 진단';
 const SITE='https://beconic-diagnosis-esg.netlify.app/';   // <head> og:url·og:image 와 같아야 함 (QA 검사)
 const COMPANY={name:'그로스벤처스 주식회사',brand:'BECONIC',tel:'02-6124-5960',mail:'start@gven.kr',web:'www.beconic.kr',
@@ -1290,6 +1339,39 @@ function rResult(){
   const fmt=v=>v<10?v.toFixed(1):Math.round(v).toLocaleString();
   const tTxt=R.tco2==null?'':(R.kd.q==='추정'?`${fmt(R.tco2*(1-ERR))}~${fmt(R.tco2*(1+ERR))}`:fmt(R.tco2));
 
+  /* 1쪽 핵심 요약 (A4 1장): 전체 리포트와 같은 계산값(R)만 사용 — 별도 계산 없음 */
+  const OPR=5, opRisks=R.risks.slice(0,OPR);
+  const msDays=[14,30,60,90], ms=msDays.map((d,i)=>plan90.filter(x=>Math.round((x.due-today)/864e5)<=d&&(i===0||Math.round((x.due-today)/864e5)>msDays[i-1])));
+  const opTop=R.P[0].slice(0,3);
+  const toneC=v=>({good:'var(--o-good)',warn:'var(--o-warn)',bad:'var(--o-bad)'})[tone(v)];
+  const onepage=`<section id="onepage" class="op1" aria-hidden="true">
+    <div class="oh"><div><img src="logo-mark.png" alt=""><b>${COMPANY.brand} ${APP_NAME} · 1쪽 핵심 요약</b><br><small>${esc(name)} · ${esc(S.p.industry)} · ${esc(S.p.size)} · 진단일 ${fmtD(today)}</small></div>
+      <small>${R.provisional?'잠정':'확정'} · 결과 코드 ${R.code} · ${APP_VERSION}</small></div>
+    <div class="top2">
+      <div class="score"><span class="om">ESG 실행 준비도</span><b>${R.overall}</b><span class="lv">Level ${R.level+1} · ${LEVELS[R.level][1]}</span><span class="to">12개월 실행 시 <b style="font-size:12px">${R.proj[4]}점</b> (Level ${lvl12+1} ${LEVELS[lvl12][1]})</span>
+        ${prev?`<span class="to">지난 진단 ${prev.overall}점 대비 <b style="font-size:11px;color:${snap.overall>=prev.overall?'var(--o-good)':'var(--o-bad)'}">${snap.overall-prev.overall>0?'+':''}${snap.overall-prev.overall}</b></span>`:''}</div>
+      <div><p class="sum">${summary.replace(/\s+/g,' ')}</p>
+        <div class="kp"><div><b style="color:${R.evidence>=RULES.EV.high?'var(--o-good)':R.evidence>=RULES.EV.mid?'var(--o-warn)':'var(--o-bad)'}">${R.evidence}</b><span>증빙 신뢰도</span></div>
+          <div><b style="color:${hiRisk.length?'var(--o-bad)':'var(--o-good)'}">${hiRisk.length} / ${R.risks.length}</b><span>높음 리스크 / 전체</span></div>
+          <div><b>${docRate}%</b><span>준비 서류 확보율 (${cnt['보유']}/${tot})</span></div>
+          <div><b>${scqReady} / ${scq.length}</b><span>고객사 질의 즉시 제출</span></div></div></div>
+    </div>
+    <div class="g2">
+      <div class="ob"><h4>영역별 준비도 <em>막대 현재 · 초록 선 12개월 목표</em></h4>
+        ${ks.filter(k=>R.dom[k]!=null).map(k=>`<div class="dr"><span>${DSHORT[k]}</span><span class="br"><i style="width:${Math.max(R.dom[k],2)}%;background:${toneC(R.dom[k])}"></i><em style="left:calc(${R.projDom[k]}% - 1px)"></em></span><b>${R.dom[k]}<span class="om"> →${R.projDom[k]}</span></b></div>`).join('')}</div>
+      <div class="ob"><h4>핵심 리스크 <em>상위 ${opRisks.length}건 · 전체 ${R.risks.length}건</em></h4>
+        ${opRisks.length?`<table><tbody>${opRisks.map(r=>{ const ph=R.phaseOf[r.wq]; return `<tr><td class="nw"><span class="pl ${r.grade==='높음'?'c-bad':r.grade==='중간'?'c-warn':'c-good'}">${r.grade}</span></td><td><b>${esc(r.n)}</b><br><span class="om">${esc(r.m)}</span></td><td class="nw">${ph!=null?PHASES[ph].when:'12개월 이후'}</td></tr>`; }).join('')}</tbody></table>`:'<p class="om" style="margin:0">응답 기준으로 활성화된 리스크가 없어요.</p>'}</div>
+    </div>
+    <div class="ob"><h4>우선 실행 3가지 <em>담당 · 기한 · 완료 기준</em></h4>
+      ${opTop.length?`<table><thead><tr><th>#</th><th>목표 모습</th><th>담당</th><th>기한</th><th>완료 기준(산출물)</th></tr></thead><tbody>${opTop.map((it,i)=>`<tr><td>${i+1}</td><td><b>${esc(it.q.o[it.to])}</b></td><td class="nw">${OWNER[it.q.d]}</td><td class="nw">${fmtD(dueOf(0,i,R.P[0].length))}</td><td>${esc(it.q.doc)}</td></tr>`).join('')}</tbody></table>`
+      :`<p class="om" style="margin:0">관리 수준 미만 과제가 없어요. 로드맵 Phase 3(체계 전환)부터 진행하세요.</p>`}</div>
+    <div class="ob"><h4>90일 마일스톤 <em>${fmtD(today)} ~ ${fmtD(addDays(today,90))} · 과제 ${plan90.length}건</em></h4>
+      ${plan90.length?`<div class="ms">${msDays.map((d,i)=>`<div><b>${fmtD(addDays(today,d))}까지 · ${ms[i].length}건</b><span>${ms[i].length?ms[i].slice(0,2).map(x=>esc(x.it.q.s)).join(', ')+(ms[i].length>2?` 외 ${ms[i].length-2}건`:''):'정리·점검 주간'}</span></div>`).join('')}</div>`
+      :`<p class="om" style="margin:0">90일 안에 할 '관리' 미만 과제가 없어요. 외부 검증·인증과 정기 업데이트로 수준을 유지하세요.</p>`}
+      <div class="om" style="margin-top:5px">12개월 점수 전망: ${['현재','1개월','3개월','6개월','12개월'].map((t,i)=>`${t} <b style="color:var(--o-ink)">${R.proj[i]}</b>`).join(' → ')}</div></div>
+    <div class="of"><span><b>다음 단계</b> 상세 리포트(10개 섹션)로 리스크·서류·질의서 답변 초안 확인 → ${fmtD(recheck)} 재진단으로 변화 비교</span><span class="nw"><b>${COMPANY.brand}</b> ${COMPANY.tel} · ${COMPANY.mail}</span></div>
+    <div class="om" style="font-size:10px">공식 ESG 평가등급·인증이 아닌 실행 준비도 자가진단이에요. 점수는 응답에 대한 고정 계산식으로 산출되며, 전망은 과제 완료를 가정한 추정치예요.</div>
+  </section>`;
   app.innerHTML=`
   <div class="print-only"><div class="ph"><img src="logo-mark.png" alt=""><div><b>${COMPANY.brand} ${APP_NAME} 리포트</b><div class="tiny">${esc(name)} · ${esc(S.p.industry)} · ${esc(S.p.size)} · 진단일 ${today.getFullYear()}.${today.getMonth()+1}.${today.getDate()} · ${APP_VERSION} (업데이트 ${APP_UPDATED})</div></div></div></div>
   ${S.sample?`<div class="flag" style="background:var(--primary-soft)"><span><b style="color:var(--primary-strong)">예시 리포트</b> 가상의 ${SAMPLE.industry}기업(${SAMPLE.size}${SAMPLE.big==='예'?', 대기업 납품':''}) 응답으로 만든 화면이에요. 실제 진단은 '진단 시작하기'에서 해보세요.</span></div>`:''}
@@ -1444,7 +1526,8 @@ function rResult(){
     </div></details>
   </div>
 
-  <div class="row"><button class="btn" id="pdf">PDF 저장·인쇄</button><button class="btn btn-ghost" id="edit">응답 수정</button><button class="btn btn-ghost" id="again">처음부터 다시</button></div>
+  ${onepage}
+  <div class="row"><button class="btn" id="pdf1">1쪽 요약 PDF</button><button class="btn" id="pdf">상세 리포트 PDF</button><button class="btn btn-ghost" id="edit">응답 수정</button><button class="btn btn-ghost" id="again">처음부터 다시</button></div>
   <p class="disc">본 리포트는 공식 ESG 평가등급·인증이 아닌 실행 준비도 자가진단이며, 법률·노무·회계 자문을 대신하지 않아요. 문항 설계는 K-ESG 가이드라인 v2.0 범주를 참고했고, 리스크 등급과 점수 전망은 응답 기반 추정이에요.</p>`;
 
   // 휴대폰 카드 표: 넓은 표(최소 너비가 있는 표)에 칸 이름을 붙임. 첫 칸이 제목형(굵은 글씨)이면 카드 머리로
@@ -1454,6 +1537,7 @@ function rResult(){
     t.querySelectorAll('tbody tr').forEach(tr=>[...tr.cells].forEach((td,i)=>{ td.dataset.label=hs[i]||''; if(i===leadIdx&&i<2) td.classList.add('lead-cell'); })); });
   app.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.jump).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
   document.getElementById('pdf').onclick=()=>window.print();
+  document.getElementById('pdf1').onclick=()=>{ document.body.classList.add('op'); opTitle=document.title; document.title=`ESG_1쪽요약_${(S.p.company||'우리회사').replace(/[\\/:*?"<>|]/g,'')}_${fmtD(today)}`; window.print(); };
   const fb=document.getElementById('fixBtn');
   if(fb) fb.onclick=()=>{ const v=+document.getElementById('fixKwh').value; if(!(v>0)||v>KWH_MAX){ toast(`kWh는 1~${KWH_MAX.toLocaleString()} 사이 숫자로 넣어 주세요`); return; }
     S.k1={mode:'exact',kwh:String(v),bill:-1,none:'',contract:'auto'}; rResult(); window.scrollTo({top:0}); toast('반영했어요. 리포트가 확정됐어요'); };
@@ -1473,7 +1557,9 @@ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
 });
 /* 인쇄: 접힌 산출 방식표(.fold)는 펼쳐서 인쇄하고, 끝나면 원래 상태로 */
 window.addEventListener('beforeprint',()=>document.querySelectorAll('details.fold').forEach(d=>{ d.dataset.wasOpen=d.open?'1':''; d.open=true; }));
-window.addEventListener('afterprint',()=>document.querySelectorAll('details.fold').forEach(d=>{ d.open=d.dataset.wasOpen==='1'; }));
+window.addEventListener('afterprint',()=>{ document.querySelectorAll('details.fold').forEach(d=>{ d.open=d.dataset.wasOpen==='1'; });
+  if(document.body.classList.contains('op')){ document.body.classList.remove('op'); if(opTitle) document.title=opTitle; } });
+let opTitle='';
 document.getElementById('foot').innerHTML=`<div class="fb"><img src="logo-mark.png" alt=""><span><b>${COMPANY.brand}</b> ${COMPANY.byline}</span></div>
   <div>${COMPANY.addr} · 전화 ${COMPANY.tel} · 이메일 <a href="mailto:${COMPANY.mail}">${COMPANY.mail}</a> · <a href="https://${COMPANY.web}" target="_blank" rel="noopener">${COMPANY.web}</a></div>
   <div>${COMPANY.cert}</div><div>${APP_VERSION} · 업데이트 ${APP_UPDATED} · ${COMPANY.copy}</div>`;
