@@ -268,6 +268,29 @@ const bodyText = (page) => page.locator('body').innerText();
   await ctx.close();
 }
 
+// 3-1. 긴 회사명 줄바꿈(320px): 낱말 중간에서 끊겨 1~2글자만 다음 줄로 넘어가지 않게 · 이름 원문 유지 · 이스케이프
+{
+  const { ctx, page } = await fresh();
+  await page.setViewportSize({ width: 320, height: 640 });
+  const NM = '주식회사 아주아주긴이름의그린에너지정밀산업기술연구소';
+  await page.click('#startBtn'); await page.fill('#co', NM);
+  for (const [k, v] of Object.entries(PROFILE)) await page.click(`.chip[data-k="${k}"][data-v="${v}"]`);
+  await page.click('#next');
+  await answerAll(page, () => 1, async (p) => { await p.click('[data-mode="bill"]'); await p.click('[data-bill="2"]'); });
+  const cn = await page.evaluate((NM) => {
+    const lines = (el) => { const rg = document.createRange(), L = {}; const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = tw.nextNode())) for (let i = 0; i < n.length; i++) { rg.setStart(n, i); rg.setEnd(n, i + 1); const r = rg.getClientRects()[0]; if (!r) continue; const k = Math.round(r.top); L[k] = (L[k] || '') + n.data[i]; } return Object.values(L).map((x) => x.trim()).filter(Boolean); };
+    const els = [...document.querySelectorAll('.co')].filter((e) => e.getClientRects().length);
+    return { n: els.length, text: els.every((e) => e.textContent === NM), short: els.flatMap(lines).filter((l) => [...l].length <= 2), over: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 };
+  }, NM);
+  check('320px 긴 회사명: 낱말 경계 줄바꿈(1~2글자 줄 없음) · 원문 유지 · 넘침 없음', cn.n >= 2 && cn.text && !cn.short.length && !cn.over, JSON.stringify(cn));
+  for (const x of ['<img src=x onerror=window.__x=1>', '<img src=x onerror=window.__x=1>그린에너지정밀산업기술연구소']) {
+    await page.evaluate((x) => { ESG.S.p.company = x; }, x); await page.click('[data-go="result"]');
+    const xs = await page.evaluate((x) => ({ img: document.querySelectorAll('.co img').length, run: window.__x === 1, text: [...document.querySelectorAll('.co')].every((e) => e.textContent === x) }), x);
+    check(`회사명 HTML 이스케이프(${x.length > 40 ? '긴 이름' : '짧은 이름'})`, !xs.img && !xs.run && xs.text, JSON.stringify(xs));
+  }
+  await ctx.close();
+}
+
 // 4. 잠정 → 보완 → 확정, 기한 경과
 {
   const { ctx, page } = await fresh();

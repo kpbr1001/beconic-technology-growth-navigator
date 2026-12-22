@@ -222,6 +222,9 @@ td .sub{display:block;color:var(--ink-3);font-size:12px;margin-top:2px}
 .cta .tel b{font-size:20px;letter-spacing:.02em;user-select:all}
 .cta .tel button{border:1px solid currentColor;background:transparent;color:inherit;border-radius:8px;padding:6px 10px;font-size:13px}
 .disc{font-size:12px;color:var(--ink-3);line-height:1.6}
+/* v2.4.4 회사명 줄바꿈: 긴 단어는 coHtml()이 균등 분할 지점(<wbr>)을 넣고, 문단은 마지막 줄 고아 방지 */
+.eyebrow,.summary,.ph .tiny,.oh small{text-wrap:pretty}
+.nw{white-space:nowrap}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:13.5px;max-width:calc(100% - 32px);z-index:20}
 .two.wide-l{grid-template-columns:1.3fr 1fr}
 @media (max-width:640px){.two.wide-l{grid-template-columns:1fr}}
@@ -522,7 +525,7 @@ details.ref>summary,details.fold>summary,.consent summary{min-height:44px}
 <script>
 (function(){
 /* ================= 운영 설정 (여기서만 수정) ================= */
-const APP_VERSION='v2.4.3', APP_UPDATED='2026.12.22';   // package.json version 과 같아야 함 (QA 검사)
+const APP_VERSION='v2.4.4', APP_UPDATED='2026.12.22';   // package.json version 과 같아야 함 (QA 검사)
 const APP_NAME='ESG 경영준비도 진단';
 const SITE='https://beconic-diagnosis-esg.netlify.app/';   // <head> og:url·og:image 와 같아야 함 (QA 검사)
 const COMPANY={name:'그로스벤처스 주식회사',brand:'BECONIC',tel:'02-6124-5960',mail:'start@gven.kr',web:'www.beconic.kr',
@@ -850,6 +853,13 @@ function analyze(){
 function gradeOf(L,sc){ const G=RULES.RISK; return sc>=G.high||(sc>=G.highL3&&L===3)?'높음':sc>=G.mid?'중간':'낮음'; }
 const app=document.getElementById('app');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// 회사명: 단어 단위 줄바꿈(keep-all)은 유지하고, 한 줄을 넘길 수 있는 긴 단어(10자 초과)만 회사명에 흔한 낱말 앞에서 나눌 지점(<wbr>)을 넣음
+// → '…기술연구 / 소', '정밀산 / 업'처럼 낱말 중간에서 끊기지 않게. 사전 낱말로도 10자를 넘는 조각은 균등 분할
+const CO_WORDS=['주식회사','유한회사','농업회사법인','법인','홀딩스','그룹','코리아','글로벌','인터내셔널','산업','기술','연구소','연구원','에너지','정밀','전자','전기','화학','소재','바이오','제약','식품','건설','개발','시스템','솔루션','엔지니어링','테크','물산','상사','유통','물류','기계','금속','플라스틱','섬유','환경','그린','디자인','미디어','서비스','네트웍스','협동조합'];
+const CO_RE=new RegExp('(?=('+CO_WORDS.join('|')+'))','g');
+const coHtml=n=>String(n).split(' ').map(w=>{ if([...w].length<=10) return `<span class="nw">${esc(w)}</span>`;   // '(주)그린텍정밀'이 '(주) / 그린텍정밀'로 갈리지 않게
+  const even=seg=>{ const c=[...seg]; if(c.length<=10) return [seg]; const k=Math.ceil(c.length/Math.ceil(c.length/9)), o=[]; for(let i=0;i<c.length;i+=k) o.push(c.slice(i,i+k).join('')); return o; };
+  return w.split(CO_RE).filter((x,i,a)=>x&&!(i%2)).flatMap(even).map(esc).join('<wbr>'); }).join(' ');
 function go(sc){ S.screen=sc; render(); }
 function navTo(idx){ S.idx=idx; focusQ=true; render(); }          // 문항 이동(기록 남김)
 let focusQ=false;   // 문항 이동 시 제목으로 초점 이동
@@ -1219,7 +1229,7 @@ function rResult(){
   const evTxt=R.evidence>=RULES.EV.high?'활동을 자료로 증명할 수 있는 수준이에요':R.evidence>=RULES.EV.mid?'일부 활동만 자료로 증명할 수 있어요':'실제로 하고 있어도 자료로 증명하기 어려운 상태예요';
 
   /* 01 요약 */
-  const summary=`<b>${esc(name)}</b>의 ESG 실행 준비도는 <b>${R.overall}점(Level ${R.level+1} · ${LEVELS[R.level][1]})</b>이에요.
+  const summary=`<b class="co">${coHtml(name)}</b>의 ESG 실행 준비도는 <b>${R.overall}점(Level ${R.level+1} · ${LEVELS[R.level][1]})</b>이에요.
     ${spread<RULES.SPREAD?`${ksv.length}개 영역 점수가 고르게 분포해 있어요(최고·최저 차이 ${spread}점).`:`${ksv.length}개 영역 중 가장 앞선 곳은 <b>${DOMS[strong]}</b>(${R.dom[strong]}점), 가장 취약한 곳은 <b>${DOMS[weak[0]]}</b>(${R.dom[weak[0]]}점)${weak[1]&&R.dom[weak[1]]<=R.dom[strong]-RULES.SPREAD?`·<b>${DOMS[weak[1]]}</b>(${R.dom[weak[1]]}점)`:''}이에요.`}
     ${expoOn.length?`${expoOn.join('·')} 신호가 있어 외부 요구에 노출된 상태이고, `:''}${hiRisk.length?`특히 <b>'${hiRisk[0].n}'</b> 리스크를 가장 먼저 관리해야 해요(높음 ${hiRisk.length}건 · 전체 ${R.risks.length}건).`:R.risks.length?`높음 등급 리스크는 없고, 중간 이하 리스크 ${R.risks.length}건을 로드맵에 따라 단계적으로 관리하면 돼요.`:'두드러진 리스크는 없어요.'}
     증빙 신뢰도는 ${R.evidence}점으로 ${evTxt}. ${R.proj[4]>R.overall?`제안 로드맵을 계획대로 실행하면 <b>12개월 후 약 ${R.proj[4]}점(Level ${lvl12+1} · ${LEVELS[lvl12][1]})</b>까지 올라갈 수 있어요.`:`지금 수준을 유지하면서 외부 검증·인증으로 대외 신뢰도를 높이는 단계예요.`}`;
@@ -1375,7 +1385,7 @@ function rResult(){
   const opDocs=docs.filter(d=>d.st!=='보유').sort((a,b)=>(a.ph==null?9:a.ph)-(b.ph==null?9:b.ph)||(a.st==="미보유"?-1:1)).slice(0,4);
   const toneC=v=>({good:'var(--o-good)',warn:'var(--o-warn)',bad:'var(--o-bad)'})[tone(v)];
   const onepage=`<section id="onepage" class="op1" aria-hidden="true">
-    <div class="oh"><div><img src="logo-mark.png" alt=""><b>${COMPANY.brand} ${APP_NAME} · 1쪽 핵심 요약</b><br><small>${esc(name)} · ${esc(S.p.industry)} · ${esc(S.p.size)} · 진단일 ${fmtD(today)}</small></div>
+    <div class="oh"><div><img src="logo-mark.png" alt=""><b>${COMPANY.brand} ${APP_NAME} · 1쪽 핵심 요약</b><br><small><span class="co">${coHtml(name)}</span> · ${esc(S.p.industry)} · ${esc(S.p.size)} · 진단일 ${fmtD(today)}</small></div>
       <small>${R.provisional?'잠정':'확정'} · 결과 코드 ${R.code} · ${APP_VERSION}</small></div>
     <div class="top2">
       <div class="score"><span class="om">ESG 실행 준비도</span><b>${R.overall}</b><span class="lv">Level ${R.level+1} · ${LEVELS[R.level][1]}</span><span class="to">12개월 실행 시 <b style="font-size:12px">${R.proj[4]}점</b> (Level ${lvl12+1} ${LEVELS[lvl12][1]})</span>
@@ -1412,11 +1422,11 @@ function rResult(){
     <div class="om" style="font-size:10px">공식 ESG 평가등급·인증이 아닌 실행 준비도 자가진단이에요. 점수는 응답에 대한 고정 계산식으로 산출되며, 전망은 과제 완료를 가정한 추정치예요.</div>
   </section>`;
   app.innerHTML=`
-  <div class="print-only"><div class="ph"><img src="logo-mark.png" alt=""><div><b>${COMPANY.brand} ${APP_NAME} 리포트</b><div class="tiny">${esc(name)} · ${esc(S.p.industry)} · ${esc(S.p.size)} · 진단일 ${today.getFullYear()}.${today.getMonth()+1}.${today.getDate()} · ${APP_VERSION} (업데이트 ${APP_UPDATED})</div></div></div></div>
+  <div class="print-only"><div class="ph"><img src="logo-mark.png" alt=""><div><b>${COMPANY.brand} ${APP_NAME} 리포트</b><div class="tiny"><span class="co">${coHtml(name)}</span> · ${esc(S.p.industry)} · ${esc(S.p.size)} · 진단일 ${today.getFullYear()}.${today.getMonth()+1}.${today.getDate()} · ${APP_VERSION} (업데이트 ${APP_UPDATED})</div></div></div></div>
   ${S.sample?`<div class="flag" style="background:var(--primary-soft)"><span><b style="color:var(--primary-strong)">예시 리포트</b> 가상의 ${SAMPLE.industry}기업(${SAMPLE.size}${SAMPLE.big==='예'?', 대기업 납품':''}) 응답으로 만든 화면이에요. 실제 진단은 '진단 시작하기'에서 해보세요.</span></div>`:''}
   <section class="card">
     <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap">
-      <div class="eyebrow">ESG 실행 준비도 진단 리포트 · ${esc(name)} · ${esc(S.p.industry)} · ${esc(S.p.size)}</div>
+      <div class="eyebrow">ESG 실행 준비도 진단 리포트&nbsp;· <span class="co">${coHtml(name)}</span>&nbsp;· ${esc(S.p.industry)}&nbsp;· ${esc(S.p.size)}</div>
       <span class="status ${R.provisional?'p-warn':'p-good'}">${R.provisional?`잠정 · ${dueTxt}까지 보완`:'확정'}</span></div>
     <div class="cover" style="margin-top:16px">
       <div class="ring" role="img" aria-label="ESG 준비도 ${R.overall}점">
