@@ -1,3 +1,4 @@
+import { ANSWER_VALUES } from './model.js';
 // 진단 저장 — 브라우저 localStorage에만 저장하고 서버로 보내지 않는다.
 // v2(점수형)는 v1(근거 원장형)과 구조가 달라 새 키에 저장한다. v1 기록은 지우지 않고 그대로 둔다.
 export const STORE_KEY = 'beconic-ir:v2';
@@ -16,7 +17,7 @@ export function validate(raw) {
   // v2.0 → v2.1: '기술·지식재산'(SP3)이 기술역량 영역(TC2)으로 이동
   if (st.answers.SP3 && !st.answers.TC2) st.answers.TC2 = st.answers.SP3;
   delete st.answers.SP3;
-  for (const [k, a] of Object.entries(st.answers)) if (!isObj(a) || !(a.v === undefined || [0, 1, 2, 3, 4, 5].includes(a.v))) delete st.answers[k];
+  for (const [k, a] of Object.entries(st.answers)) if (!isObj(a) || !(a.v === undefined || ANSWER_VALUES.includes(a.v))) delete st.answers[k];
   if (st.fin !== null && !isObj(st.fin)) st.fin = null;
   // v2.1 → v2.2: 재무 2개년(cur·prev) → 3개년(cur·prev·pp) + 최근 연도(y0)·파일 목록
   if (st.fin) {

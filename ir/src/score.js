@@ -52,6 +52,7 @@ export function evaluate(st0) {
     indicators: fin.has ? indicators(st.fin) : [], balance: fin.has ? balanceCheck(st.fin) : null,
     years: fin.has ? yearRows(st.fin) : [], finStory: fin.has ? finStory(st.fin) : [], finAreas: fin.has ? finAreas(st.fin) : [],
   };
+  res.reliability = reliability(ans, res);
   res.evidenceRate = res.answered ? Math.round((res.evidence / res.answered) * 100) : 0;
   res.gaps = CATEGORIES.map((c) => cats[c.id]).filter((c) => c.gap !== null && c.gap < 0).sort((a, b) => a.gap - b.gap);
   res.lenses = lenses(st, res); res.flags = redFlags(st, res);
@@ -64,7 +65,7 @@ export function evaluate(st0) {
 const gainOf = (res, q) => { const wsum = Object.values(res.weights).reduce((a, b) => a + b, 0); return r1((SCORE_FACTOR / res.cats[q.cat].total) * (res.weights[q.cat] / wsum)); };
 const item = (st, res, q) => { const v = st.answers[q.id].v; const g = gainOf(res, q); return { q, v, gain: g, impact: (SCALE_MAX - val(st.answers[q.id])) * g, gainTo: r1((targetOf(v) - val(st.answers[q.id])) * g), action: goalText(q, v), doc: q.doc, effort: q.e }; };
 
-/** 투자자 관점 6가지 질문 */
+/** 투자자 관점 질문(LENSES) */
 export function lenses(st, res) {
   const ans = st.answers || {};
   return LENSES.map((l) => {
@@ -96,6 +97,7 @@ export function redFlags(st, res) {
     const g = res.indicators.find((x) => x.k === 'growth'); if (g && g.value < 0) add('rev-down', `재무제표상 최근 연도 매출이 전년도보다 ${Math.abs(g.value)}% 줄었어요.`, null);
     const b = res.indicators.find((x) => x.k === 'burn'); if (b && b.value !== null && b.value < FLAG_LIMITS.cashMonths) add('cash-short', `최근 연도 영업손실 기준으로 현금이 약 ${b.value}개월분이에요(참고 계산).`, null);
   }
+  if (res.reliability.straight) add('straight', `${Math.round(res.reliability.share * 100)}% 문항을 같은 점수(${res.reliability.mode}점)로 답했어요. 문항마다 가장 가까운 문장을 다시 골라야 결과를 믿을 수 있어요.`, null);
   if (res.unknown.length >= FLAG_LIMITS.unknown) add('unknown', `"잘 모르겠어요"가 ${res.unknown.length}개예요. 투자자 질문에 답하기 어려운 부분이 많아요.`, null);
   if (res.noEvidenceHigh.length >= FLAG_LIMITS.noEvidenceHigh) add('no-evidence', `근거 자료 없이 ${STRONG_MIN}~${SCALE_MAX}점으로 답한 문항이 ${res.noEvidenceHigh.length}개예요. 실사에서 자료로 확인돼야 해요.`, null);
   return out;
@@ -132,14 +134,14 @@ export function catAnalysis(st, res) {
   });
 }
 
-/** 실행 로드맵 — 영향 큰 순으로 정렬한 뒤 난이도(S·M·L)에 따라 2주·30일·90일에 배치. 위험도 순위가 아님 */
+/** 실행 로드맵 — 영향 큰 순으로 정렬한 뒤 난이도(S·M·L)에 따라 ROADMAP_BUCKETS 기간에 배치. 위험도 순위가 아님 */
 export function roadmap(st, res) {
   const ans = st.answers || {};
   const items = QUESTIONS.filter((q) => val(ans[q.id]) !== null && val(ans[q.id]) <= WEAK_MAX).map((q) => item(st, res, q))
     .sort((a, b) => b.impact - a.impact || QUESTIONS.indexOf(a.q) - QUESTIONS.indexOf(b.q));
   const extra = [];
-  if (!res.fin.has) extra.push({ q: null, special: 'fin', action: '홈택스에서 표준재무제표증명을 발급해 업로드하세요(재무 지표·교차 확인이 열려요)', doc: '최근 3개년 표준재무제표증명', effort: 'S' });
-  else if (res.fin.years < FIN_YEARS_GOOD) extra.push({ q: null, special: 'fin-years', action: '전년도 표준재무제표증명도 올려 성장 추이를 보여 주세요(1개년만 반영됨)', doc: '전년도·전전년도 표준재무제표증명', effort: 'S' });
+  if (!res.fin.has) extra.push({ q: null, special: 'fin', action: '홈택스에서 표준재무제표증명을 발급해 업로드하세요(재무 지표·교차 확인이 열려요)', doc: `최근 ${SLOTS.length}개년 표준재무제표증명`, effort: 'S' });
+  else if (res.fin.years < FIN_YEARS_GOOD) extra.push({ q: null, special: 'fin-years', action: `전년도 표준재무제표증명도 올려 성장 추이를 보여 주세요(${res.fin.years}개년만 반영됨)`, doc: '전년도·전전년도 표준재무제표증명', effort: 'S' });
   if (res.unknown.length) extra.push({ q: null, special: 'unknown', action: `"잘 모르겠어요"로 답한 ${res.unknown.length}문항(${res.unknown.join(', ')})의 현황부터 확인하세요`, doc: '문항별 현황 메모', effort: 'S' });
   const B = ROADMAP_BUCKETS; const out = Object.fromEntries(B.map((b) => [b.key, []])); out[B[0].key].push(...extra);
   for (const it of items) {
@@ -183,6 +185,19 @@ export function summary(st, res) {
   if (res.flags.length) lines.push(`투자자가 멈칫할 수 있는 경계 신호 ${res.flags.length}개가 있어요. 아래에서 먼저 확인하세요.`);
   if (!res.complete) lines.push(`${N_Q}문항 중 ${res.answered}문항만 답했어요. 남은 문항을 답하면 결과가 정확해져요.`);
   return lines;
+}
+/** 응답 신뢰도 — 일률 응답(같은 점수 비율)·미응답·모르겠어요를 함께 본다. 결과를 버리지 않고 표시만 한다 */
+export function reliability(ans, res) {
+  const vs = QUESTIONS.map((q) => ans[q.id]?.v).filter((v) => typeof v === 'number' && v > 0);
+  const cnt = {}; vs.forEach((v) => { cnt[v] = (cnt[v] || 0) + 1; });
+  const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
+  const share = top && vs.length ? top[1] / vs.length : 0;
+  const straight = vs.length >= N_Q * FLAG_LIMITS.straightMinAnswered && share >= FLAG_LIMITS.straight;
+  const notes = [];
+  if (straight) notes.push('같은 점수로 답한 문항이 많아요');
+  if (res.unknown.length >= FLAG_LIMITS.unknown) notes.push(`"잘 모르겠어요" ${res.unknown.length}개`);
+  if (!res.complete) notes.push(`미응답 ${N_Q - res.answered}문항(계산에서 제외)`);
+  return { straight, share, mode: top ? Number(top[0]) : null, level: notes.length ? 'caution' : 'ok', notes };
 }
 /** 보완 효과(계산상): 먼저 보완할 항목·2주 할 일·로드맵 전체를 목표 단계로 올렸을 때 종합 점수 */
 export function uplift(res) {

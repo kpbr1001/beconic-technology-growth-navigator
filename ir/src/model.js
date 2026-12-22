@@ -1,14 +1,37 @@
-// IR 진단 v2.1 — 9개 영역·36문항·5점 보기·단계별 가중치·업종 보정·단계 기대 수준·투자자 관점(6개 질문).
+// IR 진단 — 영역·문항·보기 점수·단계별 가중치·업종 보정·단계 기대 수준·투자자 관점(6개 질문).
 // 보기는 "몇 점일까?"가 아니라 "우리는 이 문장이네"로 고르도록 행동 기준 문장으로 쓴다(1 없음 → 5 외부 검증·반복).
 // 영역 구성은 Sequoia "Writing a Business Plan", YC "A Guide to Seed Fundraising"의 덱 구성 항목을 참고했다(기관 승인 아님).
 // 가중치·업종 보정·단계 기대 수준·등급 구간은 비코닉 설계값(실증 검증 전)이며 보고서에 공개한다.
 
+import { SLOTS } from './fin.js';
+
 export const MODEL_VERSION = 'IRM-2.1';
 
+// 평가 기준 출처 — 투자자(AC·VC)가 실제로 쓰는 공개 가이드·법령·공식 제도. 기관이 이 진단을 승인·인증한 것이 아님.
+// checked: 주소 응답을 확인한 날(npm run links). 응답을 확인하지 못한 기관 사이트는 checked를 비워 화면에 "주소 확인 전"으로 표시한다.
+export const SOURCES_CHECKED = '2026-12-21';
 export const SOURCES = {
-  S01: { title: 'Writing a Business Plan', publisher: 'Sequoia Capital', url: 'https://articles.sequoiacap.com/writing-a-business-plan' },
-  S02: { title: 'A Guide to Seed Fundraising', publisher: 'Y Combinator', url: 'https://www.ycombinator.com/blog/how-to-raise-a-seed-round' },
-  S09: { title: '표준재무제표증명 발급', publisher: '국세청 홈택스', url: 'https://www.hometax.go.kr' },
+  S01: { title: 'Writing a Business Plan', publisher: 'Sequoia Capital', kind: 'VC 가이드', url: 'https://articles.sequoiacap.com/writing-a-business-plan', checked: '2026-12-21' },
+  S02: { title: 'A Guide to Seed Fundraising', publisher: 'Y Combinator', kind: 'AC 가이드', url: 'https://www.ycombinator.com/blog/how-to-raise-a-seed-round', checked: '2026-12-21' },
+  S03: { title: 'Post-Money SAFE 등 투자 계약 표준 문서', publisher: 'Y Combinator', kind: 'AC 표준 계약', url: 'https://www.ycombinator.com/documents', checked: '2026-12-21' },
+  S04: { title: '벤처투자 촉진에 관한 법률', publisher: '국가법령정보센터', kind: '법령', url: 'https://www.law.go.kr/법령/벤처투자촉진에관한법률', checked: '2026-12-21' },
+  S05: { title: '상법(주식회사 정관·주주명부)', publisher: '국가법령정보센터', kind: '법령', url: 'https://www.law.go.kr/법령/상법', checked: '2026-12-21' },
+  S06: { title: 'Technology Readiness Levels(기술성숙도 9단계)', publisher: 'NASA', kind: '공식 기준', url: 'https://www.nasa.gov/directorates/somd/space-communications-navigation-program/technology-readiness-levels/', checked: '2026-12-21' },
+  S07: { title: 'Patents(특허 제도 안내)', publisher: 'WIPO 세계지식재산기구', kind: '공식 제도', url: 'https://www.wipo.int/en/web/patents', checked: '2026-12-21' },
+  S08: { title: '중소기업창업 지원법', publisher: '국가법령정보센터', kind: '법령', url: 'https://www.law.go.kr/법령/중소기업창업지원법', checked: '2026-12-21' },
+  S09: { title: '표준재무제표증명 발급', publisher: '국세청 홈택스', kind: '공식 서류', url: 'https://www.hometax.go.kr', checked: '2026-12-21' },
+};
+// 문항별 평가 기준 출처(문항 → 출처 id). 화면 문항 아래·보고서 부록에 표시한다.
+export const QSRC = {
+  PC1: ['S01', 'S02'], PC2: ['S02'], PC3: ['S01'], PC4: ['S02'],
+  SP1: ['S02'], SP2: ['S01'], SP4: ['S01'], SP5: ['S02'],
+  TC1: ['S06'], TC2: ['S07'], TC3: ['S06', 'S08'], TC4: ['S06'],
+  MK1: ['S01'], MK2: ['S01'], MK3: ['S01'], MK4: ['S01'],
+  BM1: ['S01'], BM2: ['S02', 'S09'], BM3: ['S02'], BM4: ['S01'],
+  CO1: ['S01'], CO2: ['S01'], CO3: ['S01'], CO4: ['S01'],
+  TM1: ['S01', 'S02'], TM2: ['S01'], TM3: ['S05', 'S03'], TM4: ['S02'],
+  FN1: ['S09'], FN2: ['S02'], FN3: ['S02'], FN4: ['S03', 'S04'],
+  IR1: ['S01'], IR2: ['S09'], IR3: ['S04', 'S05'], IR4: ['S02'],
 };
 
 export const STAGES = [
@@ -168,7 +191,6 @@ export const LENS_VERDICT = [
   { min: 60, text: '근거를 보강하면 설득력이 생겨요', tone: 'mid' },
   { min: 0, text: '투자자 질문에 답하기 어려운 영역이에요', tone: 'warn' },
 ];
-export const EFFORT = { S: '2주 안', M: '30일 안', L: '90일 안' };
 
 // ───────────────────────── 점수·해석 규칙 (화면·보고서·엔진이 모두 여기서 가져간다)
 export const SCALE_MAX = 5;                 // 5점 척도
@@ -186,10 +208,16 @@ export const BANDS = [ // 점수 막대 색 구간
 export const bandColor = (s) => (BANDS.find((b) => (s ?? 0) >= b.min) || BANDS[BANDS.length - 1]).color;
 // 보완 로드맵 칸: 난이도(S·M·L)별 기간과 칸 수
 export const ROADMAP_BUCKETS = [
-  { key: 'now', effort: 'S', label: '지금 ~ 2주', sub: '빠르게 정리', cap: 4 },
-  { key: 'd30', effort: 'M', label: '30일 안에', sub: '자료·실적 보강', cap: 4 },
-  { key: 'd90', effort: 'L', label: '90일 안에', sub: '구조·실적 만들기', cap: 5 },
+  { key: 'now', effort: 'S', span: '2주', label: '지금 ~ 2주', due: '2주 안', sub: '빠르게 정리', cap: 4 },
+  { key: 'd30', effort: 'M', span: '30일', label: '30일 안에', due: '30일 안', sub: '자료·실적 보강', cap: 4 },
+  { key: 'd90', effort: 'L', span: '90일', label: '90일 안에', due: '90일 안', sub: '구조·실적 만들기', cap: 5 },
 ];
+// 난이도(S·M·L) → 기한 문구 — 로드맵 칸 정의 한 곳에서만 만든다
+export const EFFORT = Object.fromEntries(ROADMAP_BUCKETS.map((b) => [b.effort, b.due]));
+export const ROAD_SPAN = ROADMAP_BUCKETS.map((b) => b.span).join('·');
+// 보기 점수(1~SCALE_MAX)와 "잘 모르겠어요"(0)
+export const SCALE = Array.from({ length: SCALE_MAX }, (_, i) => i + 1);
+export const ANSWER_VALUES = [0, ...SCALE];
 // 기술 집약 업종 = 업종 보정에서 기술역량 비중을 올리는 업종
 export const TECH_INDUSTRIES = Object.keys(INDUSTRY_ADJ).filter((k) => (INDUSTRY_ADJ[k].TC || 0) > 0);
 // 응답 경계 신호 규칙: 문항 점수가 max 이하이면 신호(unknown: "잘 모르겠어요"도 신호로 볼지)
@@ -202,7 +230,7 @@ export const FLAG_RULES = [
   { id: 'no-customer', qid: 'PC2', max: 1, unknown: true, skipStages: ['pre'], text: '아직 타깃 고객을 직접 만나지 않았어요.' },
   { id: 'tech-outsourced', qid: 'TC3', max: 2, unknown: true, techOnly: true, text: '기술 집약 업종인데 핵심 기술을 외부에 의존해요.' },
 ];
-export const FLAG_LIMITS = { unknown: 5, noEvidenceHigh: 8, cashMonths: 6 }; // 개수·개월 기준
+export const FLAG_LIMITS = { unknown: 5, noEvidenceHigh: 8, cashMonths: 6, straight: 0.8, straightMinAnswered: 0.5 }; // 개수·개월 기준, straight = 같은 점수 비율(일률 응답), straightMinAnswered = 판단에 필요한 최소 응답 비율
 // 응답 ↔ 재무제표 교차 확인에 쓰는 문항
 export const FIN_LINK = { revenue: 'BM2', fsReady: 'FN1', cash: 'FN3' };
 
@@ -220,7 +248,7 @@ export const ASKS = {
 };
 // 투자 준비 서류(데이터룸) — 연결 문항 응답으로 준비 상태를 가늠한다. fin: 재무제표 업로드 연수로 판단
 export const DATAROOM = [
-  { id: 'fs', name: '표준재무제표증명(최근 3개년)', fin: true, qid: 'FN1' },
+  { id: 'fs', name: `표준재무제표증명(최근 ${SLOTS.length}개년)`, fin: true, qid: 'FN1' },
   { id: 'deck', name: 'IR 덱(투자 설명 자료)', qid: 'IR1' },
   { id: 'plan', name: '자금 사용 계획·재무 계획', qid: 'FN2' },
   { id: 'cap', name: '주주명부·정관·창업자 계약', qid: 'TM3' },

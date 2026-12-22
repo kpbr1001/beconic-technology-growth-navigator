@@ -66,7 +66,7 @@ test('투자자 관점·단계 기대·경계 신호', () => {
   assert.equal(r.lenses[0].verdict.tone, 'warn');
   assert.equal(r.gaps.length, 9); // 2점(40) < 프리A 기대 수준
   for (const id of ['no-competitor', 'cap-table', 'no-fs', 'cash-unknown', 'numbers']) assert.ok(r.flags.some((f) => f.id === id), id);
-  const ok = evaluate(withAll(5, 'prea')); assert.deepEqual(ok.flags.map((f) => f.id), ['no-evidence']); // 근거 없는 고득점만 신호
+  const ok = evaluate(withAll(5, 'prea')); assert.deepEqual(ok.flags.map((f) => f.id), ['straight', 'no-evidence']); // 모두 같은 점수 = 일률 응답 + 근거 없는 고득점
   assert.ok(ok.flags.some((f) => f.id === 'no-evidence')); assert.equal(ok.gaps.length, 0);
 });
 test('로드맵: 난이도별 배치(S→2주, L은 2주에 오지 않음), 항목마다 산출물', () => {
@@ -94,4 +94,28 @@ test('재무 3개년: 1개년만·0개년도 반영, 이전 저장 형식(cur·p
   assert.equal(three.fin.years, 3); assert.ok(three.indicators.some((x) => x.k === 'cagr')); assert.equal(three.dataRoom.find((d) => d.id === 'fs').state, 'ready');
   const old = validate({ app: 'beconic-ir', schema: 2, meta: { company: 'x' }, answers: {}, fin: { source: 'upload', fileName: 'a.pdf', cur: { rev: 1, bad: 'x' }, prev: {}, years: ['2024'], confirmed: true } });
   assert.deepEqual(old.fin.pp, {}); assert.equal(old.fin.y0, '2024'); assert.equal(old.fin.cur.bad, undefined); assert.equal(old.fin.files[0].name, 'a.pdf');
+});
+
+test('응답 신뢰도: 일률 응답·모르겠어요·미응답을 표시(결과는 그대로 계산)', async () => {
+  const same = evaluate(withAll(3)); assert.equal(same.reliability.straight, true); assert.equal(same.reliability.level, 'caution'); assert.ok(same.overall > 0);
+  const st = withAll(3); QUESTIONS.forEach((q, i) => { st.answers[q.id] = { v: (i % 5) + 1 }; });
+  const mix = evaluate(st); assert.equal(mix.reliability.straight, false); assert.equal(mix.reliability.level, 'ok');
+  delete st.answers.PC1; assert.equal(evaluate(st).reliability.level, 'caution');
+});
+test('보완 효과·문항별 출처·다음 진단·재진단 비교', async () => {
+  const { QSRC, SOURCES } = await import('../src/model.js');
+  assert.ok(QUESTIONS.every((q) => (QSRC[q.id] || []).length && QSRC[q.id].every((k) => SOURCES[k])));
+  const st = withAll(2, 'seed', null); const r = evaluate(st);
+  assert.ok(r.uplift.top > 0 && r.uplift.topTo > r.overall && r.uplift.fullTo >= r.uplift.nowTo);
+  const { nextSteps, matchUrl, MAX_NEXT } = await import('../src/beconic31.js');
+  const nx = nextSteps(r); assert.ok(nx.length > 0 && nx.length <= MAX_NEXT); assert.equal(nx[0].code, 'FIN'); // 재무 미반영이 가장 먼저
+  assert.ok(nx.every((x) => /^https:\/\/beconic-/.test(x.url)));
+  assert.match(matchUrl(r), /\?t=sme/); st.meta.stage = 'pre'; assert.match(matchUrl(evaluate(st)), /t=founder/); assert.equal(nextSteps(evaluate(st))[0].code, 'S5');
+  const h = await import('../src/history.js');
+  const a = h.snapshot(r, { date: '2026-09-01', appVersion: 'v', model: 'm' }); const b = h.snapshot(evaluate(withAll(4, 'seed', null)), { date: '2026-12-01', appVersion: 'v', model: 'm' });
+  const list = h.addSnapshot(h.addSnapshot([], a), b); assert.equal(list.length, 2);
+  const c = h.compare(list, b); assert.equal(c.prevDate, '2026-09-01'); assert.equal(c.days, 91); assert.ok(c.overall.delta > 0 && c.improved.length > 0);
+  assert.equal(h.compare([b], b), null); assert.equal(h.addSnapshot([a], { ...a }).length, 1); // 같은 날은 덮어씀
+  assert.equal(h.rediagnoseDate('2026-12-21'), '2027-03-21'); assert.match(h.icsText({ date: '2027-03-21', url: 'https://x/', title: 't' }), /DTSTART;VALUE=DATE:20270321/);
+  assert.ok(!JSON.stringify(a).includes('X')); // 회사명(X) 미포함
 });

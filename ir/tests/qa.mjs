@@ -167,6 +167,51 @@ await q.close();
   await n.close();
 }
 
+// 2c) 1쪽 핵심 요약 PDF(A4 1장)·재진단 비교·다음 진단·상담 신청
+{
+  const o = await newPage(1280, 900); await o.goto(BASE, { waitUntil: 'networkidle' }); await o.click('[data-act=sample]'); await o.waitForTimeout(300);
+  const onePdf = async (name) => {
+    await o.evaluate(() => { window.__noPrint = true; window.__printReady = false; }); await o.click('[data-act=print1] >> nth=0'); await o.waitForFunction(() => window.__printReady, null, { timeout: 15000 });
+    await o.emulateMedia({ media: 'print' }); const f = path.join(OUT, name); await o.pdf({ path: f, preferCSSPageSize: true, printBackground: true }); await o.emulateMedia({ media: 'screen' });
+    await o.evaluate(() => document.body.classList.remove('printing', 'op')); return f;
+  };
+  const P1 = await onePdf('onepage-sample.pdf'); const ev1 = await o.evaluate(() => window.__IR.evaluate());
+  try {
+    const pages = Number(execFileSync('pdfinfo', [P1], { encoding: 'utf8' }).match(/Pages:\s+(\d+)/)[1]); const t = execFileSync('pdftotext', [P1, '-'], { encoding: 'utf8' }).replace(/\s+/g, '');
+    ok(pages === 1 && t.includes('1쪽핵심요약') && t.includes(`${ev1.overall}점`) && t.includes('먼저보완할') && t.includes('재무4대영역') && t.includes('다음단계'), `1쪽 핵심 요약 PDF: A4 ${pages}쪽 · 종합 ${ev1.overall}점·보완·재무·다음 단계`);
+    ok(!/Type 3/.test(execFileSync('pdffonts', [P1], { encoding: 'utf8' })), '1쪽 요약 글꼴 정상(Type 3 없음)');
+  } catch { console.log('ℹ️ pdftotext 없음 — 1쪽 요약 검사 생략'); }
+  // 최악 조건: 긴 회사명·재무 없음·모르겠어요 다수·일률 응답 — 그래도 1쪽
+  await o.evaluate(() => { const s = window.__IR.state; s.meta.company = '아주아주긴회사이름을가진테스트주식회사글로벌테크놀로지홀딩스'; s.meta.synthetic = false; s.fin = null; Object.keys(s.answers).forEach((k, i) => { s.answers[k] = { v: i % 3 === 0 ? 0 : 1 }; }); localStorage.setItem('beconic-ir:v2', JSON.stringify(s)); });
+  await o.reload(); await o.waitForFunction(() => window.__IR); await nav(o, 'result');
+  const P2 = await onePdf('onepage-worst.pdf');
+  try { const pages = Number(execFileSync('pdfinfo', [P2], { encoding: 'utf8' }).match(/Pages:\s+(\d+)/)[1]); ok(pages === 1, `1쪽 요약 최악 조건(긴 회사명·재무 없음·경계 신호 다수)도 ${pages}쪽`); } catch { /* 생략 */ }
+  ok((await o.textContent('#r-sum')).includes('응답 신뢰도 확인'), '일률·모르겠어요 다수 응답 → 응답 신뢰도 확인 표시');
+  // 다음 진단(BECONIC 31)·지원사업 MATCH
+  const links = await o.$$eval('#r-next a', (as) => as.map((a) => [a.href, a.target, a.rel]));
+  ok(links.length >= 2 && links.every(([h, t, r]) => /^https:\/\/beconic-[a-z-]+\.netlify\.app\//.test(h) && t === '_blank' && /noopener/.test(r)) && links.some(([h]) => /grant-matching.*\?t=/.test(h)) && !links.some(([h]) => h.includes(encodeURIComponent('아주아주'))), '다음 진단·MATCH 링크(새 창·입력값 미전달)');
+  ok((await o.textContent('#r-next')).includes('재무제표가 반영되지 않았어요'), '재무 미반영 → 재무진단 추천 이유');
+  // 상담 신청: 동의 전 비활성
+  ok(await o.$eval('[data-act=consult-mail]', (b) => b.disabled), '상담 신청 메일: 동의 전 비활성');
+  await o.check('[data-act=consult-ok]'); ok(!(await o.$eval('[data-act=consult-mail]', (b) => b.disabled)), '동의하면 상담 신청 메일 활성');
+  // 재진단 비교: 기록 켜기 → 지난 기록(90일 전) 넣고 비교
+  await o.check('[data-act=hist-on]'); await o.waitForTimeout(200);
+  const h1 = await o.evaluate(() => JSON.parse(localStorage.getItem('beconic-ir:history-v1') || '[]'));
+  ok(h1.length === 1 && !JSON.stringify(h1).includes('아주아주') && !('answers' in h1[0]), '진단 기록 켜기 → 오늘 결과 기록(회사명·답변 미포함)');
+  await o.evaluate(() => { const l = JSON.parse(localStorage.getItem('beconic-ir:history-v1')); const p = JSON.parse(JSON.stringify(l[0])); p.date = new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10); p.overall += 7; Object.keys(p.cats).forEach((k) => { p.cats[k] = (p.cats[k] ?? 0) + 5; }); localStorage.setItem('beconic-ir:history-v1', JSON.stringify([p, l[0]])); });
+  await nav(o, 'answers'); await nav(o, 'result');
+  const hist = await o.textContent('#r-hist');
+  ok(/90일 만의 재진단/.test(hist) && /-7점/.test(hist) && /낮아진 영역/.test(hist), '지난 진단과 비교: 종합·영역 변화량 표시');
+  const [dl] = await Promise.all([o.waitForEvent('download'), o.click('[data-act=ics]')]); const ics = path.join(OUT, 're.ics'); await dl.saveAs(ics);
+  ok(/DTSTART;VALUE=DATE:\d{8}/.test(readFileSync(ics, 'utf8')), '90일 뒤 재진단 일정(.ics)');
+  o.once('dialog', (d) => d.accept()); await o.click('[data-act=hist-clear]'); await o.waitForTimeout(200);
+  ok((await o.evaluate(() => localStorage.getItem('beconic-ir:history-v1'))) === null, '진단 기록 지우기');
+  // 문항 출처·홈 비교표
+  await nav(o, 'q/13'); ok(/평가 기준 출처: .+「/.test(await o.textContent('.qsrc')), '문항마다 평가 기준 출처 표시');
+  await nav(o, ''); ok((await o.locator('.cmpt tbody tr').count()) >= 3, '홈: 다른 방법과의 차이 비교표');
+  await o.close();
+}
+
 // 4) 주소·OG
 const u = await newPage(); await u.goto(BASE + '#/result'); await u.waitForTimeout(200);
 ok(atRoot(u) && (await viewOf(u)) === 'result', '예전 #/result 주소 → 결과 화면을 열고 주소는 /');

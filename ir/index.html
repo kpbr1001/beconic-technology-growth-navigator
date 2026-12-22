@@ -296,6 +296,35 @@ input.bad{border-color:var(--bad);background:var(--bad-soft)}
 
 /* ───────── 결과 보고서(인쇄 전용) ───────── */
 #print-root{display:none}
+
+/* v2.4.0 */
+.qsrc{font-size:12px;color:var(--muted);margin:8px 2px 0}
+.rel{margin:8px 0 0;font-size:13.5px;color:var(--warn);background:var(--warn-soft);border-radius:10px;padding:8px 10px}
+.srcl{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:5px;font-size:13.5px}.srcl a{color:var(--ink)}.srcl small{color:var(--muted);margin-left:4px}
+.hist-tog{margin:6px 0 10px}
+.cmp-h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin:4px 0 8px}.cmp-h span{color:var(--muted);font-size:13px}
+.ytbl td.pos{color:var(--ok);font-weight:700}
+.nx{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.nxc{display:block;border:1px solid var(--line);border-radius:14px;padding:13px 14px;text-decoration:none;color:var(--ink);background:#fff}.nxc:hover{border-color:var(--blue)}
+.nxc b{display:block;font-size:15px;margin-bottom:3px;color:var(--blue-d)}.nxc span{font-size:13.5px;color:var(--sub)}.nxc.match{background:var(--blue-soft);border-color:transparent}
+.consult-card .evtog{margin:6px 0 0}
+.cmpt table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;font-size:14px}.cmpt th,.cmpt td{padding:11px 12px;border-bottom:1px solid var(--line-2);text-align:left;vertical-align:top}
+.cmpt thead th{background:var(--line-2);font-size:13px;color:var(--sub)}.cmpt tr.me th,.cmpt tr.me td{background:var(--blue-soft)}.cmpt tbody th{white-space:nowrap}
+@media (max-width:640px){.nx{grid-template-columns:1fr}.cmpt table{min-width:640px}}
+.r-src{font-size:6.6pt;color:#6b7684}
+/* 1쪽 핵심 요약(A4 1장) */
+.op1{font-size:8.1pt;line-height:1.38}
+.op1 h3{font-size:9pt;margin:5px 0 3px;color:#1a2a56;border-bottom:1px solid #e5e8eb;padding-bottom:2px}
+.o-head{display:flex;gap:10px;align-items:center;border-bottom:2px solid #1a2a56;padding-bottom:6px}.o-ht{flex:1}.o-ht h1{font-size:15pt}
+.o-top{display:grid;grid-template-columns:46mm 1fr;gap:10px;align-items:center;margin-top:5px}.o-g svg{width:46mm;height:auto}
+.o-verdict{font-size:10pt;font-weight:800;margin:0 0 3px}.o-lines{margin:0;padding-left:14px}.o-lines li{margin:1px 0}
+.op1 .r-tiles{margin:6px 0 2px}.op1 .r-tiles b{font-size:12.5pt}
+.o-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start;break-inside:avoid}
+.o-ul{margin:2px 0;padding-left:14px}.o-ul li{margin:1px 0}
+.o-ul,.o-lines{list-style-position:inside;padding-left:0!important}.o-ul li,.o-lines li{max-height:2.8em;overflow:hidden} /* 긴 항목은 2줄까지(전체는 상세 보고서) */.warnl li{color:#a3101e}
+.o-up{margin:3px 0 0;background:#f4f7fc;border-left:3px solid #3182f6;padding:3px 6px;border-radius:3px}
+.o-fa{display:grid;grid-template-columns:1fr 1fr;gap:4px}.o-fa div{border:1px solid #e5e8eb;border-radius:4px;padding:3px 5px}.o-fa b{margin-right:4px}.o-fa small{display:block;color:#6b7684;font-size:7pt;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.o-foot{margin-top:6px;border-top:1px solid #d1d6db;padding-top:4px;font-size:7pt;color:#6b7684}
 /* v2.2.1 */
 .up{color:var(--blue-d);font-weight:700}
 .radar-wrap svg{width:100%;max-width:500px;height:auto}
