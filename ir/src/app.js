@@ -1,6 +1,6 @@
 // BECONIC IR 진단 v2 — 화면. 입력 내용과 업로드한 파일은 이 브라우저 안에서만 처리하며 서버로 보내지 않는다.
 import { CATEGORIES, QUESTIONS, STAGES, INDUSTRIES, WEIGHTS, GRADES, CMAP, MODEL_VERSION, SOURCES, QSRC, N_Q, EFFORT, INDUSTRY_ADJ, LENSES,
-  estMinutes, bandColor, SCALE_MAX, UNKNOWN_AS, SCORE_FACTOR, STRONG_MIN, WEAK_MAX, GOAL_FLOOR, TOP_N, ROADMAP_BUCKETS, FIN_YEARS_GOOD } from './model.js';
+  estMinutes, bandColor, SCALE, ROAD_SPAN, SCALE_MAX, UNKNOWN_AS, SCORE_FACTOR, STRONG_MIN, WEAK_MAX, GOAL_FLOOR, TOP_N, ROADMAP_BUCKETS, FIN_YEARS_GOOD } from './model.js';
 import { evaluate, SCORE_VERSION } from './score.js';
 import { ACCOUNTS, CORE, SLOTS, slotLabel, parseFile, mergeParsed, normalizeFin, filledYears, parseWon, fmtWon } from './fin.js';
 import { blank, load, save, clear, hasLegacy, today, validate } from './store.js';
@@ -11,7 +11,7 @@ import { nextSteps, matchUrl, matchWhy, COMPARE, LINKS_CHECKED } from './beconic
 import { snapshot, addSnapshot, compare, rediagnoseDate, icsText, HISTORY_KEY, HISTORY_ON_KEY, REDIAGNOSE_DAYS } from './history.js';
 import { COMPANY, telHref } from './contact.js';
 
-export const APP = { version: 'v2.4.0', updated: '2026-12-21' };
+export const APP = { version: 'v2.4.1', updated: '2026-12-22' };
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const nb = (t) => esc(t).replace(/·/g, '⁠·⁠');
@@ -54,7 +54,6 @@ function footerHtml() {
 const barColor = bandColor; // 점수 막대 색 구간은 model.js BANDS
 const START_FIELDS = ['회사명', '투자 단계', '업종']; // 시작 화면에서 묻는 기본 정보
 const N_CAT = CATEGORIES.length;
-const ROAD_SPAN = ROADMAP_BUCKETS.map((b) => b.label.replace(/^지금 ~ /, '').replace(' 안에', '')).join('·'); // 2주·30일·90일
 const GRADE_SPAN = `${GRADES[0].g}~${GRADES[GRADES.length - 1].g}`;
 function catBar(c) {
   return `<div class="cbar"><b>${nb(c.name)}</b><div class="track"><i style="width:${c.score ?? 0}%;background:${barColor(c.score ?? 0)}"></i></div><em>${c.score ?? '—'}</em></div>`;
@@ -150,7 +149,7 @@ function financeHtml() {
     <div class="res-act"><button class="link danger" data-act="fin-clear">재무 정보 모두 지우기</button></div></section>` : '';
   return `${headerHtml()}<main class="wrap narrow"><button class="back" data-act="to-last">← 문항으로</button>
   <h1 class="pg-t">재무제표를 올려 주세요 <span class="muted" style="font-size:.6em;font-weight:600">(선택)</span></h1>
-  <p class="pg-s">최근 연도·전년도·전전년도까지 최대 ${SLOTS.length}개년을 넣을 수 있어요. 1개년만 넣어도, 하나도 없어도 결과를 볼 수 있어요 — 넣은 만큼 재무 해석이 더해져요.</p>
+  <p class="pg-s">최근 연도·전년도·전전년도까지 최대 ${SLOTS.length}개년을 넣을 수 있어요. 한 해 자료만 넣어도, 하나도 없어도 결과를 볼 수 있어요 — 넣은 만큼 재무 해석이 더해져요.</p>
   ${n ? `<div class="stat ok">재무제표 ${n}개년이 결과에 반영돼요${n < SLOTS.length ? ` · ${SLOTS.slice(n).map((s) => s.label).join('·')}를 더 넣으면 추이를 볼 수 있어요` : ''}.</div>` : ''}
   <label class="drop" id="drop"><input type="file" accept="application/pdf,.pdf" multiple data-act="fin-file" hidden><b>표준재무제표증명 PDF 고르기</b><span>연도별 파일 여러 개를 한 번에 골라도 돼요 · 연도를 읽어 알맞은 칸에 넣어요 · 파일은 이 기기 안에서만 읽어요</span></label>
   ${files}
@@ -178,7 +177,7 @@ function finSection(r) {
   const src = st.fin.source === 'upload' ? `표준재무제표에서 읽고 확인한 값${r.fin.fileName ? `(${esc(r.fin.fileName)})` : ''}` : '직접 입력한 값';
   return `<p class="hint">${src} · ${r.fin.years}개년 반영. 참고 구간은 일반적인 기준선이며 업종별 차이가 커요.</p>
     ${r.finStory.length ? `<ul class="story">${r.finStory.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
-    <h4 class="sub-t">재무 4대 영역 진단</h4>
+    <h4 class="sub-t">재무 ${r.finAreas.length}대 영역 진단</h4>
     <div class="fscore">${r.finAreas.map((a) => `<div class="fs ${a.tone || 'none'}"><div class="lh"><b>${a.name}</b><span class="bdg ${a.tone === 'good' ? 'ok' : a.tone === 'warn' ? 'bad' : a.tone ? 'info' : ''}">${a.tone === 'good' ? '양호' : a.tone === 'warn' ? '주의' : a.tone ? '보통' : '자료 없음'}</span></div><p class="lq">${esc(a.q)}</p><p>${esc(a.verdict)}</p>${a.items.length ? `<p class="sm muted">${a.items.map((x) => `${esc(x.label)} ${x.value === null ? esc(x.text || '—') : `${x.value}${x.unit}`}`).join(' · ')}</p>` : ''}</div>`).join('')}</div>
     ${rows.length >= FIN_YEARS_GOOD ? `<div class="fcharts">
       <figure class="chbox"><figcaption><b>매출·영업이익·순이익</b><small>연도별 금액 · 0선 아래는 손실</small></figcaption>${trend(old.map((x) => ({ label: yl(x.label), rev: x.rev, op: x.op, net: x.net })), { width: 380, height: 230 })}</figure>
@@ -395,7 +394,7 @@ const finTidy = () => { if (!st?.fin) return; st.fin = filledYears(st.fin) || st
 // ───────────────────────── 이벤트
 document.addEventListener('keydown', (e) => {
   if (route()[0] !== 'q' || e.target.closest('input,textarea,select')) return;
-  if (/^[1-5]$/.test(e.key)) { e.preventDefault(); pick(Number(e.key)); }
+  if (SCALE.includes(Number(e.key)) && /^\d$/.test(e.key)) { e.preventDefault(); pick(Number(e.key)); }
   else if (e.key === 'Enter' && !e.target.closest('button,a')) { const n = Number(route()[1]) || 1; if (typeof st.answers[QUESTIONS[n - 1].id]?.v === 'number') { e.preventDefault(); go(n < N_Q ? `q/${n + 1}` : 'finance'); } }
 });
 // 고르면 선택만 표시하고 넘어가지 않는다(자동 이동 시 선택 확인·근거 체크가 어려웠음). 같은 보기를 다시 누르거나 '다음'·Enter로 진행

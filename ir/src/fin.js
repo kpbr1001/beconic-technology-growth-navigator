@@ -185,14 +185,16 @@ const has = (o, k) => o && typeof o[k] === 'number' && !Number.isNaN(o[k]);
 
 /** 지표 + 참고 구간(최근 연도 기준, 성장률은 전년도·전전년도와 비교) */
 export function indicators(fin) {
-  const c = fin?.cur || {}; const p = fin?.prev || {}; const pp = fin?.pp || {}; const out = [];
+  const c = fin?.cur || {}; const p = fin?.prev || {}; const out = [];
   if (has(c, 'rev') && has(p, 'rev') && p.rev > 0) {
     const v = pct(c.rev - p.rev, p.rev);
     out.push({ k: 'growth', label: FIN_LABELS.growth, value: v, unit: '%', band: bandOf('growth', v), formula: '(최근 연도 매출 - 전년도 매출) ÷ 전년도 매출', note: '전년도 대비 과거 실적이며 전망이 아니에요' });
   }
-  if (has(c, 'rev') && has(pp, 'rev') && pp.rev > 0 && c.rev >= 0) {
-    const v = Math.round((Math.sqrt(c.rev / pp.rev) - 1) * 1000) / 10;
-    out.push({ k: 'cagr', label: '2년 연평균 매출 성장률', value: v, unit: '%', band: bandOf('growth', v), formula: '(최근 연도 매출 ÷ 전전년도 매출)^(1/2) - 1', note: '전전년도→최근 연도 과거 실적이며 전망이 아니에요' });
+  // 연평균 성장률: 가장 오래된 칸(전전년도)과 최근 연도 사이 해 수(SLOTS.length - 1)로 계산
+  const span = SLOTS.length - 1; const old = fin?.[SLOTS[span].k] || {}; const oldLabel = SLOTS[span].label;
+  if (span > 1 && has(c, 'rev') && has(old, 'rev') && old.rev > 0 && c.rev >= 0) {
+    const v = Math.round((Math.pow(c.rev / old.rev, 1 / span) - 1) * 1000) / 10;
+    out.push({ k: 'cagr', label: `${span}년 연평균 매출 성장률`, value: v, unit: '%', band: bandOf('growth', v), formula: `(최근 연도 매출 ÷ ${oldLabel} 매출)^(1/${span}) - 1`, note: `${oldLabel}→최근 연도 과거 실적이며 전망이 아니에요` });
   }
   if (has(c, 'rev') && has(c, 'op') && c.rev > 0) { const v = pct(c.op, c.rev); out.push({ k: 'opm', label: FIN_LABELS.opm, value: v, unit: '%', band: bandOf('opm', v), formula: '영업이익 ÷ 매출액', note: bandNote('opm') }); }
   if (has(c, 'rev') && has(c, 'net') && c.rev > 0) { const v = pct(c.net, c.rev); out.push({ k: 'npm', label: FIN_LABELS.npm, value: v, unit: '%', band: bandOf('npm', v), formula: '당기순이익 ÷ 매출액', note: bandNote('npm') }); }

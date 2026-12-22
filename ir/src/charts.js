@@ -1,3 +1,4 @@
+import { SCALE, SCALE_MAX } from './model.js';
 // 차트 — 외부 라이브러리 없이 SVG 문자열로 그린다(CSP 유지, 인쇄 PDF에서도 선명). 색은 명시값이라 인쇄에서도 같다.
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pt = (cx, cy, r, a) => [cx + r * Math.cos(a), cy + r * Math.sin(a)];
@@ -90,4 +91,4 @@ export function hbars(items, { width = 520, row = 22, label = 110, marks = [], c
 }
 
 /** 점수 점(●●●○○) */
-export const dots = (v) => `<span class="dots" aria-label="${v || 0}/5">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= (v || 0) ? 'on' : ''}"></i>`).join('')}</span>`;
+export const dots = (v) => `<span class="dots" aria-label="${v || 0}/${SCALE_MAX}">${SCALE.map((i) => `<i class="${i <= (v || 0) ? 'on' : ''}"></i>`).join('')}</span>`;
