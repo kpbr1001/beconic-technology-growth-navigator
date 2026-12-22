@@ -6,6 +6,7 @@ import { SCORE_VERSION } from './score.js';
 import { ACCOUNTS, SLOTS, slotLabel, fmtWon, finBandSummary } from './fin.js';
 import { gauge, radar, trend, lineChart, hbars } from './charts.js';
 import { COMPANY } from './contact.js';
+import { today } from './store.js';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const rdots = (v) => `<span class="r-dots">${Array.from({ length: SCALE_MAX }, (_, i) => `<i class="${i < (v || 0) ? 'on' : ''}"></i>`).join('')}</span>`;
@@ -17,7 +18,7 @@ export function reportId(st) {
   const f = st.fin;
   const s = JSON.stringify({ m: [st.meta.company, st.meta.stage], a: QUESTIONS.map((q) => [st.answers[q.id]?.v ?? null, !!st.answers[q.id]?.ev]), f: f ? [f.y0 || '', f.cur, f.prev, f.pp || {}] : null });
   let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
-  const d = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10).replaceAll('-', '');
+  const d = today().replaceAll('-', '');
   return `IR-${d}-${h.toString(16).toUpperCase().padStart(8, '0').slice(0, 6)}`;
 }
 
@@ -172,7 +173,7 @@ export function renderOnePage(st, r, { id, date, version, cmp, next = [], match 
   <div class="o-2"><div><h3>투자자에게 먼저 보여 줄 강점</h3>${r.strengths.length ? `<ul class="o-ul">${r.strengths.map((x) => `<li><b>${esc(x.q.title)}</b> ${rdots(x.v)} — ${esc(x.text)}</li>`).join('')}</ul>` : `<p class="r-note">${STRONG_MIN}점 이상 문항이 아직 없어요.</p>`}</div>
     <div><h3>먼저 보완할 ${TOP_N}가지</h3>${r.weaknesses.length ? `<ul class="o-ul">${r.weaknesses.map((w) => `<li><b>${esc(w.q.title)}</b> ${rdots(w.v)} → ${esc(w.next)} <span class="r-note">(+${w.gainTo}점)</span></li>`).join('')}</ul>` : `<p class="r-note">${WEAK_MAX}점 이하 문항이 없어요.</p>`}
     ${r.uplift.top > 0 ? `<p class="o-up">${TOP_N}가지를 목표 단계로 올리면 종합 ${r.overall} → <b>${r.uplift.topTo}점</b>(계산상)</p>` : ''}</div></div>
-  <div class="o-2"><div><h3>재무 4대 영역</h3>${r.fin.has ? `<div class="o-fa">${r.finAreas.map((a) => `<div><b>${a.name}</b><span class="r-st ${tone(a.tone)}">${tl(a.tone)}</span><small>${esc(a.items.map((x) => `${x.label} ${x.value === null ? (x.text || '—') : `${x.value}${x.unit}`}`).join(' · ') || '—')}</small></div>`).join('')}</div>` : '<p class="r-note">재무제표가 반영되지 않아 재무·자금 점수는 응답만으로 계산했어요. 홈택스 표준재무제표증명(최근 3개년)을 올리면 성장성·수익성·안정성·유동성이 더해져요.</p>'}</div>
+  <div class="o-2"><div><h3>재무 ${r.finAreas.length}대 영역</h3>${r.fin.has ? `<div class="o-fa">${r.finAreas.map((a) => `<div><b>${a.name}</b><span class="r-st ${tone(a.tone)}">${tl(a.tone)}</span><small>${esc(a.items.map((x) => `${x.label} ${x.value === null ? (x.text || '—') : `${x.value}${x.unit}`}`).join(' · ') || '—')}</small></div>`).join('')}</div>` : '<p class="r-note">재무제표가 반영되지 않아 재무·자금 점수는 응답만으로 계산했어요. 홈택스 표준재무제표증명(최근 ${SLOTS.length}개년)을 올리면 성장성·수익성·안정성·유동성이 더해져요.</p>'}</div>
     <div><h3>투자자가 멈칫할 수 있는 부분</h3>${r.flags.length ? `<ul class="o-ul warnl">${r.flags.slice(0, TOP_N).map((f) => `<li>${esc(f.text)}</li>`).join('')}${r.flags.length > TOP_N ? `<li class="r-note">외 ${r.flags.length - TOP_N}개 — 상세 보고서 참고</li>` : ''}</ul>` : '<p class="r-note">두드러진 경계 신호는 없어요.</p>'}</div></div>
   <div class="o-2"><div><h3>${esc(ROADMAP_BUCKETS[0].label)} 할 일</h3><ol class="o-ul">${now.map((x) => `<li>${x.q ? `<b>${esc(x.q.title)}</b> — ` : ''}${esc(x.action)} <span class="r-note">(만들 자료: ${esc(x.doc)})</span></li>`).join('') || '<li>없음</li>'}</ol>
     ${r.uplift.full > 0 ? `<p class="o-up">${esc(ROADMAP_BUCKETS[0].label)} 할 일 완료 시 ${r.uplift.nowTo}점 · 로드맵 전체 완료 시 ${r.uplift.fullTo}점(계산상, 투자 결과 아님)</p>` : ''}</div>

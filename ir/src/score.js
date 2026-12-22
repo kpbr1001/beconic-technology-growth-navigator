@@ -65,7 +65,7 @@ export function evaluate(st0) {
 const gainOf = (res, q) => { const wsum = Object.values(res.weights).reduce((a, b) => a + b, 0); return r1((SCORE_FACTOR / res.cats[q.cat].total) * (res.weights[q.cat] / wsum)); };
 const item = (st, res, q) => { const v = st.answers[q.id].v; const g = gainOf(res, q); return { q, v, gain: g, impact: (SCALE_MAX - val(st.answers[q.id])) * g, gainTo: r1((targetOf(v) - val(st.answers[q.id])) * g), action: goalText(q, v), doc: q.doc, effort: q.e }; };
 
-/** 투자자 관점 6가지 질문 */
+/** 투자자 관점 질문(LENSES) */
 export function lenses(st, res) {
   const ans = st.answers || {};
   return LENSES.map((l) => {
@@ -134,14 +134,14 @@ export function catAnalysis(st, res) {
   });
 }
 
-/** 실행 로드맵 — 영향 큰 순으로 정렬한 뒤 난이도(S·M·L)에 따라 2주·30일·90일에 배치. 위험도 순위가 아님 */
+/** 실행 로드맵 — 영향 큰 순으로 정렬한 뒤 난이도(S·M·L)에 따라 ROADMAP_BUCKETS 기간에 배치. 위험도 순위가 아님 */
 export function roadmap(st, res) {
   const ans = st.answers || {};
   const items = QUESTIONS.filter((q) => val(ans[q.id]) !== null && val(ans[q.id]) <= WEAK_MAX).map((q) => item(st, res, q))
     .sort((a, b) => b.impact - a.impact || QUESTIONS.indexOf(a.q) - QUESTIONS.indexOf(b.q));
   const extra = [];
-  if (!res.fin.has) extra.push({ q: null, special: 'fin', action: '홈택스에서 표준재무제표증명을 발급해 업로드하세요(재무 지표·교차 확인이 열려요)', doc: '최근 3개년 표준재무제표증명', effort: 'S' });
-  else if (res.fin.years < FIN_YEARS_GOOD) extra.push({ q: null, special: 'fin-years', action: '전년도 표준재무제표증명도 올려 성장 추이를 보여 주세요(1개년만 반영됨)', doc: '전년도·전전년도 표준재무제표증명', effort: 'S' });
+  if (!res.fin.has) extra.push({ q: null, special: 'fin', action: '홈택스에서 표준재무제표증명을 발급해 업로드하세요(재무 지표·교차 확인이 열려요)', doc: `최근 ${SLOTS.length}개년 표준재무제표증명`, effort: 'S' });
+  else if (res.fin.years < FIN_YEARS_GOOD) extra.push({ q: null, special: 'fin-years', action: `전년도 표준재무제표증명도 올려 성장 추이를 보여 주세요(${res.fin.years}개년만 반영됨)`, doc: '전년도·전전년도 표준재무제표증명', effort: 'S' });
   if (res.unknown.length) extra.push({ q: null, special: 'unknown', action: `"잘 모르겠어요"로 답한 ${res.unknown.length}문항(${res.unknown.join(', ')})의 현황부터 확인하세요`, doc: '문항별 현황 메모', effort: 'S' });
   const B = ROADMAP_BUCKETS; const out = Object.fromEntries(B.map((b) => [b.key, []])); out[B[0].key].push(...extra);
   for (const it of items) {
@@ -192,7 +192,7 @@ export function reliability(ans, res) {
   const cnt = {}; vs.forEach((v) => { cnt[v] = (cnt[v] || 0) + 1; });
   const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
   const share = top && vs.length ? top[1] / vs.length : 0;
-  const straight = vs.length >= N_Q / 2 && share >= FLAG_LIMITS.straight;
+  const straight = vs.length >= N_Q * FLAG_LIMITS.straightMinAnswered && share >= FLAG_LIMITS.straight;
   const notes = [];
   if (straight) notes.push('같은 점수로 답한 문항이 많아요');
   if (res.unknown.length >= FLAG_LIMITS.unknown) notes.push(`"잘 모르겠어요" ${res.unknown.length}개`);
