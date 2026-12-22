@@ -405,6 +405,19 @@ td.chk{text-align:center;font-size:18px;color:var(--ink-3)}
   .card:has(.plan90)>b{display:block;break-after:avoid}
   .plan90 td:first-child{white-space:nowrap}
   .plan90 tr{break-inside:avoid}
+  .card:has(.plan90)>p.tiny{break-before:avoid}                 /* 실행표 안내 문구가 다음 쪽 맨 위에 혼자 남지 않게 */
+  /* v2.4.3 kWh 보완 카드: 쪽 사이에서 갈리지 않게, 입력칸 대신 손으로 적는 칸 */
+  #s1 .card.prov{display:block;break-inside:avoid} #s1 .card.prov>*+*{margin-top:8px}
+  .card.prov .kwh.field{display:none}
+  .pfill span{display:inline-block;width:120px;border-bottom:1px solid var(--ink-2);margin:0 4px}
+  /* 마지막 쪽에 면책 문구·푸터만 넘어가지 않게: 방법론·푸터를 인쇄용으로 압축 */
+  #s10 .card{gap:8px!important;padding:16px 20px}
+  #s10 td,#s10 th{padding-block:5px}
+  #s10 .card>p:first-child{line-height:1.6!important;font-size:13px!important}
+  .disc{margin:8px 0 0;font-size:11px}
+  footer.site{padding-block:8px 0;font-size:10.5px;line-height:1.5}
+  footer.site .in{gap:1px}
+  footer.site,.disc{break-before:avoid;break-inside:avoid}
 }
 
 /* v2.3.1 모바일: 넓은 표는 휴대폰에서 카드(항목명: 값)로 — 가로 스크롤로 답변 초안·완료 기준이 가려지지 않게 */
@@ -509,7 +522,7 @@ details.ref>summary,details.fold>summary,.consent summary{min-height:44px}
 <script>
 (function(){
 /* ================= 운영 설정 (여기서만 수정) ================= */
-const APP_VERSION='v2.4.2', APP_UPDATED='2026.12.21';   // package.json version 과 같아야 함 (QA 검사)
+const APP_VERSION='v2.4.3', APP_UPDATED='2026.12.22';   // package.json version 과 같아야 함 (QA 검사)
 const APP_NAME='ESG 경영준비도 진단';
 const SITE='https://beconic-diagnosis-esg.netlify.app/';   // <head> og:url·og:image 와 같아야 함 (QA 검사)
 const COMPANY={name:'그로스벤처스 주식회사',brand:'BECONIC',tel:'02-6124-5960',mail:'start@gven.kr',web:'www.beconic.kr',
@@ -1431,10 +1444,11 @@ function rResult(){
     </div>
     ${R.flags.map(f=>`<div class="flag"><span><b>${f[0]}</b> ${esc(f[1])}</span></div>`).join('')}
     ${cmp}
-    ${R.provisional?`<section class="card" style="display:flex;flex-direction:column;gap:10px;border-color:var(--warn)">
+    ${R.provisional?`<section class="card prov" style="display:flex;flex-direction:column;gap:10px;border-color:var(--warn)">
       <b style="font-size:15.5px">숫자 1개만 보완하면 리포트가 확정돼요</b>
       <p class="tiny" style="margin:0">${S.k1.none==='delegate'?'담당자 입력을 기다리는 중이에요. ':''}${dueTxt}까지 전기 사용량(kWh)을 넣으면 탄소 데이터 준비도와 증빙 신뢰도를 다시 계산해요.</p>
       <div class="kwh field"><input id="fixKwh" type="number" inputmode="numeric" min="0" placeholder="예: 3200" aria-label="전기 사용량 kWh 보완 입력"><span>kWh</span></div>
+      <p class="print-only pfill">월 전기 사용량 <span></span> kWh · 고지서 확인 후 적어 두고, 진단 화면에 입력하면 확정돼요.</p>
       <button class="btn" id="fixBtn">반영하고 확정하기</button></section>`:''}
     <section class="card"><div class="eyebrow" style="margin-bottom:6px">우선 실행 3가지 · 담당·기한·완료 기준</div>
       ${R.kd.q!=='실측'?`<div class="qw" style="margin-bottom:10px"><b class="num">10분</b><span><b>Quick Win</b> · 최근 3개월 전기 고지서의 kWh를 표 한 장에 옮겨 적기</span></div>`:''}

@@ -111,8 +111,9 @@ const bodyText = (page) => page.locator('body').innerText();
     tbl: [...document.querySelectorAll('.tbl')].every((t) => t.scrollWidth <= t.clientWidth + 1),
     phases: getComputedStyle(document.querySelector('.phases')).display === 'block',
     matrix: getComputedStyle(document.querySelector('#s3 .two')).gridTemplateColumns.split(' ').length === 1,
-    plan90: getComputedStyle(document.querySelector('.plan90').closest('.card')).breakInside === 'auto' }));   // 90일 실행표는 행 단위로 나눔(빈 쪽 방지)
-  check('인쇄: 추천 진단 주소 미표시 · 표 잘림 없음 · Phase 1열 · 매트릭스 세로 배치 · 90일 실행표 행 단위 분할', Object.values(pp).every(Boolean), JSON.stringify(pp));
+    plan90: getComputedStyle(document.querySelector('.plan90').closest('.card')).breakInside === 'auto',
+    tail: getComputedStyle(document.querySelector('footer.site')).breakBefore === 'avoid' && getComputedStyle(document.querySelector('#app > .disc')).breakBefore === 'avoid' }));   // 마지막 쪽에 푸터만 넘어가지 않게   // 90일 실행표는 행 단위로 나눔(빈 쪽 방지)
+  check('인쇄: 추천 진단 주소 미표시 · 표 잘림 없음 · Phase 1열 · 매트릭스 세로 배치 · 90일 실행표 행 단위 분할 · 푸터 단독 쪽 방지', Object.values(pp).every(Boolean), JSON.stringify(pp));
   const pdf = await page.pdf({ path: path.join(OUT, 'report-a4.pdf'), format: 'A4', printBackground: true, preferCSSPageSize: true });
   const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
   check('A4 PDF 생성', pages >= 3, `${pages}쪽`);
@@ -273,6 +274,11 @@ const bodyText = (page) => page.locator('body').innerText();
   await fillProfile(page, PROFILE);
   await answerAll(page, () => 1, async (p) => { await p.click('[data-mode="none"]'); await p.click('[data-none="later"]'); });
   check('나중에 입력 → 잠정 배지', (await page.textContent('.status')).includes('잠정'));
+  await page.emulateMedia({ media: 'print' });
+  const pv = await page.evaluate(() => { const c = document.querySelector('.card.prov'); return { avoid: getComputedStyle(c).breakInside === 'avoid', input: getComputedStyle(c.querySelector('.kwh.field')).display === 'none', fill: getComputedStyle(c.querySelector('.pfill')).display !== 'none' }; });
+  check('인쇄: kWh 보완 카드 한 쪽 유지 · 입력칸 대신 기입란', Object.values(pv).every(Boolean), JSON.stringify(pv));
+  await page.emulateMedia({ media: 'screen' });
+  check('화면: 기입란 숨김 · 입력칸 표시', await page.evaluate(() => getComputedStyle(document.querySelector('.pfill')).display === 'none' && getComputedStyle(document.querySelector('#fixKwh')).display !== 'none'));
   await page.fill('#fixKwh', '3200'); await page.click('#fixBtn');
   check('보완 입력 → 확정', (await page.textContent('.status')).includes('확정'));
   await page.evaluate(() => { const s = ESG.S; s.k1 = { mode: 'none', kwh: '', bill: -1, none: 'later', contract: 'auto', dueAt: Date.now() - 1000 }; });
