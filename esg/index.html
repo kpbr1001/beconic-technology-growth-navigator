@@ -409,6 +409,11 @@ td.chk{text-align:center;font-size:18px;color:var(--ink-3)}
   .plan90 td:first-child{white-space:nowrap}
   .plan90 tr{break-inside:avoid}
   .card:has(.plan90)>p.tiny{break-before:avoid}                 /* 실행표 안내 문구가 다음 쪽 맨 위에 혼자 남지 않게 */
+  /* v2.4.5 점수 전망 카드: 설명 문구를 좁은 오른쪽 칸(12줄)에서 카드 전체 폭 아래로 → 카드 높이 감소, 실행표 뒤 빈 쪽 방지 */
+  #s8 .card.two{grid-template-columns:minmax(0,300px) minmax(0,1fr);align-items:center;row-gap:6px}
+  #s8 .card.two td,#s8 .card.two th{white-space:nowrap;padding-block:6px}
+  #s8 .card.two>div:last-child{display:contents}
+  #s8 .card.two>div:last-child>p{grid-column:1/-1;margin:0!important}
   /* v2.4.3 kWh 보완 카드: 쪽 사이에서 갈리지 않게, 입력칸 대신 손으로 적는 칸 */
   #s1 .card.prov{display:block;break-inside:avoid} #s1 .card.prov>*+*{margin-top:8px}
   .card.prov .kwh.field{display:none}
@@ -525,7 +530,7 @@ details.ref>summary,details.fold>summary,.consent summary{min-height:44px}
 <script>
 (function(){
 /* ================= 운영 설정 (여기서만 수정) ================= */
-const APP_VERSION='v2.4.4', APP_UPDATED='2026.12.22';   // package.json version 과 같아야 함 (QA 검사)
+const APP_VERSION='v2.4.5', APP_UPDATED='2026.12.23';   // package.json version 과 같아야 함 (QA 검사)
 const APP_NAME='ESG 경영준비도 진단';
 const SITE='https://beconic-diagnosis-esg.netlify.app/';   // <head> og:url·og:image 와 같아야 함 (QA 검사)
 const COMPANY={name:'그로스벤처스 주식회사',brand:'BECONIC',tel:'02-6124-5960',mail:'start@gven.kr',web:'www.beconic.kr',
