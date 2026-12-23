@@ -112,8 +112,9 @@ const bodyText = (page) => page.locator('body').innerText();
     phases: getComputedStyle(document.querySelector('.phases')).display === 'block',
     matrix: getComputedStyle(document.querySelector('#s3 .two')).gridTemplateColumns.split(' ').length === 1,
     plan90: getComputedStyle(document.querySelector('.plan90').closest('.card')).breakInside === 'auto',
+    proj: (() => { const c = document.querySelector('#s8 .card.two'), n = c.querySelector('p.tiny'); return n.getBoundingClientRect().width > c.getBoundingClientRect().width * 0.8; })(),   // 점수 전망 설명은 카드 전체 폭(카드 높이 감소)
     tail: getComputedStyle(document.querySelector('footer.site')).breakBefore === 'avoid' && getComputedStyle(document.querySelector('#app > .disc')).breakBefore === 'avoid' }));   // 마지막 쪽에 푸터만 넘어가지 않게   // 90일 실행표는 행 단위로 나눔(빈 쪽 방지)
-  check('인쇄: 추천 진단 주소 미표시 · 표 잘림 없음 · Phase 1열 · 매트릭스 세로 배치 · 90일 실행표 행 단위 분할 · 푸터 단독 쪽 방지', Object.values(pp).every(Boolean), JSON.stringify(pp));
+  check('인쇄: 추천 진단 주소 미표시 · 표 잘림 없음 · Phase 1열 · 매트릭스 세로 배치 · 90일 실행표 행 단위 분할 · 전망 설명 전체 폭 · 푸터 단독 쪽 방지', Object.values(pp).every(Boolean), JSON.stringify(pp));
   const pdf = await page.pdf({ path: path.join(OUT, 'report-a4.pdf'), format: 'A4', printBackground: true, preferCSSPageSize: true });
   const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
   check('A4 PDF 생성', pages >= 3, `${pages}쪽`);
